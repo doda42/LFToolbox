@@ -1,6 +1,12 @@
-# Light Field Toolbox for MATLAB
+# Light Field Toolbox for MATLAB 
 
 Copyright (c) 2013-2020 Donald G. Dansereau
+************************************************
+NOTES on this version:
+This is a forked version of LFToolbox by Donald Dansereau to explore the use novel white image processing, decoding and  camera calibration schemes.
+It is based on the feature_ModularCal branch of LFToolbox repo.
+************************************************
+
 
 This is a toolbox for working with light field imagery in MATLAB. Features include loading, visualizing, and filtering light fields, and decoding, calibration, and rectification of lenslet-based imagery.
 
