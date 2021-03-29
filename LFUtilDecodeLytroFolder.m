@@ -184,7 +184,7 @@ FileOptions = LFDefaultField('FileOptions', 'ThumbFnamePattern', '%s__Decoded_Th
 
 DecodeOptions = LFDefaultField('DecodeOptions', 'OptionalTasks', {}); % 'ColourCorrect', 'Rectify'
 DecodeOptions = LFDefaultField('DecodeOptions', 'ColourHistThresh', 0.01);
-
+DecodeOptions = LFDefaultField( 'DecodeOptions', 'GridProjection', 'ortho' );
 DecodeOptions = LFDefaultField('DecodeOptions', 'WhiteImageDatabaseFname', 'WhiteImageDatabase.json');
 DecodeOptions = LFDefaultField('DecodeOptions', 'WhiteImageDatabasePath', 'Cameras');
 DecodeOptions.WhiteImageDatabasePath = ...
@@ -219,7 +219,7 @@ DefaultPath = 'Images';
 
 % Find input files
 [FileList, BasePath] = LFFindFilesRecursive( InputPath, DefaultFileSpec, DefaultPath );
-
+FileList = LFParseFileLists(FileList,'._');
 fprintf('Found :\n');
 disp(FileList)
 

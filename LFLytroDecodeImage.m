@@ -36,6 +36,9 @@
 %            For compatibility with extracted .raw and .json files:
 %                .MetadataFnamePattern : JSON file containing light field metadata, default '_metadata.json'
 %              .SerialdataFnamePattern : JSON file containing serial numbers, default '_private_metadata.json'
+%            
+%            For use with Pupil Centric camera model:
+%               .GridProjection : Type of lenslet grid projection to use in decode, default  'ortho' 
 %
 % Outputs:
 % 
@@ -73,6 +76,8 @@ DecodeOptions = LFDefaultField( 'DecodeOptions', 'WhiteImageDatabasePath', fullf
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'MetadataFnamePattern', '_metadata.json' );
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'SerialdataFnamePattern', '_private_metadata.json' );
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'HotPixelCorrect', false );
+DecodeOptions = LFDefaultField( 'DecodeOptions', 'GridProjection', 'ortho' );
+DecodeOptions = LFDefaultField( 'DecodeOptions', 'NWeightChans', '3' );
 
 %---
 LF = [];
@@ -238,7 +243,18 @@ WhiteImage = LFReadRaw( WhiteRawFname, BitPacking );
 
 %---Decode---
 fprintf('Decoding lenslet image :');
-[LF, LFWeight, DecodeOptions] = LFDecodeLensletImageDirect( LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
+
+
+% DEV NOTE: This is a temporary hack, ideally LFDecodeLensletImageDirect
+% can include option for lenslet projection using exit pupil gradients
+switch( lower(DecodeOptions.GridProjection) )
+	case 'proj'
+        [LF, LFWeight, DecodeOptions] = LFDecodeLensletImageProj(LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
+
+    otherwise
+        [LF, LFWeight, DecodeOptions] = LFDecodeLensletImageDirect( LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
+
+end
 LF(:,:,:,:,end+1:end+DecodeOptions.NWeightChans) = LFWeight;
 DecodeOptions.LFSize = size(LF);
 

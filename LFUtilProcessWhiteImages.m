@@ -58,6 +58,8 @@
 %                                     images include are very dark and not useful for grid modelling
 %
 %     GridModelOptions : struct controlling grid construction by LFBuildLensletGridModel
+%                   .GridProjection : Type of lenslet grid model to use
+%                                     during decode. Default is 'ortho'.
 %             .FilterDiskRadiusMult : Filter disk radius for prefiltering white image for locating
 %                                     lenslets; expressed relative to lenslet spacing; e.g. a
 %                                     value of 1/3 means a disk filte with a radius of 1/3 the
@@ -110,6 +112,7 @@ FileOptions = LFDefaultField( 'FileOptions', 'WhiteRawDataFnameExtension', '.RAW
 FileOptions = LFDefaultField( 'FileOptions', 'ProcessedWhiteImagenamePattern', '%s.grid.json' );
 FileOptions = LFDefaultField( 'FileOptions', 'WhiteImageMinMeanIntensity', 500 );
 
+GridModelOptions = LFDefaultField( 'GridModelOptions', 'GridProjection', 'ortho' );
 GridModelOptions = LFDefaultField( 'GridModelOptions', 'Orientation', 'horz' );
 GridModelOptions = LFDefaultField( 'GridModelOptions', 'FilterDiskRadiusMult', 1/3 );
 GridModelOptions = LFDefaultField( 'GridModelOptions', 'CropAmt', 25 );
@@ -199,10 +202,30 @@ for( iFile = 1:length(WhiteImageInfo) )
         GridModelOptions.ApproxLensletSpacing = ...
             WhiteImageMetadata.devices.mla.lensPitch / WhiteImageMetadata.devices.sensor.pixelPitch;
         
+        % DEV NOTE: The next section may require work to simplify and
+        % streamline decode grid production and options. Perhaps the grid
+        % coords themselves should be saved at this point to avoid
+        % repetition during decode procedure. It is noted that the new
+        % decode routine also replicates grid production although in a
+        % different format.
+        
         %---Find grid params---
-        [LensletGridModel, GridCoords] = LFBuildLensletGridModel( WhiteImage, GridModelOptions, DebugBuildGridModel );
-        GridCoordsX = GridCoords(:,:,1);
-        GridCoordsY = GridCoords(:,:,2);
+        [LensletGridModel,orthoCoords] = LFBuildLensletGridModel( WhiteImage, GridModelOptions, DebugBuildGridModel );
+       
+        %--Choose appropriate decode grid type---
+        if(strcmpi(GridModelOptions.GridProjection,'proj'))
+             %---Find exit pupil depth and gradient information from white image---
+            LensletGridModel.XPzMeta = WhiteImageMetadata.devices.lens.exitPupilOffset.z;
+            [LensletGridModel] = LFFindExitPupil(WhiteImage, orthoCoords, LensletGridModel);
+            %---Build new projected grid---
+            [projCoords] = LFBuildProjHexGrid(LensletGridModel);
+
+            GridCoordsX = projCoords(:,:,1);
+            GridCoordsY = projCoords(:,:,2);
+        else
+            GridCoordsX = orthoCoords(:,:,1);
+            GridCoordsY = orthoCoords(:,:,2);
+        end
         
         %---Visual confirmation---
         if( strcmpi(GridModelOptions.Orientation, 'vert') )
