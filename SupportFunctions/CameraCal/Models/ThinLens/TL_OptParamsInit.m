@@ -10,7 +10,7 @@ disp( CalOptions.DistortionParamsToOpt );
 
 %---Setup common scale for params, helps convergence---  % todo: make param, eval built-in version
 CalOptions.OptParamsScale = [1,1,1/100,1/100,1e5,1e3,1e3,1e3]; % todo: distortion params
-
+                           %[PP.csx, PP.csy, PP.cux, PP.cuy, PP.du, PP.fMx, PP.fMy, PP.dM]
 %---Setup bounds---
 UpperBound = inf(size(CalOptions.OptParamsScale));
 LowerBound = -UpperBound;

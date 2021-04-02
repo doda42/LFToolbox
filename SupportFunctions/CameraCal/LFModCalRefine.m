@@ -118,12 +118,19 @@ end
 
 fprintf('\n    Start SSE: %g m^2, RMSE: %g m\n', sum((ModelError0).^2), sqrt(mean((ModelError0).^2)));
 
+% Set up typical values for lsqnonlin option TypicalX
+ParamsTyp = OptParams0;
+ParamsTyp(ParamsTyp == 0) = 1e-3;
+
 %---Start the optimization---
 ObjectiveFunc = @(Params) FindError2DFeats(Params, AllFeatObs, CalTarget, CalOptions, ParamsInfo, JacobSensitivity );
 OptimOptions = optimset('Display','iter', ...
 	'TolX', CalOptions.OptTolX, ...
 	'TolFun',CalOptions.OptTolFun, ...
-	'JacobPattern', JacobPattern);
+	'JacobPattern', JacobPattern, ...
+    'PlotFcns', @optimplotfirstorderopt,...
+	'UseParallel', 'Always',...
+    'TypicalX',ParamsTyp);
 
 Bounds = reshape( ParamsInfo.Bounds, 2, [] );
 [OptParams, ~, FinalDist] = lsqnonlin(ObjectiveFunc, OptParams0, Bounds(1,:), Bounds(2,:), OptimOptions);

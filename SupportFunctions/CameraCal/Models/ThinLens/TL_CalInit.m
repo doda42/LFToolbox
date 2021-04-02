@@ -195,7 +195,7 @@ disp(EstCamIntrinsicsH);
 PhysicalParams.Fsx = 1/LFMetadata.LFMetadata.devices.sensor.pixelPitch;
 PhysicalParams.Fsy = PhysicalParams.Fsx;
 PhysicalParams.Fux = 1/LFMetadata.LFMetadata.devices.mla.lensPitch;
-PhysicalParams.Fuy = PhysicalParams.Fux;% / (sqrt(3)/2); % todo !?
+PhysicalParams.Fuy = PhysicalParams.Fux / (sqrt(3)/2); % todo !? FIXED: DP
 PhysicalParams.csx = (LFSize(2) - 1)/2 + 1;
 PhysicalParams.csy = (LFSize(1) - 1)/2 + 1;
 PhysicalParams.cux = (LFSize(4) - 1)/2 + 1;
@@ -206,10 +206,11 @@ PhysicalParams.fMy = PhysicalParams.fMx;
 PhysicalParams.dM = PhysicalParams.fMx;
 
 PhysicalParams.LFSize = LFSize;
-PhysicalParams.ResampRate = LFMetadata.DecodeOptions.OutputScale;
-% todo : check resamprate is correctly reflecting the dehexing
 
-%---
+% DEV NOTE: Remove this Janky hack after PC decode is updated 
+% PhysicalParams.ResampRate = LFMetadata.DecodeOptions.OutputScale;
+PhysicalParams.ResampRate = [1,1,1,2*sqrt(3)]; % From new decode
+% todo : check resamprate is correctly reflecting the dehexing
 
 %---Start with no distortion estimate---
 CameraModel.PhysicalParams = PhysicalParams;
