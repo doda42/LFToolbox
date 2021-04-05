@@ -13,7 +13,7 @@ OptParams = P.PtoOpt ./ CalOptions.OptParamsScale;  % bring values to similar sc
 OptParams = num2cell(OptParams);
 
 PP = CameraModel.PhysicalParams;
-[PP.Cux,PP.Cuy,PP.Du,PP.Dm,PP.Fm,PP.XPz,PP.XPgradH,PP.XPgradV] = OptParams{:};
+[PP.Cux,PP.Cuy,PP.Dm,PP.Fm] = OptParams{:};
 CameraModel.PhysicalParams = PP;
 [CameraModel.EstCamIntrinsicsH,CameraModel.EstInterIntrinsicsH] = PC_PhysicalParamsToIntrins( CameraModel.PhysicalParams );
 

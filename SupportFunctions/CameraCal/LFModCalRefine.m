@@ -74,9 +74,9 @@
 function CalOptions = LFModCalRefine( FileOptions, CalOptions )
 
 %---Defaults---
-CalOptions = LFDefaultField( 'CalOptions', 'OptTolX', 5e-5 );
+CalOptions = LFDefaultField( 'CalOptions', 'OptTolX', 5e-15 );
 CalOptions = LFDefaultField( 'CalOptions', 'OptTolFun', 0 );
-
+CalOptions = LFDefaultField( 'CalOptions', 'OptMaxIterations',50);
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_PerObsError', 'ObsError_PtRay' );
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_OptParamsInit', 'HD_OptParamsInit' );
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_ModelToOptParams', 'HD_ModelToOptParams' );
@@ -120,17 +120,18 @@ fprintf('\n    Start SSE: %g m^2, RMSE: %g m\n', sum((ModelError0).^2), sqrt(mea
 
 % Set up typical values for lsqnonlin option TypicalX
 ParamsTyp = OptParams0;
-ParamsTyp(ParamsTyp == 0) = 1e-3;
+ParamsTyp(ParamsTyp == 0) = 1e-5;
 
 %---Start the optimization---
 ObjectiveFunc = @(Params) FindError2DFeats(Params, AllFeatObs, CalTarget, CalOptions, ParamsInfo, JacobSensitivity );
 OptimOptions = optimset('Display','iter', ...
 	'TolX', CalOptions.OptTolX, ...
 	'TolFun',CalOptions.OptTolFun, ...
+    'MaxIter', CalOptions.OptMaxIterations,...
 	'JacobPattern', JacobPattern, ...
     'PlotFcns', @optimplotfirstorderopt,...
 	'UseParallel', 'Always',...
-    'TypicalX',ParamsTyp);
+     'TypicalX',ParamsTyp);
 
 Bounds = reshape( ParamsInfo.Bounds, 2, [] );
 [OptParams, ~, FinalDist] = lsqnonlin(ObjectiveFunc, OptParams0, Bounds(1,:), Bounds(2,:), OptimOptions);
@@ -238,7 +239,10 @@ STPlaneIntersect = [CurFeatObs_Ray(1:2,:); zeros(1,NFeatObs)];
 % Here interpret u,v as relative, at a distance of 1 m
 % Thus we use a relative 2pp, with D = 1m.
 RayDir = [CurFeatObs_Ray(3:4,:); ones(1,NFeatObs)];
-CurDist = LFFind3DPtRayDist( STPlaneIntersect, RayDir, CalTarget_CamFrame );
+%DEV NOTE: Should we bite the bullet and hardcode depth weighting of
+% observations or set a CalOptions flag?
+ErrorWeightingFlag = 1;
+CurDist = LFFind3DPtRayDist( STPlaneIntersect, RayDir, CalTarget_CamFrame, ErrorWeightingFlag  );
 end
 
 

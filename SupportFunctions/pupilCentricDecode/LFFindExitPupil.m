@@ -3,11 +3,7 @@ function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridMode
 % Finds exit pupil gradient from Lytro white image for use with Pupil
 % Centric calibration model and decode
 % INPUTS - RAW  white image, Grid centre Coordinates, Lenslet grid model
-
-
-
-
-   
+  
     %% Decode raw white image suitable for exit pupil detection in vertical EPI
    
     %---Perform ortho decode, use oversize (s,t) to find vignetting pattern
@@ -86,8 +82,8 @@ function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridMode
     [linModH,Hs] = polyfit(Kdata,XPgH,2);
     linGradH = polyval(linModH,Kdata,Hs); 
     
-    varianceV = var(XPgV,Lcorr)
-    varainceH = var(XPgH,Kcorr)
+%     varianceV = var(XPgV,Lcorr)
+%     varainceH = var(XPgH,Kcorr)
     
     % Blend estimates using Complementary Filter and strength of ZNCC
     WmeanH = sum(XPgH .* Kcorr)/sum(Kcorr);
@@ -97,9 +93,12 @@ function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridMode
     B = mean(Kcorr)^2/(mean(Lcorr)^2 + mean(Kcorr)^2);
 
 %     LensletGridModel.XPgrad = ((meanV * varH^2)/(varV^2 + varH^2)) + ((meanH * varV^2)/(varV^2 + varH^2));
-    LensletGridModel.XPz =((A * WmeanV * LensletGridModel.VSpacing) + (B * WmeanH * LensletGridModel.VSpacing)) * 40e-6;
-    LensletGridModel.XPgradH = LensletGridModel.XPz/(LensletGridModel.HSpacing * 40e-6);
-    LensletGridModel.XPgradV = LensletGridModel.XPz/(LensletGridModel.VSpacing * 40e-6);
+   % DEV NOTE: We are using a measure of Du here. Consider using a relative
+   % value of XPz (Du = 1)
+    Du = 40e-6;
+    LensletGridModel.XPz =((A * WmeanV * LensletGridModel.VSpacing) + (B * WmeanH * LensletGridModel.VSpacing)) * Du;
+    LensletGridModel.XPgradH = LensletGridModel.XPz/(LensletGridModel.HSpacing * Du);
+    LensletGridModel.XPgradV = LensletGridModel.XPz/(LensletGridModel.VSpacing * Du);
     
     %% Display results
     doPlot = 1;

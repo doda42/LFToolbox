@@ -203,7 +203,12 @@ PhysicalParams.Cuy = (LFSize(3) - 1)/2 + 1;
 
 % These parameters should be estimated where possible, use metadata for
 % check
-PhysicalParams.Du = LFMetadata.LFMetadata.devices.mla.sensorOffset.z;
+% DEV NOTE: This measure of Du is different to white image. Outstanding
+% issue
+
+% PhysicalParams.Du = LFMetadata.LFMetadata.devices.mla.sensorOffset.z;
+PhysicalParams.Du = 40e-6;
+
 PhysicalParams.Dm = FocInit(1) ./ PhysicalParams.Fux;
 PhysicalParams.Fm = PhysicalParams.Dm * 0.9; % TODO: Improve initialisation
 PhysicalParams.XPz = LFMetadata.LensletGridModel.XPz;
@@ -211,7 +216,7 @@ PhysicalParams.XPgradH = LFMetadata.LensletGridModel.XPgradH;
 PhysicalParams.XPgradV = LFMetadata.LensletGridModel.XPgradV;
 PhysicalParams.LFSize = LFSize;
 
-% DEV NOTE: Remove this Janky hack after PC decode is updated 
+% DEV NOTE: Remove this Hack after PC decode is updated 
 PhysicalParams.ResampRate = [1,1,1,1]; % From new decode
 % PhysicalParams.ResampRate = LFMetadata.DecodeOptions.OutputScale;
 % todo : check resamprate is correctly reflecting the dehexing

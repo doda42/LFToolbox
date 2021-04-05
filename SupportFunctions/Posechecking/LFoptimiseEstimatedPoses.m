@@ -1,4 +1,4 @@
-function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSizeMult, BaseColour )
+function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSizeMult, BaseColour )
 
     %---Defaults---
 %     CalOptions = LFDefaultField( 'CalOptions', 'CalInfoFname', 'CalInfo.json' );
@@ -8,7 +8,7 @@ function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSiz
     poseFile = CalVisOptions.poseFile;
 
     %---
-%     CalOptions = CalInfo.CalOptions;
+    CalOptions = CalInfo.CalOptions;
     EstCamPosesV = CalInfo.EstCamPosesV;
     NcamPoses = size(EstCamPosesV,1);
     % Establish an appropriate scale for the drawing
@@ -42,27 +42,14 @@ function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSiz
     
 
     %% Create target frame set P^T_i,j
-    %---read file---
+    %---read pose file---
     [RoboImages, RoboPoses] = readPoseCSV(poseFile);
     NroboPoses = size(RoboPoses,1);
-%todo: call target making function
-    iSpace = 0.0161;
-    jSpace = 0.0159;
-    iMax = 8;
-    jMax = 5;
-
-    P_t = zeros(iMax*jMax,6);
-
-    idx = 1;
-    for i = 1:iMax
-        for j = 1:jMax
-            P_t(idx,1:3) = [(i-1) * iSpace,(j-1) * jSpace,0];
-            idx = idx + 1;
-        end
-    end
-
+    % Create checkerboard target
+    CalTarget = LFModCalTargetChecker( CalOptions );
+    P_t = zeros(length(CalTarget),6);
+    P_t(:,1:2) = CalTarget(1:2,:)';
     
-
 %% Non linear optimisation
      % set initial estimates
 %      c0 = [C_cr,C_et];
@@ -71,7 +58,7 @@ function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSiz
 
     % Function to start optimiser
     optC_cr = optimiseRotTrans3D(c0,EstCamPosesV,RoboPoses,options);
-%      optC_cr = c0;
+
     if length(optC_cr) == 6
         optTrobo = C_et(1:3);
         optRrobo = C_et(4:6);
@@ -105,12 +92,16 @@ function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSiz
 
 %% Generate output plots
     LFFigure;
-    plot3(0,0,0, 'k+','MarkerSize',20);hold on
-    plot3(optTcam(1),optTcam(2),optTcam(3),'r+','MarkerSize',20)
-    plot3(C_cr(1),C_cr(2),C_cr(3),'k*','MarkerSize',20)
+    plot3(0,0,0, 'k+','MarkerSize',20,'Linewidth',2);hold on
+    text(0,0,0, '  Robot Origin,','Color','black','FontSize',12);
 
-    
-    
+    plot3(optTcam(1),optTcam(2),optTcam(3),'bo','MarkerSize',10, 'Linewidth',2)
+    text(optTcam(1),optTcam(2),optTcam(3), '  Camera EP est,','Color','blue','FontSize',12);
+    LFplotCameraPose(optC_cr(1:6),2,[0.2,0.2,1]);
+
+    plot3(C_cr(1),C_cr(2),C_cr(3),'k*','MarkerSize',20,'Linewidth',2)
+    text(C_cr(1),C_cr(2),C_cr(3), '  Camera EP start,','Color','black','FontSize',12);
+
     % Create transform matrix between camera and robot CS
     C_CR = eye(4);
     C_CR(1:3,1:3) = rodrigues(optRcam);
@@ -123,7 +114,7 @@ function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSiz
     C_ET(1:3,1:3) = rodrigues(optRrobo);
     C_ET(1:3,4) = optTrobo;
 
-    P_tr = zeros(iMax*jMax,3,NroboPoses);
+    P_tr = zeros(length(P_t),3,NroboPoses);
 
 
     for n = 1:NcamPoses 
@@ -131,10 +122,10 @@ function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSiz
         H = eye(4);
         H(1:3,1:3) = rodrigues(EstCamPosesV(n,4:6) );
         H(1:3,4) = EstCamPosesV(n,1:3);
-        % Apply transform to CS frame  
+        % Apply transform to Pose CS frame  
         CS_CR = C_CR * H * DrawFrameMed(:,1:4); 
         CS_CR2 = C_CR * H * DrawFrameLong(:,5:6);
-        % Plot CS origin
+        % Apply transform to Pose CS origin
         P_CR = C_CR * H * eye(4);
         P_cr(n,:) = P_CR(1:3,4)';
         % Plot axes
@@ -142,13 +133,14 @@ function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSiz
         plot3( CS_CR(1,:), CS_CR(2,:), CS_CR(3,:), '-', 'color', BaseColour.*0.5, 'LineWidth',2 );   
         plot3( CS_CR2(1,:), CS_CR2(2,:), CS_CR2(3,:), '-', 'color', BaseColour, 'LineWidth',2 );
     
+        % Convert robot effector pose to rotation matrix 
         C_re = RoboPoses(n,:);
-        % Convert to rotation matrix
         C_RE = eye(4);
         C_RE(1:3,1:3) = rodrigues(C_re(4:6));
         C_RE(1:3,4) = C_re(1:3);
-        % Initialise output matrix
-
+        
+        % Rotate target points to world frame
+        % todo: use matrix method
 
         for i = 1:length(P_t)
             P_T = eye(4);
@@ -159,27 +151,28 @@ function optC_cr = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFrameSiz
 
         end
 
-        % Plot results
+        % Plot target points
         plot3(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n),'r*'); 
         plot3(P_tr(:,1,n),P_tr(:,2,n),P_tr(:,3,n),'bo');
-        text(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n), RoboImages(n),'Color','red','FontSize',14,'Interpreter', 'latex');
+        text(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n), RoboImages(n),'Color','red','FontSize',12,'Interpreter', 'latex');
     end
-axis equal
-grid on
-xlabel('x')
-ylabel('y')
-zlabel('z')
+    
+    axis equal
+    grid on
+    xlabel('x')
+    ylabel('y')
+    zlabel('z')
 
     %% Determine absolute 3D error between robot TL corner and Camera TL corner
     camPts = P_cr;
     roboPts = squeeze(P_tr(1,:,:))';
-    E = error3dRMS(camPts, roboPts)
+    AbsPoseError = error3dRMS(camPts, roboPts);
     % Error relative to depth of point in camera frame 
-    depthError = E./(optTcam(2) - roboPts(:,2))*100;
-    meanError = mean(E)
+    depthError = AbsPoseError./(optTcam(2) - roboPts(:,2))*100;
+    meanError = mean(AbsPoseError)
     meanDepthError = mean(depthError)
-    medianError = median(E)
-    stdError = std(E)
+    medianError = median(AbsPoseError)
+    stdError = std(AbsPoseError)
     
     figure;
     plot((optTcam(2) - roboPts(:,2)), depthError,'r*');
@@ -188,9 +181,12 @@ zlabel('z')
     mdl = fitlm((optTcam(2) - roboPts(:,2)), depthError);
     xlabel('Point depth - m')
     ylabel('Relative error - %')
-% end
-%% Functions
+    
+    CalVisOptions.absPoseError = AbsPoseError;
+    CalVisOptions.absPosetargetPoints = roboPts;
+    CalVisOptions.estPosetargetPoses = C_CR;
 
+%% Functions
 
     function [Vopt,optValue] = optimiseRotTrans3D(c0, pointsIn,pointsCompare,options)
         % Nested Function to minimse the error between 2 pt sets that have 

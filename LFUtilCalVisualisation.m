@@ -1,6 +1,6 @@
 %todo: doc
 
-function LFUtilCalVisualisation( InputCalPath,CalVisOptions, CalFileOptions )
+function CalVisOptions = LFUtilCalVisualisation( InputCalPath,CalVisOptions, CalFileOptions )
 
 
 %---Tweakables---
@@ -17,14 +17,18 @@ CameraModel = CalInfo.CameraModel;
 CalOptions = CalInfo.CalOptions;
 % Call visualisation functions as desired
 if any( cellfun(@(c) isequal(c, 'VCam'),CalVisOptions.visTasks))  
-
-    LFVisVirtualCam(CameraModel,CalOptions)  
+    LFVisVirtualCam(CameraModel,CalOptions) 
+    %todo: modify this to show 3D virtual camera array
 end
 
 if any( cellfun(@(c) isequal(c, 'Pose'),CalVisOptions.visTasks))  
-
-    optC_cr = LFoptimiseEstimatedPoses( CalVisOptions, CalInfo, 0.5, []);
-  
+    CalVisOptions = LFoptimiseEstimatedPoses( CalVisOptions, CalInfo, 0.5, []); 
+end
+if any( cellfun(@(c) isequal(c, 'Phase'),CalVisOptions.visTasks))  
+    LFVisSamplingPattern(CameraModel,CalOptions)
+end
+if any( cellfun(@(c) isequal(c, 'PCcam'),CalVisOptions.visTasks))  
+    LFVisCameraModel(CameraModel,CalOptions)
 end
 
    % DispSamplingPattern(NormTerm, H, H2, CalInfo.CalOptions)

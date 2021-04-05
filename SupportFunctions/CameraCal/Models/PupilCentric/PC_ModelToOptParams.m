@@ -22,7 +22,7 @@ B.EstCamPosesV = [-inf;inf] .* ones(1,numel(P.EstCamPosesV));
 PP = CameraModel.PhysicalParams;
 % DEV NOTE: We may not wish to optimise the full set of parameters, use bounds to control.
 
-OptParams = [PP.Cux,PP.Cuy,PP.Du,PP.Dm,PP.Fm,PP.XPz,PP.XPgradH,PP.XPgradV];
+OptParams = [PP.Cux,PP.Cuy,PP.Dm,PP.Fm];
 OptParams = OptParams ./ CalOptions.OptParamsScale;  % bring values to similar scale
 P.PtoOpt = OptParams;
 J.PtoOpt = zeros(size(P.PtoOpt));

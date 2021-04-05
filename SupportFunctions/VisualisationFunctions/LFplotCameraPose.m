@@ -1,4 +1,4 @@
-function plotCameraPose(PoseV,DrawFrameSizeMult, BaseColour )
+function LFplotCameraPose(PoseV,DrawFrameSizeMult, BaseColour )
     % Function draws coordinates system origin and axis (TODO) to current figure
     % handle 
     % INPUTS: 1x6 pose vector [X,Y,Z,xRot,yRot,zRot]
@@ -20,10 +20,10 @@ function plotCameraPose(PoseV,DrawFrameSizeMult, BaseColour )
     H = eye(4);
     H(1:3,1:3) = rodrigues(PoseV(4:6) );
     H(1:3,4) = PoseV(1:3);
-    % Apply transform to CS frame  
+    % Apply transform to Pose CS frame
     PoseFrameMed = H * DrawFrameMed(:,1:4); 
     PoseFrameLong = H * DrawFrameLong(:,5:6);
-    % Plot CS origin
+    % Apply transform to Pose CS origin
     PoseOrigin = H * eye(4);
     PoseOrigin = PoseOrigin(1:3,4)';
     % Plot axes
