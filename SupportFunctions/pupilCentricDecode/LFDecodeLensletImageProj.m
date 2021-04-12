@@ -1,4 +1,4 @@
-function [LF, LFWeight,DecodeOptions] = LFDecodeLensletImageProj( LensletImage, WhiteImg, LensletGridModel, DecodeOptions )
+function [LF, LFWeight,DecodeOptions,LFRaw] = LFDecodeLensletImageProj( LensletImage, WhiteImg, LensletGridModel, DecodeOptions )
 
 % Decode appropriate for Pupil Centric camera model
 % INPUTS - RAW image to decode, White image from Lytro , Grid model including exit pupil gradients

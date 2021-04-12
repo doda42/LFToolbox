@@ -267,7 +267,7 @@ for( iFile = 1:length(FileList) )
 	if( ~FileExists )
 		% No previous result, decode
 		InputFname = fullfile(BasePath, CurFname);
-		[LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions] = ...
+		[LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions,rawImage] = ...
 			LFLytroDecodeImage( InputFname, DecodeOptions );
 		if( isempty(LF) )
 			continue;
@@ -377,7 +377,12 @@ for( iFile = 1:length(FileList) )
 				LFWriteESLF( LF, SaveFname, WriteAlpha, FileOptions.ImwriteOptions{:} );
 				MetadataFname = [SaveFname, '.json'];
 				LFWriteMetadata( MetadataFname, LFVar2Struct(GeneratedByInfo, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, RectOptions, MaxLum));
-			otherwise
+            case 'png'
+                imwrite(rawImage(:,:,1:3),SaveFname);
+                MetadataFname = [SaveFname, '.json'];
+                LFWriteMetadata( MetadataFname, LFVar2Struct(GeneratedByInfo, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, RectOptions, MaxLum));
+                disp('Raw file saved');
+            otherwise
 				error('Unrecognized output format %s', FileOptions.OutputFormat);
 		end
 	end

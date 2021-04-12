@@ -65,7 +65,7 @@
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 
-function [LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions] = ...
+function [LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions,rawImage] = ...
     LFLytroDecodeImage( InputFname, DecodeOptions )
 
 %---Defaults---
@@ -249,8 +249,8 @@ fprintf('Decoding lenslet image :');
 % can include option for lenslet projection using exit pupil gradients
 switch( lower(DecodeOptions.GridProjection) )
 	case 'proj'
-        [LF, LFWeight, DecodeOptions] = LFDecodeLensletImageProj(LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
-
+        [LF, LFWeight, DecodeOptions,rawImage] = LFDecodeLensletImageProj(LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
+    
     otherwise
         [LF, LFWeight, DecodeOptions] = LFDecodeLensletImageDirect( LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
 

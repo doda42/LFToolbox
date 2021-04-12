@@ -84,7 +84,7 @@ CalOptions = LFDefaultField( 'CalOptions', 'Fn_OptParamsToModel', 'HD_OptParamsT
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_ObsToRay', 'HD_ObsToRay' );
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_RayToObs', 'HD_RayToObs' );
 
-%---Load feaature observations and previous cal state---
+%---Load feature observations and previous cal state---
 AllFeatsFname = fullfile(FileOptions.WorkingPath, CalOptions.AllFeatsFname);
 CalInfoFname = fullfile(FileOptions.WorkingPath, CalOptions.CalInfoFname);
 
@@ -157,7 +157,7 @@ LFWriteMetadata(SaveFname, LFVar2Struct(GeneratedByInfo, CameraModel, EstCamPose
 end
 
 %---------------------------------------------------------------------------------------------------
-function [ModelError, JacobPattern] = FindError2DFeats( OptParams, AllFeatObs, CalTarget, CalOptions, ParamsInfo, JacobSensitivity )
+function [ModelError, JacobPattern,errorST] = FindError2DFeats( OptParams, AllFeatObs, CalTarget, CalOptions, ParamsInfo, JacobSensitivity )
 %---Decode optim params---
 [EstCamPosesV, CameraModel] = ...
 	feval( CalOptions.Fn_OptParamsToModel, OptParams, CalOptions, ParamsInfo );
@@ -173,6 +173,8 @@ end
 
 %---Preallocate distances---
 ModelError = zeros(1, TotFeatObs);
+errorST = zeros(15,15,2);
+
 
 %---Compute point-plane distances---
 OutputIdx = 0;
@@ -203,6 +205,12 @@ for( PoseIdx = 1:CalOptions.NPoses )
 			%---Find error---
 			CurDist3D = feval( CalOptions.Fn_PerObsError, CurFeatObs_Idx, CameraModel, CalTarget_CamFrame, CalOptions );
 			ModelError(OutputIdx + (1:NFeatObs)) = CurDist3D;
+			%DEV NOTE: It is handy to visualise the distribution of error
+			% across the sub-aperture images. Consider saving this data
+			% then aggregating it to form ModelError
+            % Count observations per microimage
+            errorST(TIdx,SIdx,1) =  errorST(TIdx,SIdx,1) + sum(CurDist3D.^2);
+			errorST(TIdx,SIdx,2) = errorST(TIdx,SIdx,2) + length(CurDist3D);
 			
 			%---Optionally compute jacobian sensitivity matrix---
 			if( nargout >=2 )
