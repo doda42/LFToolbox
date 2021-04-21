@@ -3,4 +3,4 @@
 % Copyright (c) 2013-2020 Donald G. Dansereau
 
 function VersionStr = LFToolboxVersion
-VersionStr = 'development branch for modular calibration';
+VersionStr = 'LFToolbox2021 - fork for development of modular calibration and PC camera model';
