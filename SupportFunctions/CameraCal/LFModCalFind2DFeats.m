@@ -112,11 +112,8 @@ for( iFile = 1:length(FileList) )
 			% for all u,v slices
 			CurW = squeeze(LF(TIdx, SIdx, :,:, 4));
 			CurW = mean(CurW(:));
-			% DEV NOTE: HACK to get going - reinstate logic after fixing decode
-			% weighting scheme
-% 			if( CurW < CalOptions.MinSubimageWeight * intmax(class(LF)) )
-            if( CurW < CalOptions.MinSubimageWeight  )
-
+			
+			if( CurW < CalOptions.MinSubimageWeight * intmax(class(LF)) )
 				CurChecker = [];
 			else
 				CurImg = squeeze(LF(TIdx, SIdx, :,:, 1:3));
