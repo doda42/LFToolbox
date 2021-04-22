@@ -154,7 +154,7 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
         % Plot target points
         plot3(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n),'r*'); 
         plot3(P_tr(:,1,n),P_tr(:,2,n),P_tr(:,3,n),'bo');
-        text(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n), RoboImages(n),'Color','red','FontSize',12,'Interpreter', 'latex');
+        text(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n), RoboImages(n),'Color','red','FontSize',12,'Interpreter', 'none');
     end
     
     axis equal
