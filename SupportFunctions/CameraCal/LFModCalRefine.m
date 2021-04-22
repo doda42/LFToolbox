@@ -77,7 +77,7 @@ function CalOptions = LFModCalRefine( FileOptions, CalOptions )
 CalOptions = LFDefaultField( 'CalOptions', 'OptTolX', 5e-15 );
 CalOptions = LFDefaultField( 'CalOptions', 'OptTolFun', 0 );
 CalOptions = LFDefaultField( 'CalOptions', 'OptMaxIterations',50);
-CalOptions = LFDefaultField( 'CalOptions', 'Fn_PerObsError', 'ObsError_PtRay' );
+CalOptions = LFDefaultField( 'CalOptions', 'Fn_PerObsError', 'ObsError_PtRay_Normalized' );
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_OptParamsInit', 'HD_OptParamsInit' );
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_ModelToOptParams', 'HD_ModelToOptParams' );
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_OptParamsToModel', 'HD_OptParamsToModel' );
@@ -245,12 +245,27 @@ STPlaneIntersect = [CurFeatObs_Ray(1:2,:); zeros(1,NFeatObs)];
 % Here interpret u,v as relative, at a distance of 1 m
 % Thus we use a relative 2pp, with D = 1m.
 RayDir = [CurFeatObs_Ray(3:4,:); ones(1,NFeatObs)];
-%DEV NOTE: Should we bite the bullet and hardcode depth weighting of
-% observations or set a CalOptions flag?
-ErrorWeightingFlag = 1;
-CurDist = LFFind3DPtRayDist( STPlaneIntersect, RayDir, CalTarget_CamFrame, ErrorWeightingFlag  );
+CurDist = LFFind3DPtRayDist( STPlaneIntersect, RayDir, CalTarget_CamFrame );
 end
 
+%---------------------------------------------------------------------------------------------------
+%---Find error given features, camera model, and checkerboards---
+% This method projects the features out as rays, and finds the ray-to-point distance
+% todo[doc]
+function CurDist = ObsError_PtRay_Normalized( CurFeatObs, CameraModel, CalTarget_CamFrame, CalOptions )
+NFeatObs = size(CurFeatObs,2);
+CurFeatObs_Ray = ...
+	feval( CalOptions.Fn_ObsToRay, CurFeatObs, CameraModel, CalOptions );
+
+%---Find 3D point-ray distance---
+STPlaneIntersect = [CurFeatObs_Ray(1:2,:); zeros(1,NFeatObs)];
+% Here interpret u,v as relative, at a distance of 1 m
+% Thus we use a relative 2pp, with D = 1m.
+RayDir = [CurFeatObs_Ray(3:4,:); ones(1,NFeatObs)];
+
+[CurDist, ClosestPt] = LFFind3DPtRayDist( STPlaneIntersect, RayDir, CalTarget_CamFrame );
+CurDist = CurDist ./ ClosestPt(3,:);
+end
 
 
 
