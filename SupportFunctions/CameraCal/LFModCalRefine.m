@@ -264,7 +264,8 @@ STPlaneIntersect = [CurFeatObs_Ray(1:2,:); zeros(1,NFeatObs)];
 RayDir = [CurFeatObs_Ray(3:4,:); ones(1,NFeatObs)];
 
 [CurDist, ClosestPt] = LFFind3DPtRayDist( STPlaneIntersect, RayDir, CalTarget_CamFrame );
-CurDist = CurDist ./ ClosestPt(3,:);
+CurDist = CurDist ./ CalTarget_CamFrame(3,:);
+%CurDist = CurDist ./ ClosestPt(3,:);  % todo[doug]: compare these two
 end
 
 
