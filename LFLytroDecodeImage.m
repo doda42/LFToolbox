@@ -38,7 +38,7 @@
 %              .SerialdataFnamePattern : JSON file containing serial numbers, default '_private_metadata.json'
 %            
 %            For use with Pupil Centric camera model:
-%               .GridProjection : Type of lenslet grid projection to use in decode, default  'ortho' 
+%               .GridProjection : Type of lenslet grid projection to use in decode, default  'ortho'   todo[doc]
 %
 % Outputs:
 % 
@@ -77,7 +77,6 @@ DecodeOptions = LFDefaultField( 'DecodeOptions', 'MetadataFnamePattern', '_metad
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'SerialdataFnamePattern', '_private_metadata.json' );
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'HotPixelCorrect', false );
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'GridProjection', 'ortho' );
-DecodeOptions = LFDefaultField( 'DecodeOptions', 'NWeightChans', '3' );
 
 %---
 LF = [];
