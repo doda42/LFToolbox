@@ -210,8 +210,8 @@ for( iFile = 1:length(WhiteImageInfo) )
 		GridCoords = ... 
 			feval( GridModelOptions.Fn_GridBuilder, LensletGridModel );
             
-		GridCoordsX = GridCoords(:,:,1);
-		GridCoordsY = GridCoords(:,:,2);
+        GridCoordsX = GridCoords(:,:,1);
+        GridCoordsY = GridCoords(:,:,2);
         
         %---Visual confirmation---
         if( strcmpi(GridModelOptions.Orientation, 'vert') )
