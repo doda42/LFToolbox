@@ -220,7 +220,6 @@ DefaultPath = 'Images';
 
 % Find input files
 [FileList, BasePath] = LFFindFilesRecursive( InputPath, DefaultFileSpec, DefaultPath );
-FileList = LFParseFileLists(FileList,'._');
 fprintf('Found :\n');
 disp(FileList)
 
