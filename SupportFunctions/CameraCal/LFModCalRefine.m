@@ -74,7 +74,7 @@
 function CalOptions = LFModCalRefine( FileOptions, CalOptions )
 
 %---Defaults---
-CalOptions = LFDefaultField( 'CalOptions', 'OptTolX', 5e-15 );
+CalOptions = LFDefaultField( 'CalOptions', 'OptTolX', 5e-5 );
 CalOptions = LFDefaultField( 'CalOptions', 'OptTolFun', 0 );
 CalOptions = LFDefaultField( 'CalOptions', 'OptMaxIterations',50);
 CalOptions = LFDefaultField( 'CalOptions', 'Fn_PerObsError', 'ObsError_PtRay_Normalized' );
@@ -120,7 +120,7 @@ fprintf('\n    Start SSE: %g m^2, RMSE: %g m\n', sum((ModelError0).^2), sqrt(mea
 
 % Set up typical values for lsqnonlin option TypicalX
 ParamsTyp = OptParams0;
-ParamsTyp(ParamsTyp == 0) = 1e-5;
+ParamsTyp(ParamsTyp == 0) = 1e-5; % todo[refactor]: add explicit scaling option
 
 %---Start the optimization---
 ObjectiveFunc = @(Params) FindError2DFeats(Params, AllFeatObs, CalTarget, CalOptions, ParamsInfo, JacobSensitivity );
@@ -155,7 +155,7 @@ LFWriteMetadata(SaveFname, LFVar2Struct(GeneratedByInfo, CameraModel, EstCamPose
 end
 
 %---------------------------------------------------------------------------------------------------
-function [ModelError, JacobPattern,errorST] = FindError2DFeats( OptParams, AllFeatObs, CalTarget, CalOptions, ParamsInfo, JacobSensitivity )
+function [ModelError, JacobPattern, errorST] = FindError2DFeats( OptParams, AllFeatObs, CalTarget, CalOptions, ParamsInfo, JacobSensitivity )
 %---Decode optim params---
 [EstCamPosesV, CameraModel] = ...
 	feval( CalOptions.Fn_OptParamsToModel, OptParams, CalOptions, ParamsInfo );
@@ -171,7 +171,7 @@ end
 
 %---Preallocate distances---
 ModelError = zeros(1, TotFeatObs);
-errorST = zeros(15,15,2);
+errorST = zeros(15,15,2); % todo[doug]: reprogram this without the magic numbers 15,15
 
 
 %---Compute point-plane distances---
@@ -207,7 +207,7 @@ for( PoseIdx = 1:CalOptions.NPoses )
 			% across the sub-aperture images. Consider saving this data
 			% then aggregating it to form ModelError
             % Count observations per microimage
-            errorST(TIdx,SIdx,1) =  errorST(TIdx,SIdx,1) + sum(CurDist3D.^2);
+            errorST(TIdx,SIdx,1) = errorST(TIdx,SIdx,1) + sum(CurDist3D.^2);
 			errorST(TIdx,SIdx,2) = errorST(TIdx,SIdx,2) + length(CurDist3D);
 			
 			%---Optionally compute jacobian sensitivity matrix---
@@ -250,22 +250,10 @@ end
 
 %---------------------------------------------------------------------------------------------------
 %---Find error given features, camera model, and checkerboards---
-% This method projects the features out as rays, and finds the ray-to-point distance
-% todo[doc]
+% Similar to ObsError_PtRay but normalises to the distance to each calibration point
 function CurDist = ObsError_PtRay_Normalized( CurFeatObs, CameraModel, CalTarget_CamFrame, CalOptions )
-NFeatObs = size(CurFeatObs,2);
-CurFeatObs_Ray = ...
-	feval( CalOptions.Fn_ObsToRay, CurFeatObs, CameraModel, CalOptions );
-
-%---Find 3D point-ray distance---
-STPlaneIntersect = [CurFeatObs_Ray(1:2,:); zeros(1,NFeatObs)];
-% Here interpret u,v as relative, at a distance of 1 m
-% Thus we use a relative 2pp, with D = 1m.
-RayDir = [CurFeatObs_Ray(3:4,:); ones(1,NFeatObs)];
-
-[CurDist, ClosestPt] = LFFind3DPtRayDist( STPlaneIntersect, RayDir, CalTarget_CamFrame );
+CurDist = ObsError_PtRay( CurFeatObs, CameraModel, CalTarget_CamFrame, CalOptions );
 CurDist = CurDist ./ CalTarget_CamFrame(3,:);
-% CurDist = CurDist ./ ClosestPt(3,:);  % todo[doug]: compare these two
 end
 
 
