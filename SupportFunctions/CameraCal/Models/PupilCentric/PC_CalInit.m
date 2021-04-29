@@ -55,7 +55,7 @@ end
 
 %---Load feature observations---
 AllFeatsFile = fullfile(FileOptions.WorkingPath, CalOptions.AllFeatsFname);
-load( AllFeatsFile, 'AllFeatObs', 'LFSize', 'LFMetadata', 'CamInfo','LensletGridModel' ); % todo: LensletGridModel not found; it is in LFMetadata.LensletGridModel, search lower down in this file
+load( AllFeatsFile, 'AllFeatObs', 'LFSize', 'LFMetadata', 'CamInfo'); 
 
 %---Initial estimate of focal length---
 

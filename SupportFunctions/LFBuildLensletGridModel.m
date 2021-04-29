@@ -96,9 +96,9 @@ InsidePts = find( ...
 	PeakIdxY-GridModelOptions.CropOffset(2) < (size(WhiteImg,1)-GridModelOptions.CropAmt(2)) & ...
     PeakIdxX-GridModelOptions.CropOffset(1) > GridModelOptions.CropAmt(1) & ...
 	PeakIdxX-GridModelOptions.CropOffset(1) < size(WhiteImg,2)-GridModelOptions.CropAmt(1) );
+
 PeakIdxY = PeakIdxY(InsidePts);
 PeakIdxX = PeakIdxX(InsidePts);
-
 %---Form a Delaunay triangulation to facilitate row/column traversal---
 Triangulation = DelaunayTri(PeakIdxY, PeakIdxX);
 
