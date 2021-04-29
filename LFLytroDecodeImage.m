@@ -37,7 +37,7 @@
 %            For compatibility with extracted .raw and .json files:
 %                .MetadataFnamePattern : JSON file containing light field metadata, default '_metadata.json'
 %              .SerialdataFnamePattern : JSON file containing serial numbers, default '_private_metadata.json'
-%            
+%
 % Outputs:
 % 
 %                     LF : 5D array containing a 4-channel (RGB + Weight) light field, indexed in
