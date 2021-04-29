@@ -64,8 +64,9 @@
 %                             path will mirror the folder structure of the input, and save generated
 %                             files in that structure, leaving the input untouched
 %          .OutputPrecision : 'uint8' or 'uint16', default 'uint16'
-%             .OutputFormat : Output file format: default 'mat', can also be 'eslf.png' or
-%                            'eslf.jpg'
+%             .OutputFormat : Output file format: default 'mat', can also be 'eslf.png', 'eslf.jpg'
+%                             for eslf files, or 'raw.png', 'raw.jpg' to save demosaiced devignetted
+%                             but otherwise unprocessed lenslet image
 %           .ImwriteOptions : Cell array of additional options to pass to imwrite for eslf output
 %                             formats; see LFWriteESLF
 %               .SaveWeight : Save the weight channel, default true
@@ -110,7 +111,7 @@
 %                 .CorrectSaturated : Process saturated pixels on the sensor so that they appear white after white balance, default = false.
 %                         .ClipMode : Clipping for highlights : 'hard', 'soft' or 'none'. The default is 'soft' if CorrectSaturated is true, and 'hard' otherwise.
 %                                     ClipMode='none' prevents clipping of highlights. To retain values above the saturation level in the output integer format,
-%                                     the light field data is divided by its maximum value before conversion to integers, and the maximum value is saved in metadata as MaxLum.
+%                                     the light field data is divided by its maximum value before conversion to integers, and the maximum value is saved in metadata as MaxLum. todo[doc]: describe soft
 %                  .HotPixelCorrect : Performs hot pixel correction using a list of hot pixels detected on the sensor (default=false). % todo[doc] explain when the required list of pixels is present
 %
 %     RectOptions : struct controlling the optional rectification process
@@ -220,6 +221,7 @@ DefaultPath = 'Images';
 
 % Find input files
 [FileList, BasePath] = LFFindFilesRecursive( InputPath, DefaultFileSpec, DefaultPath );
+
 fprintf('Found :\n');
 disp(FileList)
 
@@ -266,7 +268,7 @@ for( iFile = 1:length(FileList) )
 	if( ~FileExists )
 		% No previous result, decode
 		InputFname = fullfile(BasePath, CurFname);
-		[LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions,rawImage] = ...
+		[LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, DebayerLensletImage] = ...
 			LFLytroDecodeImage( InputFname, DecodeOptions );
 		if( isempty(LF) )
 			continue;
@@ -369,20 +371,21 @@ for( iFile = 1:length(FileList) )
 			case 'eslf.png'
 				WriteAlpha = FileOptions.SaveWeight;
 				LFWriteESLF( LF, SaveFname, WriteAlpha, FileOptions.ImwriteOptions{:} );
-				MetadataFname = [SaveFname, '.json'];
-				LFWriteMetadata( MetadataFname, LFVar2Struct(GeneratedByInfo, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, RectOptions, MaxLum));
 			case 'eslf.jpg'
 				WriteAlpha = false;
 				LFWriteESLF( LF, SaveFname, WriteAlpha, FileOptions.ImwriteOptions{:} );
-				MetadataFname = [SaveFname, '.json'];
-				LFWriteMetadata( MetadataFname, LFVar2Struct(GeneratedByInfo, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, RectOptions, MaxLum));
-            case 'png'
-                imwrite(rawImage(:,:,1:3),SaveFname);
-                MetadataFname = [SaveFname, '.json'];
-                LFWriteMetadata( MetadataFname, LFVar2Struct(GeneratedByInfo, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, RectOptions, MaxLum));
-                disp('Raw file saved');
-            otherwise
+            case 'raw.png'  % todo[optimisation]: skip decode if all we need is lenslet image
+                imwrite( DebayerLensletImage(:,:,1:3), SaveFname );
+            case 'raw.jpg'
+                imwrite( DebayerLensletImage(:,:,1:3), SaveFname );
+			otherwise
 				error('Unrecognized output format %s', FileOptions.OutputFormat);
+		end
+		
+		if( ~strcmp(FileOptions.OutputFormat, 'mat') )
+			% all formats except mat get an accompanying .json metadata file
+			MetadataFname = [SaveFname, '.json'];
+			LFWriteMetadata( MetadataFname, LFVar2Struct(GeneratedByInfo, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, RectOptions, MaxLum));
 		end
 	end
 end

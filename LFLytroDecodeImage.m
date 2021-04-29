@@ -49,6 +49,7 @@
 %      LensletGridModel  : Lenslet grid model used to decode the light field, as constructed from
 %                          the white image by LFUtilProcessWhiteImages / LFBuildLensletGridModel
 %          DecodeOptions : The options as applied, including any default values omitted in the input
+%    DebayerLensletImage : The result of devignetting and debayering, with no further processing.
 % 
 % 
 % Example:
@@ -65,7 +66,7 @@
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 
-function [LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions,rawImage] = ...
+function [LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, DebayerLensletImage] = ...
     LFLytroDecodeImage( InputFname, DecodeOptions )
 
 %---Defaults---
@@ -248,10 +249,10 @@ fprintf('Decoding lenslet image :');
 % can include option for lenslet projection using exit pupil gradients
 switch( lower(DecodeOptions.GridProjection) )
 	case 'proj'
-        [LF, LFWeight, DecodeOptions,rawImage] = LFDecodeLensletImageProj(LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
+        [LF, LFWeight, DecodeOptions, DebayerLensletImage] = LFDecodeLensletImageProj(LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
     
     otherwise
-        [LF, LFWeight, DecodeOptions] = LFDecodeLensletImageDirect( LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
+        [LF, LFWeight, DecodeOptions, DebayerLensletImage] = LFDecodeLensletImageDirect( LensletImage, WhiteImage, LensletGridModel, DecodeOptions );
 
 end
 LF(:,:,:,:,end+1:end+DecodeOptions.NWeightChans) = LFWeight;
