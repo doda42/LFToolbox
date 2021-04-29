@@ -99,6 +99,7 @@ InsidePts = find( ...
 
 PeakIdxY = PeakIdxY(InsidePts);
 PeakIdxX = PeakIdxX(InsidePts);
+
 %---Form a Delaunay triangulation to facilitate row/column traversal---
 Triangulation = DelaunayTri(PeakIdxY, PeakIdxX);
 
