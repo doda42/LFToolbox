@@ -1,4 +1,4 @@
-function Ray = D4D_DistortRay( Ray, Ray_MLA, CameraModel, Options)
+ function Ray = D4D_DistortRay( Ray, Ray_MLA, CameraModel, Options)
     % DEV NOTE: && any(CameraModel.Distortion(:)~=0) removed, will not
     % start.
     if( ~isempty(CameraModel.Distortion)  )
@@ -79,13 +79,12 @@ function Ray = D4D_DistortRay( Ray, Ray_MLA, CameraModel, Options)
         dGamma_sphere = rayPosition(2,:) .* ( Nst2 .* r.^2 + Nst3 .* r.^4);
 
         % Add radial distortion model: du/du
-
-        dTheta_radDist = rayDirection(1,:) .* ((Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
-        dGamma_radDist = rayDirection(2,:) .* ((Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
+        dTheta_radDist = fieldPosition(1,:) .* ((Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
+        dGamma_radDist = fieldPosition(2,:) .* ((Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
 
         % Add field curvature model: du/(ds * du + dv)
-        dTheta_fCurve = (rayPosition(1,:) .* (Nuv1 .* (X2 + Y2) + (Nuv2 .* (X2 + Y2).^2) + (Nuv3 .* (X2 + Y2).^3)));
-        dGamma_fCurve = (rayPosition(2,:) .* (Nuv1 .* (X2 + Y2) + (Nuv2 .* (X2 + Y2).^2) + (Nuv3 .* (X2 + Y2).^3)));
+        dTheta_fCurve = rayPosition(1,:) .* ((Nuv1 .* R.^2) + (Nuv2 .* R.^4) + (Nuv3 .* R.^6));
+        dGamma_fCurve = rayPosition(2,:) .* ((Nuv1 .* R.^2) + (Nuv2 .* R.^4) + (Nuv3 .* R.^6));
 
         % Add Tangential distortion model: du/du
         dTheta_tang = (Nuv4 .* (R.^2 + (2 .* fieldPosition(1,:).^2)) + (2 .* Nuv5 .* fieldPosition(1,:) .* fieldPosition(2,:))) .* (1 + Nuv6 .* R.^2 + Nuv7 .* R.^4 + Nuv8 .* R.^6);
@@ -93,7 +92,7 @@ function Ray = D4D_DistortRay( Ray, Ray_MLA, CameraModel, Options)
        
         % Add Astigmatism model: du/(ds + du + dv) - remove Nsuv1
         dTheta_astig = 0; % 3rd order is relative to an axis
-        dGamma_astig = Ntuv1 .* rayPosition(2,:) .* (X2 + Y2);
+        dGamma_astig = Ntuv1 .* rayPosition(2,:) .* R.^2;
 
         % Add Coma model: du/(ds + dt + du + dv)
         dTheta_coma = ((Nstuv1 .* 2 .* rayPosition(1,:) .* rayPosition(2,:)) + (4 .* Nstuv2 .* (x2 + y2) .* rayPosition(1,:) .* rayPosition(2,:))) .* R;

@@ -6,7 +6,6 @@
 
 
 function [projCoords] = LFBuildProjHexGrid( LensletGridModel)
-
 ToOffset = eye(3);
 ToOffset(1:2,3) = [LensletGridModel.HOffset, LensletGridModel.VOffset];
 
