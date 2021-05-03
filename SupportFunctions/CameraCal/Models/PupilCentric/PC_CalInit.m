@@ -175,22 +175,6 @@ end
 %---Initialize the superpose estimates---
 EstCamPosesV = [MeanTransVals, MeanRotVals];
 
-%---Estimate full intrinsic matrix---
-ST_IJ_SlopeApprox = mean(BaselineApprox) ./ (LFSize(2:-1:1)-1);
-UV_KL_SlopeApprox = 1./FocInit';
-
-EstCamIntrinsicsH = eye(5);
-EstCamIntrinsicsH(1,1) = ST_IJ_SlopeApprox(1);
-EstCamIntrinsicsH(2,2) = ST_IJ_SlopeApprox(2);
-EstCamIntrinsicsH(3,3) = UV_KL_SlopeApprox(1);
-EstCamIntrinsicsH(4,4) = UV_KL_SlopeApprox(2);
-
-% Force central ray as s,t,u,v = 0, note all indices start at 1, not 0
-EstCamIntrinsicsH = LFRecenterIntrinsics( EstCamIntrinsicsH, LFSize );
-
-fprintf('\nInitializing estimate of camera intrinsics to: \n');
-disp(EstCamIntrinsicsH);
-
 %--Todo!---  % remove unnecessary stuff above...
 PhysicalParams.Fsx = 1/LFMetadata.LFMetadata.devices.sensor.pixelPitch;
 PhysicalParams.Fsy = PhysicalParams.Fsx;
