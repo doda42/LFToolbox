@@ -2,7 +2,7 @@
 function LensletGridModel = LFBuildProjLensletGridModel( WhiteImage, WhiteImageMetadata, GridModelOptions )
 %---Start with built-in grid finder---
 LensletGridModel = LFBuildLensletGridModel( WhiteImage, WhiteImageMetadata, GridModelOptions );
-%---Initialise using non-ppojected centre distance from metadata
+%---Initialise using non-projected centre distance from metadata
 %todo: future work to include general method for identifying non-projectedt
 %lenslet spacing
 
