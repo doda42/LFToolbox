@@ -16,6 +16,7 @@ function [LF, LFWeight, DecodeOptions, LFRaw] = LFDecodeLensletImageProj( Lensle
 
 %---Tweakables---
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'DehexMethod', 'compact' ); %'fast', 'triangulation', 'barycentric', 'none'
+% todo[refactor]: accept a Precision parameter, 'single' or 'double'
 
 IVec = -7:7; % i,j samples to interpolate out; 0,0 is center of lenslet
 JVec = -7:7;
