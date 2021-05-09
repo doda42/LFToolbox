@@ -55,7 +55,7 @@ end
 
 %---Load feature observations---
 AllFeatsFile = fullfile(FileOptions.WorkingPath, CalOptions.AllFeatsFname);
-load( AllFeatsFile, 'AllFeatObs', 'LFSize', 'LFMetadata', 'CamInfo'); 
+load( AllFeatsFile, 'AllFeatObs', 'LFSize', 'LFMetadata', 'CamInfo' );
 
 %---Initial estimate of focal length---
 
@@ -132,7 +132,15 @@ for iHomography = 1:size(H,1)
     end
 end
 
-FocInit = sqrt(b'*(sum(A')') / (b'*b)) * ones(2,1);
+FocInit = sqrt(b'*(sum(A')') / (b'*b)) * ones(2,1); % try single-focal model for initial guess
+
+InvalidSingleFocEst = (b'*(sum(A')') < 0) || any(imag(FocInit) ~= 0);
+if( InvalidSingleFocEst )
+	fprintf('Estimating independent horz, vertical focal lengths\n');
+	FocInit = sqrt(abs(1./(inv(A'*A)*A'*b))); % fall back to two-focal model for initial guess
+end
+% todo[doug]: the two-method model is giving me sqrt(3)/2 ratio between the two focal lengths, thsi
+% lines up very well with expectation given that the decode has this aspect ratio in its k,l space
 fprintf('Init focal length est: %.2f, %.2f\n', FocInit);
 
 %---Initial estimate of extrinsics---
