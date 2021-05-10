@@ -169,7 +169,8 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
     AbsPoseError = error3dRMS(camPts, roboPts);
     % Error relative to depth of point in camera frame 
     depthError = AbsPoseError./(optTcam(2) - roboPts(:,2))*100;
-    meanError = mean(AbsPoseError)
+    meanError = mean(AbsPoseError)  
+	rmsError = sqrt(mean(AbsPoseError.^2)) % todo[doug]: review and propagate as a key result, added by don
     meanDepthError = mean(depthError)
     medianError = median(AbsPoseError)
     stdError = std(AbsPoseError)
