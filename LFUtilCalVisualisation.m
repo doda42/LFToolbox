@@ -1,6 +1,6 @@
 %todo: doc
 
-function CalVisOptions = LFUtilCalVisualisation( InputCalPath,CalVisOptions, CalFileOptions )
+function CalVisOptions = LFUtilCalVisualisation( InputCalPath, CalVisOptions, CalFileOptions )
 
 
 %---Tweakables---
