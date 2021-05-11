@@ -108,6 +108,7 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
     C_CR(1:3,4) = optTcam;
 
     P_cr = zeros(size(EstCamPosesV,1),3);
+    R_cr = zeros(size(EstCamPosesV,1),3);
     
     % Create transform matrix between end effector and target CS
     C_ET = eye(4);
@@ -116,18 +117,24 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
 
     P_tr = zeros(length(P_t),3,NroboPoses);
 
-
     for n = 1:NcamPoses 
         % Find transform from pose estimate
         H = eye(4);
         H(1:3,1:3) = rodrigues(EstCamPosesV(n,4:6) );
         H(1:3,4) = EstCamPosesV(n,1:3);
+        
+        % Save Transformed per pose rotation: Target pose as seen by camera
+        % in robot frame
+        R_CR = C_CR * H;
+        R_cr(n,:) = rodrigues(R_CR(1:3,1:3));
+        
         % Apply transform to Pose CS frame  
-        CS_CR = C_CR * H * DrawFrameMed(:,1:4); 
-        CS_CR2 = C_CR * H * DrawFrameLong(:,5:6);
+        CS_CR = R_CR * DrawFrameMed(:,1:4); 
+        CS_CR2 = R_CR * DrawFrameLong(:,5:6);
         % Apply transform to Pose CS origin
-        P_CR = C_CR * H * eye(4);
+        P_CR = R_CR * eye(4);
         P_cr(n,:) = P_CR(1:3,4)';
+        
         % Plot axes
         plot3(P_cr(n,1),P_cr(n,2),P_cr(n,3),'k*'); hold on   
         plot3( CS_CR(1,:), CS_CR(2,:), CS_CR(3,:), '-', 'color', BaseColour.*0.5, 'LineWidth',2 );   
@@ -139,6 +146,9 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
         C_RE(1:3,1:3) = rodrigues(C_re(4:6));
         C_RE(1:3,4) = C_re(1:3);
         
+        % Save Target rotation as seen by effector in robot frame
+        R_RE = C_RE * C_ET;
+        R_re(n,:) = rodrigues(R_RE(1:3,1:3));
         % Rotate target points to world frame
         % todo: use matrix method
 
@@ -166,14 +176,20 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
     %% Determine absolute 3D error between robot TL corner and Camera TL corner
     camPts = P_cr;
     roboPts = squeeze(P_tr(1,:,:))';
-    AbsPoseError = error3dRMS(camPts, roboPts);
+    camRots = R_cr;
+    roboRots = R_re;
+    
+    AbsTransError = error3dRMS(camPts, roboPts);
+    
+    AbsRotError = error3DAngle(camRots,roboRots);
     % Error relative to depth of point in camera frame 
-    depthError = AbsPoseError./(optTcam(2) - roboPts(:,2))*100;
-    meanError = mean(AbsPoseError)  
-	rmsError = sqrt(mean(AbsPoseError.^2)) % todo[doug]: review and propagate as a key result, added by don
-    meanDepthError = mean(depthError)
-    medianError = median(AbsPoseError)
-    stdError = std(AbsPoseError)
+    depthError = AbsTransError./(optTcam(2) - roboPts(:,2))*100;
+    
+	rmsTransError = sqrt(mean(AbsTransError.^2)) % todo[doug]: review and propagate as a key result, added by don
+    rmsRotError = sqrt(mean(AbsRotError.^2)) % todo[doug]: review and propagate as a key result, added by don
+
+    medianTransError = median(AbsTransError)
+    stdTransError = std(AbsTransError)
     
     figure;
     plot((optTcam(2) - roboPts(:,2)), depthError,'r*');
@@ -183,14 +199,14 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
     xlabel('Point depth - m')
     ylabel('Relative error - %')
     
-    CalVisOptions.absPoseError = AbsPoseError;
+    CalVisOptions.absPoseError = AbsTransError;
     CalVisOptions.absPosetargetPoints = roboPts;
-    CalVisOptions.estPosetargetPoses = C_CR;
+    %CalVisOptions.estPosetargetPoses = C_CR;
 
 %% Functions
 
     function [Vopt,optValue] = optimiseRotTrans3D(c0, pointsIn,pointsCompare,options)
-        % Nested Function to minimse the error between 2 pt sets that have 
+        % Nested Function to minimise the error between 2 pt sets that have 
         % relative translation and rotation differences. 
         [Vopt,optValue] = lsqnonlin(@objectiveRT,c0,[],[],options);
         function error = objectiveRT(c0)
@@ -261,6 +277,23 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
         E = sqrt((ptSet1(:,1)-ptSet2(:,1)).^2 + (ptSet1(:,2)-ptSet2(:,2)).^2 + (ptSet1(:,3)-ptSet2(:,3)).^2);
 
     end
+
+    function d_theta = error3DAngle(rotSet1,rotSet2)
+        %NOTE: This may require external toolbox dependencies
+        % Convert vector to quaternion
+        d_theta = [];
+        for poseIDX = 1:size(rotSet1,1)
+            q1 = quaternion(rotSet1(poseIDX,:),'euler','ZYX','frame');
+            q2 = quaternion(rotSet2(poseIDX,:),'euler','ZYX','frame');
+            % Calculate inner product <q1,q2>
+            d_theta(poseIDX) = dist(q1,q2);
+        end
+        d_theta = rad2deg(d_theta);
+        %d_theta = acos(2*(innerP^2 - 1));
+        
+        
+    end
+    
 
     function cosD =  cosDist3d(v1,v2)
         cosD =  1 - dot(v1,v2)/norm(v1)/norm(v2);
