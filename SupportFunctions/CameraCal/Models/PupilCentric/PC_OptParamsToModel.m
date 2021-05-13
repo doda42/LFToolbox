@@ -15,6 +15,12 @@ OptParams = num2cell(OptParams);
 PP = CameraModel.PhysicalParams;
 [PP.Cux,PP.Cuy,PP.Dm,PP.Fm] = OptParams{:};
 CameraModel.PhysicalParams = PP;
-[CameraModel.EstCamIntrinsicsH,CameraModel.EstInterIntrinsicsH] = PC_PhysicalParamsToIntrins( CameraModel.PhysicalParams );
-
+[CameraModel.EstCamIntrinsicsH,CameraModel.EstInterIntrinsicsH, CameraModel.EstInterInvH]...
+    = PC_PhysicalParamsToIntrins( CameraModel.PhysicalParams );
+% Calculate Noralisation terms
+% Find maximum size of pupil and MLA
+LFSize = CameraModel.PhysicalParams.LFSize;
+MaxSizeEP = CameraModel.EstCamIntrinsicsH * [LFSize(2),LFSize(1),LFSize(4),LFSize(3),1]';
+MaxSizeMLA = CameraModel.EstInterIntrinsicsH * [1,1,1,1,1]';
+CameraModel.NormTerm = abs([MaxSizeEP(1),MaxSizeEP(2),MaxSizeMLA(1),MaxSizeMLA(2)]);
 end

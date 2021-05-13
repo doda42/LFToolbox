@@ -93,7 +93,8 @@ H_H_to_EP = [ ...
 EstInterH = H_phi_to_rel * H_project * H_abs_to_phi * H_sensor_orientation;
 EstCamIntrinsicsH =  H_H_to_EP * H_XP_to_H * H_rel_to_XP * EstInterH; 
 % Inverse main lens propagation for rectification
-EstInterInvH = H_rel_to_XP * H_XP_to_H * H_H_to_EP;
+% EstInterInvH = H_rel_to_XP * H_XP_to_H * H_H_to_EP;
+EstInterInvH = inv(H_H_to_EP * H_XP_to_H * H_rel_to_XP);
 end
 
 
