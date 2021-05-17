@@ -20,9 +20,7 @@ end
 
 % Normalise coordinate systems at pupil and MLA        
 sMax = CameraModel.NormTerm(1);
-tMax = CameraModel.NormTerm(2);
 kMax = CameraModel.NormTerm(3);
-lMax = CameraModel.NormTerm(4);
 
 
 % Radial distortion
@@ -53,24 +51,28 @@ Nstuv2 = CameraModel.Distortion(14);
 Nst2 = CameraModel.Distortion(15);
 Nst3 = CameraModel.Distortion(16);
 
-distortedDirection = Ray(3:4,:);
 
-% Iterative recovery of unknown radial terms r and R
+% % Calculate Ray position at MLA
+% RayMLA = CameraModel.EstInterInvH * Ray;
+% 
+% % Remove offset from position at microlens (Difference between optical centre and centre of radial distortion
+% fieldPosition = RayMLA(1:2,:) ./ kMax; % Normalise both axes to same scale
+% fieldPosition = bsxfun(@minus, fieldPosition, [K0;L0]); %centering terms not presently used
+% Normalise pupil and Offset aperture position 
+rayPosition = Ray(1:2,:) ./ sMax;
+rayPosition = bsxfun(@minus, rayPosition, [S0;T0]); 
+
+rayTemp = Ray;
+rayDirectionInit = rayTemp(3:4,:);
+
+fieldPosition = calcFieldPosition(CameraModel,Ray,K0,L0,kMax);
+fieldPositionInit = fieldPosition;
+% Iterative recovery of fieldPosition (R) and calculation of rayDirection
 
 for( InverseIters = 1:Options.NInverse_Distortion_Iters )
     
-    % Calculate Ray position at MLA
-    RayMLA = CameraModel.EstInterInvH * Ray;
-
-    % Remove offset from position at microlens (Difference between optical centre and centre of radial distortion
-    fieldPosition = RayMLA(1:2,:) ./ kMax; % Normalise both axes to same scale
-    fieldPosition = bsxfun(@minus, fieldPosition, [K0;L0]); %centering terms not presently used
-
-    % Normalise pupil and Offset aperture position 
-    rayPosition = Ray(1:2,:) ./ sMax;
-    rayPosition = bsxfun(@minus, rayPosition, [S0;T0]); 
-
-    rayDirection = Ray(3:4,:);
+    
+    % Calculate new position of ray at MLA
 
     X2 = fieldPosition(1,:).^2; % position at microlens array
     Y2 = fieldPosition(2,:).^2;
@@ -86,6 +88,8 @@ for( InverseIters = 1:Options.NInverse_Distortion_Iters )
     dGamma_sphere = rayPosition(2,:) .* ( Nst2 .* r.^2 + Nst3 .* r.^4);
 
     % Add radial distortion model: du/du
+%     dTheta_radDist = fieldPosition(1,:) .* ((Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
+%     dGamma_radDist = fieldPosition(2,:) .* ((Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
     dTheta_radDist = fieldPosition(1,:) .* ((Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
     dGamma_radDist = fieldPosition(2,:) .* ((Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
 
@@ -106,11 +110,42 @@ for( InverseIters = 1:Options.NInverse_Distortion_Iters )
     dGamma_coma = ((Nstuv1 .* (x2 + (3 .* y2))) + (Nstuv2 .* (x2.^2 + (5 .* x2 .* y2) + (6 .* y2.^2)))) .* R;
 
     % Add ray deviation as sum of individual terms
-    rayDirection(1,:) = rayDirection(1,:) - (dTheta_sphere + dTheta_radDist + dTheta_fCurve + dTheta_tang + dTheta_astig + dTheta_coma);
-    rayDirection(2,:) = rayDirection(2,:) - (dGamma_sphere + dGamma_radDist + dGamma_fCurve + dGamma_tang + dGamma_astig + dGamma_coma);
-
+%     dTheta = (dTheta_sphere + dTheta_radDist + dTheta_fCurve + dTheta_tang + dTheta_astig + dTheta_coma);
+%     dGamma = (dGamma_sphere + dGamma_radDist + dGamma_fCurve + dGamma_tang + dGamma_astig + dGamma_coma);
+    dTheta = dTheta_radDist;
+    dGamma = dGamma_radDist;
     % NOTE: This is copied directly from D2D, may require changes
 %     Ray(3:4,:) = distortedDirection ./ repmat((rayDirection),2,1);
-    Ray(3:4,:) = distortedDirection ./ rayDirection;
+
+    % Update rayDirection ( non compounding)
+    
+    rayTemp(3,:) = Ray(3,:) + dTheta;
+    rayTemp(4,:) = Ray(4,:) + dGamma;
+    
+    % Update fieldPosition
+    rayTempMLA = calcFieldPosition(CameraModel,rayTemp,K0,L0,kMax);
+    fieldPosition(1,:) = fieldPositionInit(1,:) ./  rayTempMLA(1,:);
+    fieldPosition(2,:) = fieldPositionInit(2,:) ./  rayTempMLA(2,:);
+    
+  disp(InverseIters);
+  fprintf('Max fieldPosX Init:'); disp(max(fieldPositionInit(1,:)));
+  fprintf('Max fieldPosY Init:'); disp(max(fieldPositionInit(2,:)));
+  fprintf('Max fieldPosX:'); disp(max(fieldPosition(1,:)));
+  fprintf('Max fieldPosY:'); disp(max(fieldPosition(2,:)));
+  fprintf('Max rayDirX Init:'); disp(max(rayDirectionInit(1,:)));
+  fprintf('Max rayDirY Init:'); disp(max(rayDirectionInit(2,:)));
+  fprintf('Max rayDirX:'); disp(max(rayTemp(3,:)));
+  fprintf('Max rayDirY:'); disp(max(rayTemp(4,:)));
+   
 end
-clear rayDirection DesiredDirection
+Ray(3:4,:) = rayTemp(3:4,:);
+clear rayDirection 
+
+function fieldPosition = calcFieldPosition(CameraModel,Ray,K0,L0,kMax)
+% Calculate Ray position at MLA
+RayMLA = CameraModel.EstInterInvH * Ray;
+% Remove offset from position at microlens (Difference between optical centre and centre of radial distortion
+fieldPosition = RayMLA(1:2,:) ./ kMax; % Normalise both axes to same scale
+fieldPosition = bsxfun(@minus, fieldPosition, [K0;L0]); %centering terms not presently used
+
+
