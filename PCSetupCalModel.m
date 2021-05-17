@@ -33,12 +33,12 @@ switch( DistortionModel )
 		CalOptions.Fn_DistortRay = @D4DS_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4DS_UndistortRay;
 		CalOptions.Fn_DistortInit = @D4D_Init;
-		CalOptions.DistortionModel.ParamsToOpt = 1:3;
+		CalOptions.DistortionModel.ParamsToOpt = 1:9;
     case '4DComplex'
-		CalOptions.Fn_DistortRay = @D4D_DistortRay;
-		CalOptions.Fn_UndistortRay = @D4D_UndistortRay;
+		CalOptions.Fn_DistortRay = @D4DC_DistortRay;
+		CalOptions.Fn_UndistortRay = @D4DC_UndistortRay;
 		CalOptions.Fn_DistortInit = @D4D_Init;
-		CalOptions.DistortionModel.ParamsToOpt = [1:3,12:20];
+		CalOptions.DistortionModel.ParamsToOpt = 1:20;
 	otherwise
 		error('Unrecognised distortion model name');
 end
