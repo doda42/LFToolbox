@@ -1,11 +1,12 @@
 %todo: doc
 
-function CalVisOptions = LFUtilCalVisualisation( InputCalPath, CalVisOptions, CalFileOptions )
+function CalVisOptions = LFUtilCalVisualisation( InputCalPath, CalVisOptions, FileOptions )
 
 
 %---Tweakables---
 InputCalPath = LFDefaultVal('InputCalPath', '.');
-CalFileOptions = LFDefaultField( 'FileOptions', 'WorkingPath', InputCalPath );
+FileOptions = LFDefaultField( 'FileOptions', 'WorkingPath', InputCalPath );
+CalVisOptions = LFDefaultField( 'CalVisOptions', 'TableSetupEstimate', false );
 
 %---Parse inputs and find files---
 %todo: modify to allow visualisation of two or more calibrations for
@@ -23,8 +24,10 @@ end
 
 if any( cellfun(@(c) isequal(c, 'Pose'),CalVisOptions.visTasks)) 
     setDefaultPlotValues(5,5)
-    CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo);
-%     CalVisOptions = LFoptimiseEstimatedPoses( CalVisOptions, CalInfo, 0.5, []); 
+    if CalVisOptions.TableSetupEstimate == false
+        CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo);
+    end
+    CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CalInfo.EstCamPosesV); 
 end
 if any( cellfun(@(c) isequal(c, 'Phase'),CalVisOptions.visTasks)) 
     setDefaultPlotValues(3,3)
@@ -42,6 +45,15 @@ if any( cellfun(@(c) isequal(c, 'ReProj'),CalVisOptions.visTasks))
     setDefaultPlotValues(3.5,3.5)
     LFCalcReProjError(CameraModel,CalOptions)
 end
+
+
+
+TimeStamp = datestr(now,'ddmmmyyyy_HHMMSS');
+GeneratedByInfo = struct('mfilename', mfilename, 'time', TimeStamp, 'VersionStr', LFToolboxVersion);
+SaveFname = fullfile(CalVisOptions.outputPath, 'CalVisOptions.json');
+fprintf('\nSaving to %s\n', SaveFname);
+
+LFWriteMetadata(SaveFname, LFVar2Struct(GeneratedByInfo, CalVisOptions));
 
 disp('Visualisation tasks complete');
 
