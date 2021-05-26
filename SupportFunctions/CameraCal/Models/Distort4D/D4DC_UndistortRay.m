@@ -1,6 +1,6 @@
 function rayUndistEst = D4DC_UndistortRay( distRay, CameraModel, Options )
 
-Options = LFDefaultField( 'Options', 'NInverse_Distortion_Iters', 3 );
+% Options = LFDefaultField( 'Options', 'NInverse_Distortion_Iters', 3 );
 Options.NInverse_Distortion_Iters = 6;
 
 % Radial distortion

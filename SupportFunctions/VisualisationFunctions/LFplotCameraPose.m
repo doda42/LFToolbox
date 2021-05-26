@@ -11,6 +11,9 @@ function LFplotCameraPose(PoseV,DrawFrameSizeMult, BaseColour )
     AutoDrawScale = PoseV(1:3);
     AutoDrawScale = AutoDrawScale(:);
     AutoDrawScale = (max(AutoDrawScale) - min(AutoDrawScale))/10;
+    if AutoDrawScale == 0
+        AutoDrawScale = 0.1;
+    end
 
     % Create CS frame
     BaseFrame = ([0 1 0 0 0 0; 0 0 0 1 0 0; 0 0 0 0 0 1]);
@@ -27,8 +30,8 @@ function LFplotCameraPose(PoseV,DrawFrameSizeMult, BaseColour )
     PoseOrigin = H * eye(4);
     PoseOrigin = PoseOrigin(1:3,4)';
     % Plot axes
-    plot3( PoseOrigin(1), PoseOrigin(2), PoseOrigin(3),'k*'); hold on   
-    plot3( PoseFrameMed(1,:), PoseFrameMed(2,:), PoseFrameMed(3,:), '-', 'color', BaseColour.*0.5, 'LineWidth',2 );   
-    plot3( PoseFrameLong(1,:), PoseFrameLong(2,:), PoseFrameLong(3,:), '-', 'color', BaseColour, 'LineWidth',2 );
+%     plot3( PoseOrigin(1), PoseOrigin(2), PoseOrigin(3),'k*'); hold on   
+    plot3( PoseFrameMed(1,:), PoseFrameMed(2,:), PoseFrameMed(3,:), '-', 'color', BaseColour.*0.5, 'LineWidth',1 );   
+    plot3( PoseFrameLong(1,:), PoseFrameLong(2,:), PoseFrameLong(3,:), '-', 'color', BaseColour, 'LineWidth',1 );
 
 end

@@ -6,6 +6,7 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
     BaseColour = LFDefaultVal( 'BaseColour', [1,0,0] );
 
     poseFile = CalVisOptions.poseFile;
+    
 
     %---
     CalOptions = CalInfo.CalOptions;
@@ -34,16 +35,23 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
             C_cr = [0.450,-1.550,0.585,-pi/2,0,0];
         case 'tripod' % 150_200_600
             C_cr = [0.420,-2.985,0.5300,-pi/2,0,0];
+        case 'new' % May 2021
+            C_cr = [0.950,0.350,0.300,-1.2092,-1.2092,1.2092];
     end
     
 % C_cr = [0,0,0,-pi/2,0,0];
     % Initialise transform vector between target and end effector CS
-    C_et = [-0.05115, 0.1125,0.006,-pi,0,0];
+%     C_et = [-0.05115, 0.1125,0.006,-pi,0,0];
+
+    C_et = [-0.120, 0.060,0.020,0,0,pi/4];
     
 
     %% Create target frame set P^T_i,j
     %---read pose file---
-    [RoboImages, RoboPoses] = readPoseCSV(poseFile);
+    
+%     [RoboImages, RoboPoses] = readPoseCSV(poseFile);
+    [RoboPoses] = readPoseJSON(poseFile);
+    
     NroboPoses = size(RoboPoses,1);
     % Create checkerboard target
     CalTarget = LFModCalTargetChecker( CalOptions );
@@ -52,9 +60,9 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
     
 %% Non linear optimisation
      % set initial estimates
-%      c0 = [C_cr,C_et];
+%       c0 = [C_cr,C_et];
     c0 = [C_cr];
-    options = optimoptions('lsqnonlin','Display','final');
+    options = optimoptions('lsqnonlin','Display','iter');
 
     % Function to start optimiser
     optC_cr = optimiseRotTrans3D(c0,EstCamPosesV,RoboPoses,options);
@@ -92,15 +100,6 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
 
 %% Generate output plots
     LFFigure;
-    plot3(0,0,0, 'k+','MarkerSize',20,'Linewidth',2);hold on
-    text(0,0,0, '  Robot Origin,','Color','black','FontSize',12);
-
-    plot3(optTcam(1),optTcam(2),optTcam(3),'bo','MarkerSize',10, 'Linewidth',2)
-    text(optTcam(1),optTcam(2),optTcam(3), '  Camera EP est,','Color','blue','FontSize',12);
-    LFplotCameraPose(optC_cr(1:6),2,[0.2,0.2,1]);
-
-    plot3(C_cr(1),C_cr(2),C_cr(3),'k*','MarkerSize',20,'Linewidth',2)
-    text(C_cr(1),C_cr(2),C_cr(3), '  Camera EP start,','Color','black','FontSize',12);
 
     % Create transform matrix between camera and robot CS
     C_CR = eye(4);
@@ -136,9 +135,9 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
         P_cr(n,:) = P_CR(1:3,4)';
         
         % Plot axes
-        plot3(P_cr(n,1),P_cr(n,2),P_cr(n,3),'k*'); hold on   
-        plot3( CS_CR(1,:), CS_CR(2,:), CS_CR(3,:), '-', 'color', BaseColour.*0.5, 'LineWidth',2 );   
-        plot3( CS_CR2(1,:), CS_CR2(2,:), CS_CR2(3,:), '-', 'color', BaseColour, 'LineWidth',2 );
+%         plot3(P_cr(n,1),P_cr(n,2),P_cr(n,3),'k*'); hold on   
+        plot3( CS_CR(1,:), CS_CR(2,:), CS_CR(3,:), '-', 'color', BaseColour.*0.5, 'Linewidth',1); hold on  
+        plot3( CS_CR2(1,:), CS_CR2(2,:), CS_CR2(3,:), '-', 'color', BaseColour, 'Linewidth',1);
     
         % Convert robot effector pose to rotation matrix 
         C_re = RoboPoses(n,:);
@@ -162,16 +161,34 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
         end
 
         % Plot target points
-        plot3(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n),'r*'); 
-        plot3(P_tr(:,1,n),P_tr(:,2,n),P_tr(:,3,n),'bo');
-        text(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n), RoboImages(n),'Color','red','FontSize',12,'Interpreter', 'none');
+        
+        plot3(P_tr(:,1,n),P_tr(:,2,n),P_tr(:,3,n),'b.','MarkerSize',5);
+%         plot3(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n),'r.','MarkerSize',5); 
+%         text(P_tr(1,1,n),P_tr(1,2,n),P_tr(1,3,n), RoboImages(n),'Color','red','FontSize',12,'Interpreter', 'none');
     end
-    
+    % Plot fixed points
+%     plot3(0,0,0, 'k+','MarkerSize',20,'Linewidth',2);hold on
+    LFplotCameraPose([0,0,0,0,0,0],1,[0.8,0.8,0.8]);hold on
+
+%     text(0,0,0, '  Robot Origin,','Color','black','FontSize',12);
+
+    plot3(optTcam(1),optTcam(2),optTcam(3),'bo','MarkerSize',2, 'Linewidth',2);hold on
+%     text(optTcam(1),optTcam(2),optTcam(3), '  Camera EP est,','Color','blue','FontSize',12);
+    LFplotCameraPose(optC_cr(1:6),1,[0,0,0.6]);
+    view([-60,10])
+%     plot3(C_cr(1),C_cr(2),C_cr(3),'k*','MarkerSize',20,'Linewidth',2)
+%     text(C_cr(1),C_cr(2),C_cr(3), '  Camera EP start,','Color','black','FontSize',12);
+
     axis equal
+    
     grid on
-    xlabel('x')
-    ylabel('y')
-    zlabel('z')
+    xlabel('X')
+    ylabel('Y')
+    zlabel('Z')
+    axis tight
+    print('poseError3D','-depsc2','-r300');
+
+%     fig2plotly(gcf, 'offline', true);
 
     %% Determine absolute 3D error between robot TL corner and Camera TL corner
     camPts = P_cr;
@@ -249,6 +266,7 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
             rotOut(poseIdx,:) = rodrigues(P_C(1:3,1:3))';
         end  
     end
+
     function [pointsOut,rotOut] = rotTransRoboPts(ptsIn,Tvec,Rvec)
         % Function applies 3D rotation and translation to pt set
         C_ETest = eye(4);
@@ -309,4 +327,9 @@ function CalVisOptions = LFoptimiseEstimatedPoses(CalVisOptions, CalInfo, DrawFr
         end
     end
 
+    function poses = readPoseJSON(poseFile)
+        data = LFReadMetadata( poseFile );
+        poses = data.ArmPoses;
+    end
+        
 end
