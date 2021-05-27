@@ -23,7 +23,7 @@ if any( cellfun(@(c) isequal(c, 'VCam'),CalVisOptions.visTasks))
 end
 
 if any( cellfun(@(c) isequal(c, 'Pose'),CalVisOptions.visTasks)) 
-    setDefaultPlotValues(5,5)
+    setDefaultPlotValues(5,5)  % todo[doug]: generates error; missing file?
     if CalVisOptions.TableSetupEstimate == false
         CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo);
     end
