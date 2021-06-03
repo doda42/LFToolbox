@@ -23,26 +23,25 @@ if any( cellfun(@(c) isequal(c, 'VCam'),CalVisOptions.visTasks))
 end
 
 if any( cellfun(@(c) isequal(c, 'Pose'),CalVisOptions.visTasks)) 
-    setDefaultPlotValues(5,5)  % todo[doug]: generates error; missing file?
-    if CalVisOptions.TableSetupEstimate == false
-        CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo);
-    end
+%     setDefaultPlotValues(5,5)  % todo[doug]: generates error; missing file?
+   
+    CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo);
     CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CalInfo.EstCamPosesV); 
 end
 if any( cellfun(@(c) isequal(c, 'Phase'),CalVisOptions.visTasks)) 
-    setDefaultPlotValues(3,3)
+%     setDefaultPlotValues(3,3)
     LFVisSamplingPattern(CameraModel,CalOptions)
 end
 if any( cellfun(@(c) isequal(c, 'PCcam'),CalVisOptions.visTasks))  
-    setDefaultPlotValues(3,3)
+%     setDefaultPlotValues(3,3)
     LFVisCameraModel(CameraModel,CalOptions)
 end
 if any( cellfun(@(c) isequal(c, 'STError'),CalVisOptions.visTasks))
-    setDefaultPlotValues(2.5,2.5)
-    LFVisCalibrationError(CalInfo)
+%     setDefaultPlotValues(2.5,2.5)
+    LFVisCalibrationError(CalVisOptions,CalInfo)
 end
 if any( cellfun(@(c) isequal(c, 'ReProj'),CalVisOptions.visTasks))
-    setDefaultPlotValues(3.5,3.5)
+%     setDefaultPlotValues(3.5,3.5)
     LFCalcReProjError(CameraModel,CalOptions)
 end
 

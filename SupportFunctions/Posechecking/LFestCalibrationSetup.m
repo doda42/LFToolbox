@@ -60,22 +60,18 @@ function CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo)
     [optM,optValue] = optimiseRotTrans3D(m0,C_ct,C_re,P_t,options);
     
     % Save outputs for visualisation
-    TableSetup.M_rc = optM(1:6);
-    TableSetup.M_et = optM(7:12);
-    TableSetup.C_ct = C_ct;
-    TableSetup.C_re = C_re;
-    TableSetup.P_t = P_t;
-    TableSetup.tableSSE = optValue;
+    CalVisOptions.M_rc = optM(1:6);
+    CalVisOptions.M_et = optM(7:12);
+    CalVisOptions.C_ct = C_ct;
+    CalVisOptions.C_re = C_re;
+    CalVisOptions.P_t = P_t;
+    CalVisOptions.tableSSE = optValue;
     
     % Set flag for non redo
     CalVisOptions.TableSetupEstimate = true;
     
     fprintf('\n    Table fit SSE: %g m^2\n', optValue);
-	
-    % Save to posefile.json
-    SaveFname = CalVisOptions.tableFile;
-    fprintf('\nSaving to %s\n', SaveFname);
-    LFWriteMetadata(SaveFname,TableSetup);
+
 
 %% Functions
 

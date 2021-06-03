@@ -33,7 +33,7 @@ switch( DistortionModel )
 		CalOptions.Fn_DistortRay = @D4DS_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4DS_UndistortRay;
 		CalOptions.Fn_DistortInit = @D4D_Init;
-		CalOptions.DistortionModel.ParamsToOpt = 1:9;
+		CalOptions.DistortionModel.ParamsToOpt = 1:3;
     case '4DComplex'
 		CalOptions.Fn_DistortRay = @D4DC_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4DC_UndistortRay;

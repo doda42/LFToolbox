@@ -1,8 +1,5 @@
 function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
     
-    tableFile = CalVisOptions.tableFile;  
-
-    setupData = LFReadMetadata(tableFile);
     
     %---Defaults---
     DrawFrameSizeMult = LFDefaultVal( 'DrawFrameSizeMult', 1 );
@@ -15,20 +12,20 @@ function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
     
     %---read Robot pose file---
     % Effector pose in robot frame
-    C_re = setupData.C_re;   
+    C_re = CalVisOptions.C_re;   
     NroboPoses = size(C_re,1);
     
     % Import target point set in terget frame
-    P_t = setupData.P_t;
+    P_t = CalVisOptions.P_t;
    
     % Import Camera to robot transform from setup estimation
-    M_rc = setupData.M_rc;
+    M_rc = CalVisOptions.M_rc;
     
     % Import Camera to robot transform from setup estimation
-    M_et = setupData.M_et;
+    M_et = CalVisOptions.M_et;
     
     % Create comparison point sets and plot in Robot frame
-    [P_rc, P_rr] = plot3Dfigure(M_rc, M_et, C_ct, C_re,P_t);
+    [P_rc, P_rr] = plot3Dfigure(M_rc, M_et, C_ct, C_re,P_t, CalVisOptions);
     
     % Generate error metrics  
     camTransSE = error3d(P_rc(:,1:3),P_rr(:,1:3));
@@ -43,7 +40,8 @@ function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
     xlabel('Point depth - m')
     ylabel('Relative error - %')
     grid on
-    print('depthError','-depsc2','-r300'); 
+    SaveFname = fullfile(CalVisOptions.outputPath, 'depthError'); 
+    print(SaveFname,'-depsc2','-r300'); 
     
     % Save outputs to Structure
     CalVisOptions.poseTransRMSE = sqrt(mean(camTransSE));    
@@ -82,7 +80,7 @@ function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
     end
         
 
-	function [P_rc, P_rr] = plot3Dfigure(M_rc, M_et, C_ct, C_re,P_t)
+	function [P_rc, P_rr] = plot3Dfigure(M_rc, M_et, C_ct, C_re,P_t, CalVisOptions)
         
         % Setup figure, axis etc.
         LFFigure;
@@ -120,7 +118,9 @@ function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
         view([45,20])
         axis equal
         grid on
-        print('poseError3D','-depsc2','-r300');      
+        SaveName = fullfile(CalVisOptions.outputPath,'poseError3D'); 
+        print(SaveName,'-depsc2','-r300');
+        
 	end 
 
     function LFplotTargetPoints(PtSet,PtMarker,PtSize)

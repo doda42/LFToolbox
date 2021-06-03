@@ -8,18 +8,20 @@
         Nu2 = CameraModel.Distortion(2);
         Nu3 = CameraModel.Distortion(3);
         
-        % Spherical 
-        Nst2 = CameraModel.Distortion(4);
-        Nst3 = CameraModel.Distortion(5);
-
-        % Normalised Radial Offsets 
 
         if( length(CameraModel.Distortion) > 3 )
+            % Spherical 
+            Nst2 = CameraModel.Distortion(4);
+            Nst3 = CameraModel.Distortion(5);
+            % Normalised Radial Offsets
             K0 = CameraModel.Distortion(6); 
             L0 = CameraModel.Distortion(7);
             S0 = CameraModel.Distortion(8);
             T0 = CameraModel.Distortion(9);
         else
+            Nst2 = 0;
+            Nst3 = 0;
+            
             K0 = 0;
             L0 = 0;
             S0 = 0;

@@ -1,4 +1,4 @@
-function LFVisCalibrationError(CalInfo)
+function LFVisCalibrationError(CalVisOptions,CalInfo)
 
 % Collect Ray to Point errors
 RMSE = CalInfo.ReprojectionError.RMSE;
@@ -35,8 +35,8 @@ ylabel('T');
 zlabel('SSE (m)');
 axis tight
 
-print('subapBar3','-depsc2','-r300');
-
+SaveFname = fullfile(CalVisOptions.outputPath, 'subapBar3'); 
+print(SaveFname,'-depsc2','-r300'); 
 
 figure;
 
