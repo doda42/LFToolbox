@@ -10,6 +10,8 @@ disp( CalOptions.DistortionParamsToOpt );
 
 % Import parameters for relative bounding
 PP = CameraModel.PhysicalParams;
+Csx = PP.Csx;
+Csy = PP.Csy;
 Cux = PP.Cux;
 Cuy = PP.Cuy;
 Du = PP.Du;
@@ -19,15 +21,15 @@ Du = PP.Du;
 % CalOptions.OptParamsScale = [1e5,1e5,1e4,1e4,1e0,1e0,1e0,1e0,1e-6,1e-3,1e-3,1e-3,1e2,1e2]; % todo: distortion params
 
 %---Setup bounds for parameter optimisation including static parameters---
-%------------[Cux,       Cuy,       Dm,     Fm,]
-Scale =      [1,         1,         1e-3,   1e-3];
-UpperBound = [Cux * 1.5, Cux * 1.5, inf,    inf];
-LowerBound = [Cuy * 0.5, Cuy * 0.5, -inf,   -inf];
+%------------[Csx,      Csy,        Cux,       Cuy,       Dm,     Fm,     Du,       XPgradH,    XPgradV]
+Scale =      [1,        1,          1e-2,      1e-2,      1e3,    1e3,    1e5,      1e-2,       1e-2 ];
+UpperBound = [Csx + 2,  Csy + 2,    inf,       inf,       inf,    inf,    inf,      inf,        inf];
+LowerBound = [Csx - 2,  Csy - 2,    -inf,      -inf,      -inf,   -inf,   -inf,     0,          0];
 
 CalOptions.Bounds = [LowerBound; UpperBound];
-% CalOptions.OptParamsScale = Scale;
+CalOptions.OptParamsScale = Scale;
 
-CalOptions.OptParamsScale = ones(1,length(Scale));
+% CalOptions.OptParamsScale = ones(1,length(Scale));
 % Save the initialised camera model
 CalOptions.PreviousCameraModel = CameraModel;
 

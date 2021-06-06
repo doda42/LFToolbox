@@ -29,13 +29,30 @@ switch( DistortionModel )
 		CalOptions.Fn_UndistortRay = @D2D_UndistortRay;
 		CalOptions.Fn_DistortInit = @D2D_Init;
 		CalOptions.DistortionModel.ParamsToOpt = 1:5;
-    case '4DSimple'
-		CalOptions.Fn_DistortRay = @D4DS_DistortRay;
-		CalOptions.Fn_UndistortRay = @D4DS_UndistortRay;
-		CalOptions.Fn_DistortInit = @D4D_Init;
+        
+        
+    case '2DRadial'
+		CalOptions.Fn_DistortRay = @D2DS_DistortRay;
+		CalOptions.Fn_UndistortRay = @D2DS_UndistortRay;
+		CalOptions.Fn_DistortInit = @D2D_Init;
 		CalOptions.DistortionModel.ParamsToOpt = 1:3;
+    case '2DRadCen'
+		CalOptions.Fn_DistortRay = @D2DS_DistortRay;
+		CalOptions.Fn_UndistortRay = @D2DS_UndistortRay;
+		CalOptions.Fn_DistortInit = @D2D_Init;
+		CalOptions.DistortionModel.ParamsToOpt = 1:8;
+    case '2DRadTanCen'
+		CalOptions.Fn_DistortRay = @D2DS_DistortRay;
+		CalOptions.Fn_UndistortRay = @D2DS_UndistortRay;
+		CalOptions.Fn_DistortInit = @D2D_Init;
+		CalOptions.DistortionModel.ParamsToOpt = 1:12;
     case '4DComplex'
 		CalOptions.Fn_DistortRay = @D4DC_DistortRay;
+		CalOptions.Fn_UndistortRay = @D4DC_UndistortRay;
+		CalOptions.Fn_DistortInit = @D4D_Init;
+		CalOptions.DistortionModel.ParamsToOpt = 1:20;
+    case '4DComplex_13'
+		CalOptions.Fn_DistortRay = @D4DA_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4DC_UndistortRay;
 		CalOptions.Fn_DistortInit = @D4D_Init;
 		CalOptions.DistortionModel.ParamsToOpt = 1:20;
