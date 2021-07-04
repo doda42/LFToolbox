@@ -25,7 +25,7 @@ InitRobotToTargetV = ToVec(InitRobotToTarget);
 Params0 = [InitCamToRobotV, InitRobotToTargetV];
 
 %------------------------------------------------------------------------
-ObjectiveFunc = @(Params) FindPoseErr( Params, CalPoses, RobotPoses );
+ObjectiveFunc = @(Params) FindPoseErr( Params, CalPoses, RobotPoses, CalOptions );
 OptimOptions = optimset('Display','iter', ...
 	'TolX', 0, ...
 	'TolFun', 0, ...
@@ -34,7 +34,7 @@ OptimOptions = optimset('Display','iter', ...
 
 Params = lsqnonlin(ObjectiveFunc, Params0, [],[], OptimOptions);
 
-PoseErr = FindPoseErr( Params, CalPoses, RobotPoses, DebugDraw );
+PoseErr = FindPoseErr( Params, CalPoses, RobotPoses, CalOptions, DebugDraw );
 Terr = PoseErr(:,1:3);
 Rerr = PoseErr(:,4:6);
 
@@ -50,7 +50,7 @@ Poses.RobotToTarget = RobotToTargetV;
 end
 
 %------------------------------------------------------------------------
-function PoseErr = FindPoseErr( Params, CamToTargetPoses, RobotPoses, DebugDraw )
+function PoseErr = FindPoseErr( Params, CamToTargetPoses, RobotPoses, CalOptions, DebugDraw )
 PoseErr = [];
 DebugDraw = LFDefaultVal('DebugDraw', false);
 
@@ -64,6 +64,11 @@ RobotToTargetV = Params(7:12);
 CamToRobot = ToMat(CamToRobotV);
 RobotToTarget = ToMat(RobotToTargetV);
 
+BoardExtents = CalOptions.ExpectedCheckerSize .* CalOptions.ExpectedCheckerSpacing_m;
+CornerToCenter = eye(4);
+CornerToCenter(1:2,4) = BoardExtents ./ 2;
+PlotScale = mean(BoardExtents);
+
 NPoses = size(CamToTargetPoses,2);
 
 for( iPose=1:NPoses )
@@ -76,29 +81,47 @@ for( iPose=1:NPoses )
 	TargetThroughRobot = CurRobotPose*RobotToTarget;
 	TargetThroughCam = CamToRobot^-1 * CurCamToTargetPose;
 	
+	CenterTargetThroughRobot = TargetThroughRobot * CornerToCenter;
+	CenterTargetThroughCam = TargetThroughCam * CornerToCenter;
+	
 	if( DebugDraw )
 		LFFigure(101);
 		ddplotframe(CamToRobot^-1, 0.1);
-		ddplotframe(TargetThroughRobot, 0.1);
-		ddplotframe(TargetThroughCam, 0.1);
+% 		ddplotframe(CenterTargetThroughRobot, PlotScale);
+% 		ddplotframe(CenterTargetThroughCam, PlotScale);
+		ddPlotTarget(TargetThroughRobot, CalOptions, 'b');
+		ddPlotTarget(TargetThroughCam, CalOptions, 'r');
+
 		title('Camera and targets');
-		
-		LFFigure(102);
-		ddplotframe(RobotToTarget, 1e-1);
-		title('Robot to target');
-		
-		LFFigure(103);
-		ddplotframe(CamToRobot^-1, 1e-1);
-		title('Robot to Camera');
-		
-		drawnow
 	end
 	
-	TargetThroughCamV = ToVec(TargetThroughCam)';
-	TargetThroughRobotV = ToVec(TargetThroughRobot)';
-	
+	TargetThroughCamV = ToVec(CenterTargetThroughCam)';
+	TargetThroughRobotV = ToVec(CenterTargetThroughRobot)';
+
 	CurErr = (TargetThroughCamV - TargetThroughRobotV).^2;
 	PoseErr(iPose,:) = CurErr;
+end
+
+if( DebugDraw )
+	LFFigure(102);
+	ddplotframe(RobotToTarget, 1e-1);
+	title('Robot to target');
+	
+	LFFigure(103);
+	ddplotframe(CamToRobot^-1, 1e-1);
+	title('Robot to Camera');
+	
+	LFFigure(104);
+	cla
+	ddplotframe(CamToRobot^-1, 1e-1);
+	view(3)
+	hold on
+	axis equal
+	grid on
+	xlabel('x'); ylabel('y'); zlabel('z');
+	title('Camera');
+	
+	drawnow
 end
 
 end
