@@ -212,12 +212,16 @@ PhysicalParams.Cuy = (LFSize(3) - 1)/2 + 1;
 % DEV NOTE: This measure of Du is different to white image. Outstanding
 % issue
 
-% PhysicalParams.Du = LFMetadata.LFMetadata.devices.mla.sensorOffset.z;
-PhysicalParams.Du = 40e-6;
+PhysicalParams.Du = LFMetadata.LFMetadata.devices.mla.sensorOffset.z;
+% PhysicalParams.Du = 40e-6;
 
-PhysicalParams.Dm = FocInit(1) ./ PhysicalParams.Fux;
-PhysicalParams.Fm = PhysicalParams.Dm * 0.9; % TODO: Improve initialisation
-PhysicalParams.XPz = LFMetadata.LensletGridModel.XPz;
+% PhysicalParams.Dm = FocInit(1) ./ PhysicalParams.Fux;
+% PhysicalParams.Fm = PhysicalParams.Dm * 0.9; % TODO: Improve initialisation
+
+PhysicalParams.Fm = LFMetadata.LFMetadata.devices.lens.focalLength; % TODO: Improve initialisation
+PhysicalParams.Dm = PhysicalParams.Fm * 1.1;
+
+PhysicalParams.XPz = LFMetadata.LensletGridModel.XPzMeta;
 PhysicalParams.XPgradH = LFMetadata.LensletGridModel.XPgradH;
 PhysicalParams.XPgradV = LFMetadata.LensletGridModel.XPgradV;
 PhysicalParams.LFSize = LFSize;

@@ -23,5 +23,13 @@ GridCoords = LFBuildHexGrid( LensletGridModel );
 
 %---Find exit pupil depth and gradient information from metadata and white image---
 LensletGridModel.XPzMeta = WhiteImageMetadata.devices.lens.exitPupilOffset.z;
-LensletGridModel = LFFindExitPupil( WhiteImage, GridCoords, LensletGridModel );
+% NOTE: remove following code
+useMetadata = 1;
+if useMetadata
+    Du = WhiteImageMetadata.devices.mla.sensorOffset.z;
+    LensletGridModel.XPgradH = LensletGridModel.XPzMeta/(LensletGridModel.HSpacing * Du)
+    LensletGridModel.XPgradV = LensletGridModel.XPzMeta/(LensletGridModel.VSpacing * Du)
+else
+    LensletGridModel = LFFindExitPupil( WhiteImage, GridCoords, LensletGridModel );
+end
 

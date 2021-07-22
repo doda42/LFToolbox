@@ -53,7 +53,7 @@ function CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo)
 %% Non linear optimisation
      % set initial estimates
     m0 = [M_rc,M_et];
-    options = optimoptions('lsqnonlin','Display','final','PlotFcn','optimplotresnorm');
+    options = optimoptions('lsqnonlin','Display','final');
     options.MaxFunctionEvaluations = 1000;
 
     % Function to start optimiser
