@@ -1,6 +1,6 @@
 function LF = MOD_LFCutoutLensletSimple( LF, maskRadius)
 
-maskRadius = LFDefaultVal('maskRadius', 7);
+% maskRadius = LFDefaultVal('maskRadius', 7);
 
 S0 = (size(LF,2)+1)/2;
 T0 = (size(LF,1)+1)/2;

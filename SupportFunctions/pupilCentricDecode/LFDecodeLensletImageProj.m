@@ -11,16 +11,16 @@ function [LF, LFWeight, DecodeOptions, LFRaw] = LFDecodeLensletImageProj( Lensle
 % 2. This function calls 'LFCutoutLensletSimple.m' to trim redundant
 % information from around decoded sub image. This may be improved upon in
 % latest release.
-% Magic numbers for 'IVec, Jvec' should be programatically decided to allow for other camera types
 
 
 %---Tweakables---
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'DehexMethod', 'compact' ); %'fast', 'triangulation', 'barycentric', 'none'
 % todo[refactor]: accept a Precision parameter, 'single' or 'double'
 
-IVec = -7:7; % i,j samples to interpolate out; 0,0 is center of lenslet
-JVec = -7:7;
 
+IJradius = floor(LensletGridModel.decodeSizeST/2);
+IVec = -IJradius:IJradius; 
+JVec = IVec;
 
 %---Devignette image---
 
@@ -35,7 +35,7 @@ LFRaw = round(LFRaw * 2^16);
 LFRaw = cast(LFRaw,'uint16');
 
 %---Demosiak image---
-LFRaw = demosaic(LFRaw, 'grbg');
+LFRaw = demosaic(LFRaw, DecodeOptions.DemosaicOrder);
 LFRaw = LFConvertToFloat(LFRaw);
 LFRaw = LFRaw ./ max(LFRaw(:));
 
@@ -132,7 +132,7 @@ fprintf(' done\n');
 deHexTime = toc(deHexTime)
 
 % Mask off corner pixels 
-LF = LFCutoutLensletSimple( LF, 7);
+LF = LFCutoutLensletSimple( LF, IJradius);
 
 %---Slice out LFWeight if it was requested---
 % Hacky!! Remove ASAP

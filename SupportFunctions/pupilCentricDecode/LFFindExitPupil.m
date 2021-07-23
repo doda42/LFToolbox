@@ -1,4 +1,4 @@
-function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridModel);
+function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridModel)
 
 % Finds exit pupil gradient from Lytro white image for use with Pupil
 % Centric calibration model and decode
@@ -7,7 +7,7 @@ function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridMode
 %% Decode raw white image suitable for exit pupil detection in vertical EPI
 
 %---Perform ortho decode, use oversize (s,t) to find vignetting pattern
-OutputSize = [19,19];
+OutputSize = [LensletGridModel.decodeSizeST + 2,LensletGridModel.decodeSizeST + 2];
 LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel);
 
 %% Find gradient of XP in EPI
@@ -95,7 +95,7 @@ B = mean(Kcorr)^2/(mean(Lcorr)^2 + mean(Kcorr)^2);
 %     LensletGridModel.XPgrad = ((meanV * varH^2)/(varV^2 + varH^2)) + ((meanH * varV^2)/(varV^2 + varH^2));
 % DEV NOTE: We are using a measure of Du here. Consider using a relative
 % value of XPz (Du = 1)
-Du = 40e-6;
+Du = LensletGridModel.Du;
 LensletGridModel.XPz =((A * WmeanV * LensletGridModel.VSpacing) + (B * WmeanH * LensletGridModel.VSpacing)) * Du;
 LensletGridModel.XPgradH = LensletGridModel.XPz/(LensletGridModel.HSpacing * Du);
 LensletGridModel.XPgradV = LensletGridModel.XPz/(LensletGridModel.VSpacing * Du);
@@ -136,7 +136,7 @@ if doPlot
 	
 	% Convert gradient to depth (REMOVE)
 	XPz = LensletGridModel.XPz;
-	XPgradMeta = (LensletGridModel.XPzMeta / (LensletGridModel.HSpacing * 40e-6)); % Position of system XP
+	XPgradMeta = (LensletGridModel.XPzMeta / (LensletGridModel.HSpacing * Du)); % Position of system XP
 	
 	fprintf('\n');
 	fprintf('XP vertical gradient estimate = ');
