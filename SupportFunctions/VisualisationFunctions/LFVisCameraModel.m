@@ -1,11 +1,12 @@
 %todo: doc
-function LFVisCameraModel(CameraModel,CalOptions)
+function CalVisOptions = LFVisCameraModel(CalVisOptions,CameraModel,CalOptions)
 %% Set up camera model and transfer matrices
 % NOTE: The code in this section should be identical to
 % X_PhysicalParamsToIntrins.m modular calibration function
 
 % DEV NOTE: How can we make this work for different camera models?
 
+       
 % Set flag for removing vignetted rays
 vignette = 0;
 %---
@@ -60,6 +61,17 @@ XPd = (Dm + Ax)/nMu;
 EPd = XPd / Mp;
 % Determine position of focal plane from H1
 FPlz = H1 + abs((Fm*Dm)/(Dm-Fm));
+
+% Save camera physical dimensions EP = Z0
+CalVisOptions.FPl_Z = FPlz-EPz;
+CalVisOptions.EP_Z = 0;
+CalVisOptions.EP_Dia = EPd;
+CalVisOptions.XP_Z = XPz-EPz;
+CalVisOptions.XP_Dia = XPd;
+CalVisOptions.H1 = H1-EPz;
+
+
+
 
 
 % Pixel order on sensor is flipped in both x and y relative to our s,t and u,v coordinate systems

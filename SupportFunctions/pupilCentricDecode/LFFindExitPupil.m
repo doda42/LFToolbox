@@ -96,7 +96,7 @@ B = mean(Kcorr)^2/(mean(Lcorr)^2 + mean(Kcorr)^2);
 % DEV NOTE: We are using a measure of Du here. Consider using a relative
 % value of XPz (Du = 1)
 Du = LensletGridModel.Du;
-LensletGridModel.XPz =((A * WmeanV * LensletGridModel.VSpacing) + (B * WmeanH * LensletGridModel.VSpacing)) * Du;
+LensletGridModel.XPz =((A * WmeanV * LensletGridModel.VSpacing) + (B * WmeanH * LensletGridModel.HSpacing)) * Du;
 LensletGridModel.XPgradH = LensletGridModel.XPz/(LensletGridModel.HSpacing * Du);
 LensletGridModel.XPgradV = LensletGridModel.XPz/(LensletGridModel.VSpacing * Du);
 

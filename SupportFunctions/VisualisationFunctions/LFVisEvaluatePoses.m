@@ -33,6 +33,7 @@ function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
     camRotSE = error3DAngle(P_rc(:,4:6),P_rr(:,4:6));
     
     % Error relative to depth of point in camera frame 
+    % NOTE: Change value depending on table setup (X = M_rc(1) etc)
     depthError = camTransSE./(M_rc(1) - P_rr(:,1)) * 100;
     
     LFFigure;

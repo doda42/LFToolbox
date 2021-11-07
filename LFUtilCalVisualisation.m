@@ -34,7 +34,7 @@ if any( cellfun(@(c) isequal(c, 'Phase'),CalVisOptions.visTasks))
 end
 if any( cellfun(@(c) isequal(c, 'PCcam'),CalVisOptions.visTasks))  
 %     setDefaultPlotValues(3,3)
-    LFVisCameraModel(CameraModel,CalOptions)
+    CalVisOptions = LFVisCameraModel(CalVisOptions,CameraModel,CalOptions);
 end
 if any( cellfun(@(c) isequal(c, 'STError'),CalVisOptions.visTasks))
 %     setDefaultPlotValues(2.5,2.5)
