@@ -38,23 +38,17 @@
         end
             
         % Normalise coordinate systems at pupil and MLA        
-        sMax = CameraModel.NormTerm(1);
-        tMax = CameraModel.NormTerm(2);
-        kMax = CameraModel.NormTerm(3);
-        lMax = CameraModel.NormTerm(4);
+        radiusMLA = CameraModel.NormTerm(1);
+        radiusEP = CameraModel.NormTerm(2);
         
-        rMax = sqrt(sMax^2 + tMax^2);
-        RMax = sqrt(kMax^2 + lMax^2);
-
- 
-        % Normalise field and offset MLA position
-        fieldPosition = Ray_MLA(1:2,:) ./ RMax; % Normalise both axes to same scale
+        % Remove offset from position at microlens (Difference between optical centre and centre of radial distortion
+        fieldPosition = Ray_MLA(1:2,:) ./ radiusMLA; % Normalise both axes to same scale
         fieldPosition = bsxfun(@minus, fieldPosition, [K0;L0]); %centering terms not presently used
 
-        % Normalise pupil and offset EP position 
-        rayPosition = Ray(1:2,:) ./ rMax;
+        % Normalise pupil and Offset aperture position 
+        rayPosition = Ray(1:2,:) ./ radiusEP;
         rayPosition = bsxfun(@minus, rayPosition, [S0;T0]); 
-
+        
         rayDirection = Ray(3:4,:);
         
         X2 = fieldPosition(1,:).^2; % position at microlens array

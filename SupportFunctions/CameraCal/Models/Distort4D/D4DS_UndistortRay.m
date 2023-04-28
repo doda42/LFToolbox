@@ -69,13 +69,13 @@ for( InverseIters = 1:Options.NInverse_Distortion_Iters )
     % Update fieldPosition estimate based as new ray directions    
     fieldPositionEst = calcFieldPosition(CameraModel,rayUndistEst,K0,L0,kMax);
     
-  disp(InverseIters);
+    disp(InverseIters);
  
-  fprintf('Max fieldPosX:'); disp(max(fieldPositionEst(1,:)));
-  fprintf('Max fieldPosY:'); disp(max(fieldPositionEst(2,:)));
-
-  fprintf('Max rayDirX:'); disp(max(rayUndistEst(3,:)));
-  fprintf('Max rayDirY:'); disp(max(rayUndistEst(4,:)));
+    fprintf('Max fieldPosX:'); disp(max(fieldPositionEst(1,:)));
+    fprintf('Max fieldPosY:'); disp(max(fieldPositionEst(2,:)));
+    
+    fprintf('Max rayDirX:'); disp(max(rayUndistEst(3,:)));
+    fprintf('Max rayDirY:'); disp(max(rayUndistEst(4,:)));
    
 end
 

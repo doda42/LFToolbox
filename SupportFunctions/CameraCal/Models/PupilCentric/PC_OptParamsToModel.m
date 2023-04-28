@@ -21,6 +21,8 @@ CameraModel.PhysicalParams = PP;
 % Find maximum size of pupil and MLA
 LFSize = CameraModel.PhysicalParams.LFSize;
 MaxSizeEP = CameraModel.EstCamIntrinsicsH * [LFSize(2),LFSize(1),LFSize(4),LFSize(3),1]';
+radiusEP = sqrt(MaxSizeEP(1)^2 +MaxSizeEP(2)^2);
 MaxSizeMLA = CameraModel.EstInterIntrinsicsH * [1,1,1,1,1]';
-CameraModel.NormTerm = abs([MaxSizeEP(1),MaxSizeEP(2),MaxSizeMLA(1),MaxSizeMLA(2)]);
+radiusMLA = sqrt(MaxSizeMLA(1)^2 +MaxSizeMLA(2)^2);
+CameraModel.NormTerm = [radiusMLA,radiusEP];
 end

@@ -213,7 +213,6 @@ PhysicalParams.Cuy = (LFSize(3) - 1)/2 + 1;
 % issue
 
 PhysicalParams.Du = LFMetadata.LFMetadata.devices.mla.sensorOffset.z;
-% PhysicalParams.Du = 40e-6;
 
 % PhysicalParams.Dm = FocInit(1) ./ PhysicalParams.Fux;
 % PhysicalParams.Fm = PhysicalParams.Dm * 0.9; % TODO: Improve initialisation

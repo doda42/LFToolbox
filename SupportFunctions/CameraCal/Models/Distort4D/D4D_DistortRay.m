@@ -9,11 +9,17 @@
         Nu3 = CameraModel.Distortion(3);
         
         % Tangential distortion
-        Nuv4 = CameraModel.Distortion(4);
-        Nuv5 = CameraModel.Distortion(5);
-        Nuv6 = CameraModel.Distortion(6);
-        Nuv7 = CameraModel.Distortion(7);
-        Nuv8 = CameraModel.Distortion(8);
+%         Nuv4 = CameraModel.Distortion(4);
+%         Nuv5 = CameraModel.Distortion(5);
+%         Nuv6 = CameraModel.Distortion(6);
+%         Nuv7 = CameraModel.Distortion(7);
+%         Nuv8 = CameraModel.Distortion(8);
+        % Tangential distortion
+        Nuv4 = 0;
+        Nuv5 = 0;
+        Nuv6 = 0;
+        Nuv7 = 0;
+        Nuv8 = 0;
         
         % Field Curvature
         Nuv1 = CameraModel.Distortion(9);
@@ -30,7 +36,6 @@
         % Spherical 
         Nst2 = CameraModel.Distortion(15);
         Nst3 = CameraModel.Distortion(16);
-        
         
         
         % Normalised Radial Offsets for pupil decentring (No basis in
@@ -50,23 +55,20 @@
         end
 
         % Normalise coordinate systems at pupil and MLA        
-        sMax = CameraModel.NormTerm(1);
-        tMax = CameraModel.NormTerm(2);
-        kMax = CameraModel.NormTerm(3);
-        lMax = CameraModel.NormTerm(4);
-
- 
+        radiusMLA = CameraModel.NormTerm(1);
+        radiusEP = CameraModel.NormTerm(2);
+        
         % Remove offset from position at microlens (Difference between optical centre and centre of radial distortion
-        fieldPosition = Ray_MLA(1:2,:) ./ kMax; % Normalise both axes to same scale
+        fieldPosition = Ray_MLA(1:2,:) ./ radiusMLA; % Normalise both axes to same scale
         fieldPosition = bsxfun(@minus, fieldPosition, [K0;L0]); %centering terms not presently used
 
         % Normalise pupil and Offset aperture position 
-        rayPosition = Ray(1:2,:) ./ sMax;
+        rayPosition = Ray(1:2,:) ./ radiusEP;
         rayPosition = bsxfun(@minus, rayPosition, [S0;T0]); 
 
         rayDirection = Ray(3:4,:);
         
-        X2 = fieldPosition(1,:).^2; % position at microlens array
+        X2 = fieldPosition(1,:).^2; % position at microlens K
         Y2 = fieldPosition(2,:).^2;
         x2 = rayPosition(1,:).^2; % position at aperture (Exit pupil)
         y2 = rayPosition(2,:).^2;
@@ -105,7 +107,7 @@
         rayDirection(1,:) = rayDirection(1,:) + dTheta_sphere + dTheta_radDist + dTheta_fCurve + dTheta_tang + dTheta_astig + dTheta_coma;
         rayDirection(2,:) = rayDirection(2,:) + dGamma_sphere + dGamma_radDist + dGamma_fCurve + dGamma_tang + dGamma_astig + dGamma_coma;
 
-        Ray(1:2,:) = rayPosition .* sMax;
+        Ray(1:2,:) = rayPosition .* radiusEP;
         Ray(3:4,:) = rayDirection ;
     end
 end

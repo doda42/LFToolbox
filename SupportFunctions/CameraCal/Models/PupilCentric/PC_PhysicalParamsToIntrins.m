@@ -19,8 +19,6 @@ function [EstCamIntrinsicsH, EstInterH,EstInterInvH] = PC_PhysicalParamsToIntrin
 % Fux = Fux * ResampRate(3);
 % Fuy = Fuy * ResampRate(4);
 
-
-
 % Exit pupil gradient in px/mm (dJ/dL)
 Mx = Fux/(XPgradH * Fsx);
 My = Fuy/(XPgradV * Fsy);

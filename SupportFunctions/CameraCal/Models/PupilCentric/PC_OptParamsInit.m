@@ -24,7 +24,7 @@ Du = PP.Du;
 %------------[Csx,      Csy,        Cux,       Cuy,       Dm,     Fm,     Du,       XPgradH,    XPgradV]
 Scale =      [1,        1,          1e-2,      1e-2,      1e3,    1e3,    1e5,      1e-2,       1e-2 ];
 UpperBound = [Csx + 2,  Csy + 2,    inf,       inf,       inf,    inf,    inf,      inf,        inf];
-LowerBound = [Csx - 2,  Csy - 2,    -inf,      -inf,      -inf,   -inf,   -inf,     0,          0];
+LowerBound = [Csx - 2,  Csy - 2,    -inf,      -inf,      0,        0,      0,        0,          0];
 
 CalOptions.Bounds = [LowerBound; UpperBound];
 CalOptions.OptParamsScale = Scale;

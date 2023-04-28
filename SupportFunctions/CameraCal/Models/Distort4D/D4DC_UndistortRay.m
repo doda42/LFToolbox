@@ -37,7 +37,7 @@ if( length(CameraModel.Distortion) > 16 )
     K0 = CameraModel.Distortion(17); 
     L0 = CameraModel.Distortion(18);
     S0 = CameraModel.Distortion(19);
-    T0 = CameraModel.Distortion(10);
+    T0 = CameraModel.Distortion(20);
 else
     K0 = 0;
     L0 = 0;
@@ -46,16 +46,11 @@ else
 end
 
 % Normalise coordinate systems at pupil and MLA        
-sMax = CameraModel.NormTerm(1);
-tMax = CameraModel.NormTerm(2);
-kMax = CameraModel.NormTerm(3);
-lMax = CameraModel.NormTerm(4);
+radiusMLA = CameraModel.NormTerm(1);
+radiusEP = CameraModel.NormTerm(2);
 
-rMax = sqrt(sMax^2 + tMax^2);
-RMax = sqrt(kMax^2 + lMax^2);
-
-% Normalise pupil and ffset EP position
-rayPosition = distRay(1:2,:) ./ rMax;
+% Normalise pupil and Offset aperture position 
+rayPosition = distRay(1:2,:) ./ radiusEP;
 rayPosition = bsxfun(@minus, rayPosition, [S0;T0]); 
 
 % Initialise to distorted input ray
@@ -63,7 +58,7 @@ rayUndistEst = distRay;
 rayDirectionDist = rayUndistEst(3:4,:);
 
 % Calculate Ray position at MLA
-fieldPositionEst = calcFieldPosition(CameraModel,rayUndistEst,K0,L0,RMax);
+fieldPositionEst = calcFieldPosition(CameraModel,rayUndistEst,K0,L0,radiusMLA);
 
 % Iterative recovery of fieldPosition (R) and calculation of undistorted rayDirection
 for( InverseIters = 1:Options.NInverse_Distortion_Iters )
@@ -74,13 +69,13 @@ for( InverseIters = 1:Options.NInverse_Distortion_Iters )
     x2 = rayPosition(1,:).^2; % position at aperture EP
     y2 = rayPosition(2,:).^2;
     
-    RdEst = sqrt(X2 + Y2); % Radius at Microlens array (k,l)
+    R = sqrt(X2 + Y2); % Radius at Microlens array (k,l)
     r = sqrt(x2 + y2); % Radius at aperture (s,t)
     
 
     % Calculate radial distortion contribution
-    dTheta_radDist = (1 + (Nu1 .* RdEst.^2) + (Nu2 .* RdEst.^4) + (Nu3 .* RdEst.^6));
-    dGamma_radDist = (1 + (Nu1 .* RdEst.^2) + (Nu2 .* RdEst.^4) + (Nu3 .* RdEst.^6));
+    dTheta_radDist = (1 + (Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
+    dGamma_radDist = (1 + (Nu1 .* R.^2) + (Nu2 .* R.^4) + (Nu3 .* R.^6));
         
     %  Calculate Spherical aberration contribution (Does not currently
     %  update x and y)
@@ -88,20 +83,20 @@ for( InverseIters = 1:Options.NInverse_Distortion_Iters )
     dGamma_sphere = rayPosition(2,:) .* ( Nst2 .* r.^2 + Nst3 .* r.^4);
     
     % Add Field curvature model: du/(ds * du + dv)
-    dTheta_fCurve = rayPosition(1,:) .* ((Nuv1 .* RdEst.^2) + (Nuv2 .* RdEst.^4) + (Nuv3 .* RdEst.^6));
-    dGamma_fCurve = rayPosition(2,:) .* ((Nuv1 .* RdEst.^2) + (Nuv2 .* RdEst.^4) + (Nuv3 .* RdEst.^6));
+    dTheta_fCurve = rayPosition(1,:) .* ((Nuv1 .* R.^2) + (Nuv2 .* R.^4) + (Nuv3 .* R.^6));
+    dGamma_fCurve = rayPosition(2,:) .* ((Nuv1 .* R.^2) + (Nuv2 .* R.^4) + (Nuv3 .* R.^6));
 
     % Add Tangential distortion model: du/du
-    dTheta_tang = (Nuv4 .* (RdEst.^2 + (2 .* fieldPositionEst(1,:).^2)) + (2 .* Nuv5 .* fieldPositionEst(1,:) .* fieldPositionEst(2,:))) .* (1 + Nuv6 .* RdEst.^2 + Nuv7 .* RdEst.^4 + Nuv8 .* RdEst.^6);
-    dGamma_tang = (Nuv5 .* (RdEst.^2 + (2 .* fieldPositionEst(2,:).^2)) + (2 .* Nuv4 .* fieldPositionEst(1,:) .* fieldPositionEst(2,:))) .* (1 + Nuv6 .* RdEst.^2 + Nuv7 .* RdEst.^4 + Nuv8 .* RdEst.^6);
+    dTheta_tang = (Nuv4 .* (R.^2 + (2 .* fieldPositionEst(1,:).^2)) + (2 .* Nuv5 .* fieldPositionEst(1,:) .* fieldPositionEst(2,:))) .* (1 + Nuv6 .* R.^2 + Nuv7 .* R.^4 + Nuv8 .* R.^6);
+    dGamma_tang = (Nuv5 .* (R.^2 + (2 .* fieldPositionEst(2,:).^2)) + (2 .* Nuv4 .* fieldPositionEst(1,:) .* fieldPositionEst(2,:))) .* (1 + Nuv6 .* R.^2 + Nuv7 .* R.^4 + Nuv8 .* R.^6);
 
     % Add Astigmatism model: du/(ds + du + dv) - remove Nsuv1
     dTheta_astig = 0; % 3rd order is relative to an axis
-    dGamma_astig = Ntuv1 .* rayPosition(2,:) .* RdEst.^2;
+    dGamma_astig = Ntuv1 .* rayPosition(2,:) .* R.^2;
 
     % Add Coma model: du/(ds + dt + du + dv)
-    dTheta_coma = ((Nstuv1 .* 2 .* rayPosition(1,:) .* rayPosition(2,:)) + (4 .* Nstuv2 .* (x2 + y2) .* rayPosition(1,:) .* rayPosition(2,:))) .* RdEst;
-    dGamma_coma = ((Nstuv1 .* (x2 + (3 .* y2))) + (Nstuv2 .* (x2.^2 + (5 .* x2 .* y2) + (6 .* y2.^2)))) .* RdEst;
+    dTheta_coma = ((Nstuv1 .* 2 .* rayPosition(1,:) .* rayPosition(2,:)) + (4 .* Nstuv2 .* (x2 + y2) .* rayPosition(1,:) .* rayPosition(2,:))) .* R;
+    dGamma_coma = ((Nstuv1 .* (x2 + (3 .* y2))) + (Nstuv2 .* (x2.^2 + (5 .* x2 .* y2) + (6 .* y2.^2)))) .* R;
 
     % Update ray direction estimate (non compounding)
     rayUndistEst(3,:) = rayDirectionDist(1,:) ./ (dTheta_radDist + dTheta_sphere + dTheta_fCurve + dTheta_tang + dTheta_astig + dTheta_coma);
@@ -113,7 +108,7 @@ for( InverseIters = 1:Options.NInverse_Distortion_Iters )
     
     
     % Update fieldPosition estimate based on new ray directions    
-    fieldPositionEst = calcFieldPosition(CameraModel,rayUndistEst,K0,L0,RMax);
+    fieldPositionEst = calcFieldPosition(CameraModel,rayUndistEst,K0,L0,radiusMLA);
     % REMOVE
 %     maxRdK = max(sqrt(fieldPositionEst(1,:).^2 +  fieldPositionEst(2,:).^2));
 

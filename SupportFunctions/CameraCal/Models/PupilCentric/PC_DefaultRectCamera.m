@@ -29,24 +29,26 @@
 
 function DefaultRectCamera = PC_DefaultRectCamera( LFSize, CalInfo, RectOptions )
 
-% 
-% ST_ST_Slope = mean([RectCamIntrinsicsH(1,1), RectCamIntrinsicsH(2,2)]);
-% ST_UV_Slope = mean([RectCamIntrinsicsH(1,3), RectCamIntrinsicsH(2,4)]);
-% UV_ST_Slope = mean([RectCamIntrinsicsH(3,1), RectCamIntrinsicsH(4,2)]);
-% UV_UV_Slope = mean([RectCamIntrinsicsH(3,3), RectCamIntrinsicsH(4,4)]);
-% 
-% RectCamIntrinsicsH(1,1) = ST_ST_Slope;
-% RectCamIntrinsicsH(2,2) = ST_ST_Slope;
-% RectCamIntrinsicsH(1,3) = ST_UV_Slope;
-% RectCamIntrinsicsH(2,4) = ST_UV_Slope;
-% 
-% RectCamIntrinsicsH(3,1) = UV_ST_Slope;
-% RectCamIntrinsicsH(4,2) = UV_ST_Slope;
-% RectCamIntrinsicsH(3,3) = UV_UV_Slope;
-% RectCamIntrinsicsH(4,4) = UV_UV_Slope;
-% 
-% %---force s,t translation to CENTER---
-% RectCamIntrinsicsH = LFRecenterIntrinsics( RectCamIntrinsicsH, LFSize );
+RectCamIntrinsicsH = CalInfo.CameraModel.EstCamIntrinsicsH;
+
+
+ST_ST_Slope = mean([RectCamIntrinsicsH(1,1), RectCamIntrinsicsH(2,2)]);
+ST_UV_Slope = mean([RectCamIntrinsicsH(1,3), RectCamIntrinsicsH(2,4)]);
+UV_ST_Slope = mean([RectCamIntrinsicsH(3,1), RectCamIntrinsicsH(4,2)]);
+UV_UV_Slope = mean([RectCamIntrinsicsH(3,3), RectCamIntrinsicsH(4,4)]);
+
+RectCamIntrinsicsH(1,1) = ST_ST_Slope;
+RectCamIntrinsicsH(2,2) = ST_ST_Slope;
+RectCamIntrinsicsH(1,3) = ST_UV_Slope;
+RectCamIntrinsicsH(2,4) = ST_UV_Slope;
+
+RectCamIntrinsicsH(3,1) = UV_ST_Slope;
+RectCamIntrinsicsH(4,2) = UV_ST_Slope;
+RectCamIntrinsicsH(3,3) = UV_UV_Slope;
+RectCamIntrinsicsH(4,4) = UV_UV_Slope;
+
+%---force s,t translation to CENTER---
+RectCamIntrinsicsH = LFRecenterIntrinsics( RectCamIntrinsicsH, LFSize );
 
 %---Report result as a CameraModel---
 
