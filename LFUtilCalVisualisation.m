@@ -7,7 +7,7 @@ function CalVisOptions = LFUtilCalVisualisation( InputCalPath, CalVisOptions, Fi
 InputCalPath = LFDefaultVal('InputCalPath', '.');
 FileOptions = LFDefaultField( 'FileOptions', 'WorkingPath', InputCalPath );
 CalVisOptions = LFDefaultField( 'CalVisOptions', 'TableSetupEstimate', false );
-
+CalVisOptions = LFDefaultField( 'CalVisOptions', 'visTasks', [] );
 %---Parse inputs and find files---
 %todo: modify to allow visualisation of two or more calibrations for
 %comparison

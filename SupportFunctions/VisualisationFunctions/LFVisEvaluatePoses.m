@@ -31,7 +31,6 @@ function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
     camTransSE = error3d(P_rc(:,1:3),P_rr(:,1:3));
     
     camRotSE = error3DAngle(P_rc(:,4:6),P_rr(:,4:6));
-    
     % Error relative to depth of point in camera frame 
     % NOTE: Change value depending on table setup (X = M_rc(1) etc)
     depthError = camTransSE./(M_rc(1) - P_rr(:,1)) * 100;
@@ -58,8 +57,9 @@ function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
     end
 
     function rtMat = rotTransV2M(rtVec)
+        % INPUT: length 3 or 6 vector 
         rtMat = eye(4);
-        rtMat(1:3,1:3) = rodrigues(rtVec(4:6));
+        rtMat(1:3,1:3) = rodrigues(rtVec(end-2:end));
         rtMat(1:3,4) = rtVec(1:3);
     end
           
@@ -147,5 +147,20 @@ function CalVisOptions = LFVisEvaluatePoses(CalVisOptions, CamPoseEst)
         d_theta = rad2deg(d_theta);
         %d_theta = acos(2*(innerP^2 - 1));    
     end
-        
+    function d_theta = error3DAngle2(rotSet1,rotSet2)
+            %NOTE: This may require external toolbox dependencies
+           
+            d_theta = [];
+            for poseIDX = 1:size(rotSet1,1)
+                 % Convert vector to matrix
+                RCam = rotTransV2M(rotSet1(poseIDX,:));
+                RCam = RCam((1:3),(1:3));
+                RRobot = rotTransV2M(rotSet2(poseIDX,:));
+                RRobot = RRobot((1:3),(1:3));
+                 % Error in radians [0,pi]
+                d_theta(poseIDX) = norm(logm(RCam*RRobot'));
+            end
+            d_theta = rad2deg(d_theta);
+        end
+            
 end

@@ -3,7 +3,7 @@ function [Poses, ErrorStats] = PCHandEyeCalibrate( CalOptions, FileOptions, Debu
     
 %     paramsToOpt = 'none';
 %     paramsToOpt = 'rot';
-    paramsToOpt = 'none';
+%     paramsToOpt = 'none';
     DebugDraw = LFDefaultVal('DebugDraw', false);
     
     %---
@@ -63,12 +63,18 @@ function [Poses, ErrorStats] = PCHandEyeCalibrate( CalOptions, FileOptions, Debu
     
     Params = lsqnonlin(ObjectiveFunc, Params0, [],[], OptimOptions);
     PoseErr = FindPoseErr( Params, CalPoses, RobotPoses, CalOptions, DebugDraw );
-    Terr = PoseErr(:,1:3);
-    Rerr = PoseErr(:,4:6);
+%     Terr = PoseErr(:,1:3);
+    Terr = PoseErr(:,1);
+%     Rerr = PoseErr(:,4:6);
+    Rerr = PoseErr(:,2);
     
-    ErrorStats.RMSTransErr = sqrt(mean(Terr(:)));
-    ErrorStats.RMSRotErr_deg = sqrt(mean(Rerr(:))) * 180/pi;
-    
+    % Use Mean; Values are all positive, outliers are not large, small
+    % number of samples
+    ErrorStats.RMSTransErr = sqrt(mean(Terr(:).^2));
+    ErrorStats.RMSRotErr_deg = sqrt(mean(Rerr(:).^2)) * 180/pi;
+    ErrorStats.MeanTransError = mean(Terr(:));
+    ErrorStats.MeanRotErrorDeg = rad2deg(mean(Rerr(:)));
+
     CamToRobotV = Params(1:6);
     
     if strcmp(paramsToOpt, 'rot')
@@ -140,8 +146,17 @@ function PoseErr = FindPoseErr( Params, CamToTargetPoses, RobotPoses, CalOptions
 	    
 	    TargetThroughCamV = ToVec(CenterTargetThroughCam)';
 	    TargetThroughRobotV = ToVec(CenterTargetThroughRobot)';
-    
-	    CurErr = (TargetThroughCamV - TargetThroughRobotV).^2;
+        % Use rotation error metric 6 from Huynh, D.Q. Metrics for 3D Rotations: Comparison and Analysis. J Math Imaging Vis 35, 155–164 (2009). https://doi.org/10.1007/s10851-009-0161-2
+        RCam = CenterTargetThroughCam((1:3),(1:3));
+        RRobot = CenterTargetThroughRobot((1:3),(1:3));
+        % Error in radians [0,pi]
+        RotErrorRad = norm(logm(RCam*RRobot'));
+
+        DistErrorM = error3d(TargetThroughCamV(1:3),TargetThroughRobotV(1:3));
+% 	    CurErr = (TargetThroughCamV - TargetThroughRobotV).^2; lsqnonlin
+% 	    expects list of error functions, sum of squares calculated
+% 	    internally
+        CurErr = [DistErrorM;RotErrorRad];
 	    PoseErr(iPose,:) = CurErr;
     end
     
@@ -168,6 +183,12 @@ function PoseErr = FindPoseErr( Params, CamToTargetPoses, RobotPoses, CalOptions
     end
 
 end
+
+function E = error3d(ptSet1, ptSet2)
+        % Function calculates the L2 error between 2 x 3D pt sets
+        E = sqrt((ptSet1(1)-ptSet2(1)).^2 + (ptSet1(2)-ptSet2(2)).^2 + (ptSet1(3)-ptSet2(3)).^2);
+    end
+
 
 %------------------------------------------------------------------------
 function R = ToMat( Vec )

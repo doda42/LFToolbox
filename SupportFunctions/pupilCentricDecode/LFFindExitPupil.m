@@ -78,8 +78,8 @@ if ~strcmp(LensletGridModel.XPmethod,'metadata')
     XPgH = filloutliers(XPgH,'nearest','median','ThresholdFactor',3);
     XPgV = filloutliers(XPgV,'nearest','median','ThresholdFactor',3);
     
-    % Curve fits (Check RANSAC_LFFindExitPupil.m for polynomial and RANSAC implementation)
-    
+%     % Curve fits (Check RANSAC_LFFindExitPupil.m for polynomial and RANSAC implementation)
+%     
     [linModV,Vs] = polyfit(Ldata,XPgV,2);
     linGradV = polyval(linModV,Ldata,Vs);
     
@@ -97,7 +97,8 @@ if ~strcmp(LensletGridModel.XPmethod,'metadata')
         LensletGridModel.XPz = [WmeanH * LensletGridModel.HSpacing * Du,WmeanV * LensletGridModel.VSpacing * Du];
     elseif strcmp(LensletGridModel.XPmethod,'singleGradient')
     % Use single value of XPz
-        LensletGridModel.XPz = WmeanH * LensletGridModel.HSpacing * Du;
+%         LensletGridModel.XPz = WmeanH * LensletGridModel.HSpacing * Du;
+        LensletGridModel.XPz = ((WmeanH * LensletGridModel.HSpacing) + (WmeanV * LensletGridModel.VSpacing)) * Du/2;
         LensletGridModel.XPgradH = LensletGridModel.XPz/(LensletGridModel.HSpacing * Du);
         LensletGridModel.XPgradV = LensletGridModel.XPz/(LensletGridModel.VSpacing * Du);
     end
