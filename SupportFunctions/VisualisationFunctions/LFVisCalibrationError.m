@@ -8,16 +8,17 @@ SSE_ST = CalInfo.ReprojectionError.SSE_ST;
 %% Display optimisation parameter evolution
 
 figure;
-chart = bar3(SSE_ST(:,:,1));
-caxis([0,2e-6])
+chart = bar3(SSE_ST(:,:,1), 1);
+% caxis([0,2e-6])
 % colormap('gray')
-% colorbar();
+colorbar();
 % title('Ray-Point SSE (m) across sub-aperture views');
 for k = 1:length(chart)
     zdata = chart(k).ZData;
     chart(k).CData = zdata * log(10);
     chart(k).FaceColor = 'interp';        
 end
+
 % chart.EdgeColor = deal('w');
 [r,c] = find(isnan(SSE_ST));
 for i=1:numel(r)
@@ -41,9 +42,9 @@ print(SaveFname,'-depsc2','-r300');
 figure;
 
 surf(SSE_ST(:,:,1));
-% colorbar();
-caxis([0,2e-6])
-set(gca,'ZScale','log')
+colorbar();
+% caxis([0,2e-6])
+% set(gca,'ZScale','log')
 % title('Ray-Point SSE (m) across sub-aperture views');
 
 xlim([0,15])

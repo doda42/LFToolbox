@@ -54,13 +54,13 @@ function CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo)
      % set initial estimates
     m0 = [M_rc,M_et];
 %     options = optimoptions('lsqnonlin','Display','iter');
-    options = optimoptions('lsqnonlin','Display','finaL');
+    options = optimoptions('lsqnonlin','Display','final');
 
     options.MaxFunctionEvaluations = 300;
 
     % Function to start optimiser
     [optM,optValue] = optimiseRotTrans3D(m0,C_ct,C_re,P_t,options);
-    
+
     % Save outputs for visualisation
     CalVisOptions.M_rc = optM(1:6);
     CalVisOptions.M_et = optM(7:12);
