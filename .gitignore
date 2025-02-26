@@ -8,3 +8,6 @@
 .eps
 .DS*
 *.asv
+/data
+/Images
+/Cameras
