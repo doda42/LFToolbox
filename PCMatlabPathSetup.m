@@ -10,7 +10,9 @@ if (~isdeployed)
 	
 	fprintf('Adding paths for PC Toolbox ');
 	addpath( fullfile(PCToolboxPath) );
-	addpath( genpath(fullfile(PCToolboxPath, 'SupportFunctions')) );
+	addpath( genpath(fullfile(PCToolboxPath, 'src')) );
+    addpath( genpath(fullfile(PCToolboxPath, 'examples')) );
+    addpath( genpath(fullfile(PCToolboxPath, 'data')) );
 	
 	fprintf('%s, done.\n', PCToolboxVersion);
 end

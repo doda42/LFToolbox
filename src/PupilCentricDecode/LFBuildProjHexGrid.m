@@ -17,9 +17,8 @@ uu(LensletGridModel.FirstPosShiftRow:2:end,:) = uu(LensletGridModel.FirstPosShif
 
 orthoCoords = [uu(:), vv(:), ones(numel(vv),1)];
 orthoCoords = (R*orthoCoords')';
-%Calculate absolute projection (px/px) from dL/dJ gradient XPgrad
+% Calculate absolute projection (px/px) from dL/dJ gradient XPgrad
 % (microlens / px)
-% NOTE: Check that this correct wrt decoded aspect ratio
 deltaJ = 1/(LensletGridModel.XPgradV * LensletGridModel.VSpacing);
 deltaI = 1/(LensletGridModel.XPgradH * LensletGridModel.HSpacing);
 

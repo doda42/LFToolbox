@@ -1,11 +1,13 @@
+%todo doc
+
 function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridModel)
 
 % Finds exit pupil gradient from Lytro white image for use with Pupil
 % Centric calibration model and decode
 % INPUTS - RAW  white image, Grid centre Coordinates, Lenslet grid model
-% NOTE: REmove gradient choice after analysis
 
 Du = LensletGridModel.Du;
+fprintf('Calculating Exit Pupil Gradient using %s method...\n',LensletGridModel.XPmethod);
 
 %% Decode raw white image suitable for exit pupil detection in vertical EPI
 if ~strcmp(LensletGridModel.XPmethod,'metadata')
@@ -111,6 +113,7 @@ else
 end
 
 %% Display results
+fprintf('\n Exit pupil gradient: H %.3f, V %.3f \n',LensletGridModel.XPgradH,LensletGridModel.XPgradV);
 doPlot = 0;
 if doPlot
 
@@ -143,22 +146,6 @@ if doPlot
     title('ZNCCn in Horizontal Gradient');
     xlabel('Horizontal FOV - microlenses');
     ylabel('Exit pupil gradient correlation');
-    
-    % Convert gradient to depth (REMOVE)
-    XPz = LensletGridModel.XPz;
-    fprintf('Exit pupil found using: ')
-    disp(LensletGridModel.XPmethod)
-    fprintf('\n');
-    fprintf('XP vertical gradient estimate = ');
-    disp(LensletGridModel.XPgradV);
-    fprintf('XP horizontal gradient estimate = ');
-    disp(LensletGridModel.XPgradH);
-    fprintf('\n XPz estimate = ');
-    disp(XPz)
-    fprintf('\n Metadata XPz estimate = ');
-    disp(LensletGridModel.XPzMeta)
-    fprintf('\n');
-    
     
     % Plot EPIs
     figure;
