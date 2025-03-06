@@ -1,6 +1,6 @@
 
 function   LFCalcReProjError(CameraModel,Options)
-%%
+
 Options.NInverse_Distortion_Iters = 1;
 % Create Ray set to test, extend to test across entire LF
 error =[];

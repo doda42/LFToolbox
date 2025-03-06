@@ -1,4 +1,4 @@
-function [Poses, ErrorStats] = PCHandEyeCalibrate( CalOptions, FileOptions, DebugDraw )
+function [Poses, ErrorStats] = LFHandEyeCalibrate( FileOptions, DebugDraw )
     global paramsToOpt RobotToTargetVg
     
 %     paramsToOpt = 'none';
@@ -7,11 +7,12 @@ function [Poses, ErrorStats] = PCHandEyeCalibrate( CalOptions, FileOptions, Debu
     DebugDraw = LFDefaultVal('DebugDraw', false);
     
     %---
-    CalPoses = LFReadMetadata(FileOptions.CalFile);
-    RobotPoses = LFReadMetadata(FileOptions.PoseFile);
+    CalInfo = LFReadMetadata(FileOptions.CalFile);
+    CalPoses = LFReadMetadata(FileOptions.PoseFile);
     
-    CalPoses = CalPoses.EstCamPosesV';
-    RobotPoses = RobotPoses.ArmPoses';
+    CamPoses = CalInfo.EstCamPosesV';
+    CalOptions = CalInfo.CalOptions;
+    RobotPoses = CalPoses.ArmPoses';
     
     InitRobotToCam = eye(4);
     InitCamToRobot = InitRobotToCam^-1;
@@ -54,15 +55,15 @@ function [Poses, ErrorStats] = PCHandEyeCalibrate( CalOptions, FileOptions, Debu
     end
     
     %------------------------------------------------------------------------
-    ObjectiveFunc = @(Params) FindPoseErr( Params, CalPoses, RobotPoses, CalOptions );
+    ObjectiveFunc = @(Params) FindPoseErr( Params, CamPoses, RobotPoses, CalOptions );
     OptimOptions = optimset('Display','iter', ...
 	    'TolX', 0, ...
 	    'TolFun', 0, ...
 	    'MaxFunEvals', inf, ...
-	    'MaxIter', 20 );
+	    'MaxIter', 25 );
     
     Params = lsqnonlin(ObjectiveFunc, Params0, [],[], OptimOptions);
-    PoseErr = FindPoseErr( Params, CalPoses, RobotPoses, CalOptions, DebugDraw );
+    PoseErr = FindPoseErr( Params, CamPoses, RobotPoses, CalOptions, DebugDraw );
 %     Terr = PoseErr(:,1:3);
     Terr = PoseErr(:,1);
 %     Rerr = PoseErr(:,4:6);
@@ -149,13 +150,9 @@ function PoseErr = FindPoseErr( Params, CamToTargetPoses, RobotPoses, CalOptions
         % Use rotation error metric 6 from Huynh, D.Q. Metrics for 3D Rotations: Comparison and Analysis. J Math Imaging Vis 35, 155–164 (2009). https://doi.org/10.1007/s10851-009-0161-2
         RCam = CenterTargetThroughCam((1:3),(1:3));
         RRobot = CenterTargetThroughRobot((1:3),(1:3));
-        % Error in radians [0,pi]
-        RotErrorRad = norm(logm(RCam*RRobot'));
+        RotErrorRad = norm(logm(RCam*RRobot'));% Error in radians [0,pi]
 
         DistErrorM = error3d(TargetThroughCamV(1:3),TargetThroughRobotV(1:3));
-% 	    CurErr = (TargetThroughCamV - TargetThroughRobotV).^2; lsqnonlin
-% 	    expects list of error functions, sum of squares calculated
-% 	    internally
         CurErr = [DistErrorM;RotErrorRad];
 	    PoseErr(iPose,:) = CurErr;
     end

@@ -1,10 +1,13 @@
 function CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo)
 
     %---Defaults---
-    DrawFrameSizeMult = LFDefaultVal( 'DrawFrameSizeMult', 1 );
-    BaseColour = LFDefaultVal( 'BaseColour', [1,0,0] );
-    poseFile = CalVisOptions.poseFile;  
-    
+    % DrawFrameSizeMult = LFDefaultVal( 'DrawFrameSizeMult', 1 );
+    % BaseColour = LFDefaultVal( 'BaseColour', [1,0,0] );
+
+    % Load data from source
+    CalInfo = LFReadMetadata(CalVisOptions.CalFile);
+    CalPoses = LFReadMetadata(CalVisOptions.PoseFile);
+
     %---Get Estimated poses from calibration ---
     CalOptions = CalInfo.CalOptions;
     C_ct = CalInfo.EstCamPosesV;
@@ -12,7 +15,6 @@ function CalVisOptions = LFestCalibrationSetup(CalVisOptions, CalInfo)
     
     %---read Robot pose file---
     % Effector pose in robot frame
-    poseData = LFReadMetadata(poseFile);
     C_re = poseData.ArmPoses;
     NroboPoses = size(C_re,1);
     
