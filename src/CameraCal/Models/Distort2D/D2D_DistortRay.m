@@ -1,3 +1,4 @@
+% NOTE: This model does not work with PC models
 function Ray = D2D_DistortRay( Ray, CameraModel, Options )
 
 if( ~isempty(CameraModel.Distortion) && any(CameraModel.Distortion(:)~=0) )

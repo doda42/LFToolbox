@@ -19,12 +19,15 @@ for U = [1,136]
             % Report Radial error
             diff = (Idx_DU - Idx_U)';
             error(Iter) = sqrt(diff(3)^2 + diff(4)^2);
+            fprintf('\n Iter: %d Error: %0.6f \n',Iter,error(Iter));
+            fprintf('')
 
         end
         plot(error,'r');
         title(sprintf('Undistortion error across field: U = %s, V = %s',num2str(U),num2str(V)));
         xlabel('Undistort iterations');
         ylabel('Error - px')
+
     end
 end
 

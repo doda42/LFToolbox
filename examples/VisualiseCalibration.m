@@ -9,20 +9,18 @@
 % Outputs: 
 %           Checkerboard corner features; per image and all features: *.mat 
 %           Calibration parameter file: CalInfo.json
-
 clc; clearvars; close all
 %% User input
 CameraSerial = 'B5143104560';
+CalibrationName = 'Cal_PC_4D';
 Dataset = 'B01_16mm';
-CameraModel = 'PupilCentric';
-DistortionModel = '4DComplex';
 ForceRedo = true;
 %% Concatenate file paths - standard file system
 CurrPath = pwd;
 UserPath = fullfile(CurrPath,'data');
-RawPath = fullfile(UserPath,'Images','RAW',Dataset);
-DecodePath = fullfile(UserPath,'Images','Decoded',Dataset);
-CalibrationPath = fullfile(UserPath,'Images','Cal_PC_4D',Dataset);
+RawPath = fullfile(UserPath,'Images','RAW', Dataset);
+DecodePath = fullfile(UserPath,'Images','Decoded', Dataset);
+CalibrationPath = fullfile(UserPath,'Images', CalibrationName, Dataset);
 
 %% Setup calibration model and distortion options PC-4D
 % Perform hand-eye calibration and return residual
@@ -51,6 +49,6 @@ CalVisOptions.H_et(1:3,4) = [-0.12089,-0.046088,0.052]';
 % InitRobotToTarget(1:2,4) = -ExpectedCheckerSpacing_m .* (ExpectedCheckerSize+1)/2;	
 
 %% Choose and run visualisation tasks {'VCam','STError','Pose','Phase', 'PCcam','ReProj'}
-CalVisOptions.visTasks = {'STError','Pose','Phase', 'PCcam','ReProj'};
-CalVisOptions = LFUtilCalVisualisation(  CalVisOptions );
+CalVisOptions.visTasks = {'ReProj'};
+CalVisOptions = LFUtilCalVisualisation( CalVisOptions );
 fprintf('\n VisualiseCamera.m finished \n')

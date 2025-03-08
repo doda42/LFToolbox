@@ -14,31 +14,18 @@ clc; clearvars; close all
 %% User input
 CameraSerial = 'B5143104560';
 Dataset = 'B01_16mm';
-CameraModel = 'PupilCentric';
-DistortionModel = '4DComplex';
+CalibrationName = 'Cal_PC_4D';
 ForceRedo = true;
 %% Concatenate file paths - standard file system
 UserPath = fullfile(pwd,'data');
 WhiteImagesInPath = fullfile(UserPath,'Cameras',CameraSerial,'WhiteImages/');
 RawPath = fullfile(UserPath,'Images','RAW',Dataset);
 DecodePath = fullfile(UserPath,'Images','Decoded',Dataset);
-CalibrationPath = fullfile(UserPath,'Images','Cal_PC_4D',Dataset);
-RectifiedPath =  fullfile(UserPath,'Images','Rectified',Dataset);
+CalibrationPath = fullfile(UserPath,'Images', CalibrationName,Dataset);
+RectifiedPath =  fullfile(UserPath,'Images','Rectified',CalibrationName,Dataset);
 CalFileOptions.WorkingPath = CalibrationPath;
 
-%% Setup calibration model and distortion options PC-4D
-% CalOptions = [];
-% CalOptions.LensletBorderSize = 2;  % todo: uniform, disc-based
-% CalOptions.OptMaxIterations = 100; % for fast check
-% CalOptions.Fn_PerObsError = 'ObsError_PtRay_Normalized';
-% CalOptions.ForceRedoInit = false;
-% CalOptions.OptTolX =  1e-5;
-% CalOptions.ExpectedCheckerSize = ExpectedCheckerSize;
-% CalOptions.ExpectedCheckerSpacing_m = ExpectedCheckerSpacing_m;
-% CalOptions = PCSetupCalModel( CameraModel, DistortionModel, CalOptions );
-
-
-%%
+%% Set up rectification options
 RectOptions = [];
 RectOptions.Fn_DefaultRectCamera = 'PC_DefaultRectCamera';
 RectOptions.CalibrationDatabasePath = CalibrationPath;
@@ -56,4 +43,4 @@ FileOptions.OutputFormat = 'mat';
 FileOptions.OutputPath = RectifiedPath;
 %% Calibrate camera using PC-4D models
 LFUtilDecodeLytroFolder( RawPath, FileOptions, DecodeOptions, RectOptions );
-fprintf('\n CalibrateCamera.m finished \n')
+fprintf('\n RectifyImage.m finished \n')
