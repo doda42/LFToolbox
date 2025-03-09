@@ -9,7 +9,7 @@
 %           Available camera models:
 %               'PupilCentric'
 %           Available distortion models:
-%               '2DRadTanCen','4DComplex'
+%               '2DRad','2DRadTanCen','4DComplex'
 %           
 % Outputs: 
 %           Checkerboard corner features; per image and all features: *.mat 
@@ -20,10 +20,10 @@ clc; clearvars; close all
 CameraSerial = 'B5143104560';
 Dataset = 'B01_16mm';
 % Output name
-CalibrationName = 'Cal_PC_4D';
+CalibrationName = 'Cal_PC_2DR';
 % Camera and distortion models
 CameraModel = 'PupilCentric';
-DistortionModel = '4DComplex';
+DistortionModel = '2DRadCen';
 % Target specification
 ExpectedCheckerSize = [12,7];
 ExpectedCheckerSpacing_m = [20,20]*1e-3;

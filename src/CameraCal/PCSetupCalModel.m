@@ -33,6 +33,15 @@ switch( DistortionModel )
 		CalOptions.Fn_UndistortRay = @D2D_UndistortRay;
 		CalOptions.Fn_DistortInit = @D2D_Init;
 		CalOptions.DistortionModel.ParamsToOpt = 1:5;
+    case '2DRadCen'
+        % Tested working with PC model
+		CalOptions.Fn_DistortRay = @D4D_DistortRay;
+		CalOptions.Fn_UndistortRay = @D4D_UndistortRay;
+		CalOptions.Fn_DistortInit = @D4D_Init;
+		CalOptions.DistortionModel.ParamsToOpt = 1:20;
+        CalOptions.DistortionModel.ModelsToOpt = ...
+            {'cen','rad'};
+    
         
     case '2DRadTanCen'
         % Tested working with PC model
