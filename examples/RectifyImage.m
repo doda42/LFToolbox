@@ -3,12 +3,10 @@
 % functions and pipeline. 
 
 % Inputs: 
-%           Path to Lytro (F01 or B01) decoded dataset: *.mat
-%           Checkerboard details
-%           Desired camera and distortion model
+%           Lytro (F01 or B01) decoded dataset: *.mat
+%           Path to CalInfo.json file
 % Outputs: 
-%           Checkerboard corner features; per image and all features: *.mat 
-%           Calibration parameter file: CalInfo.json
+%           Rectified light fields: *.mat
 
 clc; clearvars; close all
 %% User input
@@ -23,7 +21,6 @@ RawPath = fullfile(UserPath,'Images','RAW',Dataset);
 DecodePath = fullfile(UserPath,'Images','Decoded',Dataset);
 CalibrationPath = fullfile(UserPath,'Images', CalibrationName,Dataset);
 RectifiedPath =  fullfile(UserPath,'Images','Rectified',CalibrationName,Dataset);
-CalFileOptions.WorkingPath = CalibrationPath;
 
 %% Set up rectification options
 RectOptions = [];

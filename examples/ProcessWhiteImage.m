@@ -16,7 +16,7 @@ XPmethod = 'singleGradient';
 ForceRedo = true;
 %% Concatenate file paths - standard file system
 CurrPath = pwd;
-UserPath = fullfile(CurrPath,'data');%'/Users/dougpalmer/Documents/DevFolder/LFdata/';
+UserPath = fullfile(CurrPath,'data');
 WhiteImagesInPath = fullfile(UserPath,'Cameras',CameraSerial,'WhiteImages/');
 %% Set basic defaults
 FileOptions = LFDefaultField( 'FileOptions', 'WhiteMetadataFilenamePattern', 'MOD_*.TXT' );

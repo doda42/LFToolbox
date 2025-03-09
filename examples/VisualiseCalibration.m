@@ -1,14 +1,22 @@
 
 % This is a minimal script to test Pupil Centric camera calibration
-% functions and pipeline. 
+% visualisation functions and pipeline. 
 
 % Inputs: 
-%           Path to Lytro (F01 or B01) decoded dataset: *.mat
-%           Checkerboard details
-%           Desired camera and distortion model
+%           Path to Calibration metadata: CalInfo.json
+%           For 'Pose' visualisation option only:
+%            - Path to 6-DOF robot poses: CalPoses.json
 % Outputs: 
-%           Checkerboard corner features; per image and all features: *.mat 
-%           Calibration parameter file: CalInfo.json
+%           Output file: CalVisOptions.json
+%           Plots:
+%               'Pose' - Pose estimates and error statistics
+%               'STError' - Calibration RMSE (s,t) distribution
+%               'Phase' - Estimated camera sampling in (s,u) and (t,v)
+%                           epipolar slices.
+%               'PCcam' - Estimated Pupil Centric optical configuration and
+%                           sampling ray trace (2D)
+%               'Reproj' - Reprojection error over rectification undistortion iterations. 
+
 clc; clearvars; close all
 %% User input
 CameraSerial = 'B5143104560';
@@ -23,7 +31,6 @@ DecodePath = fullfile(UserPath,'Images','Decoded', Dataset);
 CalibrationPath = fullfile(UserPath,'Images', CalibrationName, Dataset);
 
 %% Setup calibration model and distortion options PC-4D
-% Perform hand-eye calibration and return residual
 PoseFileName = 'CalPoses.json';
 CalFileName = 'CalInfo.json';
 CalVisFileName = 'CalVisOptions.json';
@@ -37,18 +44,8 @@ CalVisOptions.outputPath = CalibrationPath;
 % For 20mm target
 CalVisOptions.H_et = rotz(((pi)/4) - deg2rad(1.1806));
 CalVisOptions.H_et(1:3,4) = [-0.12089,-0.046088,0.052]';
- 
-% For 9mm target
-% InitRobotToTarget = rotz(((pi)/4) - deg2rad(2.0926));
-% InitRobotToTarget(1:3,4) = [-0.056308,-0.010883,0.048]';
 
-% If End Effector to Target Pose is unknown
-% ExpectedCheckerSize = [12,7];
-% ExpectedCheckerSpacing_m = [20,20]*1e-3;
-% InitRobotToTarget = rotz(pi/4);
-% InitRobotToTarget(1:2,4) = -ExpectedCheckerSpacing_m .* (ExpectedCheckerSize+1)/2;	
-
-%% Choose and run visualisation tasks {'VCam','STError','Pose','Phase', 'PCcam','ReProj'}
-CalVisOptions.visTasks = {'ReProj'};
+%% Choose and run visualisation tasks {'STError','Pose','Phase', 'PCcam','ReProj'}
+CalVisOptions.visTasks = {'STError','Pose','Phase', 'PCcam','ReProj'};
 CalVisOptions = LFUtilCalVisualisation( CalVisOptions );
 fprintf('\n VisualiseCamera.m finished \n')
