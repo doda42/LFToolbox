@@ -3,6 +3,10 @@
 .pptx
 .zip
 .mat
+*.LFR
+*.jpg
+*.jpeg
+*.json
 ~*
 .png
 .eps
@@ -11,3 +15,5 @@
 /data
 /Images
 /Cameras
+/LFCalSample2025
+

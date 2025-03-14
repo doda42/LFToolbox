@@ -20,10 +20,10 @@ clc; clearvars; close all
 %% User input
 CameraSerial = 'B5143104560';
 Dataset = 'B01_16mm';
-CalibrationName = 'Cal_PC_2DR';
+CalibrationName = 'Cal_PC_4D';
 % Camera and distortion models
 CameraModel = 'PupilCentric';
-DistortionModel = '2DRadCen';
+DistortionModel = '4DComplex';
 % Target specification
 ExpectedCheckerSize = [12,7];
 ExpectedCheckerSpacing_m = [20,20]*1e-3;

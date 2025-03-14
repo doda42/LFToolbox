@@ -12,33 +12,35 @@ Developed with the feature_ModularCal branch of the toolbox, presently under dev
 
 > cd LFToolbox2021
 
-### 3. Add MATLAB paths
-> run PCMatlabPathSetup.m
-
-### 4. Download test dataset
+### 3. Download test dataset
 Run this script from bash terminal in ...\LFToolbox2021 directory.
 >chmod +x runme.sh  
 >./runme.sh'''
 
 This will download test dataset and camera metadata from ACFR Google Drive (public) and extract folder structure to current location.
 
-## Using  example scripts
+## Using example scripts
 
-In MATLAB (tested 2024b), run example scripts in order:
+
+In MATLAB (tested 2024b), first add MATLAB paths:
+
+> run PCMatlabPathSetup.m
+
+Run example scripts in order:
 
     1. ProcessWhiteImage.m  
     2. DecodeRawImage.m  
     3. CalibrateCamera.m  
     4. RectifyImage.m  
 
-Each script takes some user input, see file header docs for details. 
+Each script runs example dataset and runs calibration 'Cal_PC4D' using 'PupilCentric' camera model and '4DComplex' distortion model. This can be modified to run a variety of calibrations, see file header docs for details. 
 
 
 To visualise results of calibration, run:  
 
     VisualiseCalibration.m
 
-Choose which visualisations should be performed, options:
+Users may modify script to select from calibrations visualisations to view, options:
 
     'STError' - Shows calibration RMSE across s,t plane   
     'Pose' - Calculates absolute and relative poses between Camera and Robot target using pose files from UR-5 robot arm.  

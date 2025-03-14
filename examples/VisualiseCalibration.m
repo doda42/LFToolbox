@@ -22,6 +22,7 @@ clc; clearvars; close all
 CameraSerial = 'B5143104560';
 CalibrationName = 'Cal_PC_4D';
 Dataset = 'B01_16mm';
+VisTasks = {'STError','Pose','Phase', 'PCcam','ReProj'};
 ForceRedo = true;
 %% Concatenate file paths - standard file system
 UserPath = fullfile(pwd,'LFCalSample2025');
@@ -29,7 +30,7 @@ RawPath = fullfile(UserPath,'Images','RAW', Dataset);
 DecodePath = fullfile(UserPath,'Images','Decoded', Dataset);
 CalibrationPath = fullfile(UserPath,'Images', CalibrationName, Dataset);
 
-%% Setup calibration model and distortion options PC-4D
+%% Setup calibration model and distortion options
 PoseFileName = 'CalPoses.json';
 CalFileName = 'CalInfo.json';
 CalVisFileName = 'CalVisOptions.json';
@@ -38,13 +39,13 @@ CalVisOptions.CalFile = fullfile( CalibrationPath, CalFileName);
 CalVisOptions.PoseFile = fullfile( RawPath, PoseFileName);
 CalVisOptions.jsonPath = fullfile( CalibrationPath, CalFileName );
 CalVisOptions.outputPath = CalibrationPath;
+CalVisOptions.visTasks = Vistasks;
    
 % If known, use initial estimate of End Effector to Target pose
 % For 20mm target
 CalVisOptions.H_et = rotz(((pi)/4) - deg2rad(1.1806));
 CalVisOptions.H_et(1:3,4) = [-0.12089,-0.046088,0.052]';
 
-%% Choose and run visualisation tasks {'STError','Pose','Phase', 'PCcam','ReProj'}
-CalVisOptions.visTasks = {'STError','Pose','Phase', 'PCcam','ReProj'};
+%% Run visualisation tasks 
 CalVisOptions = LFUtilCalVisualisation( CalVisOptions );
 fprintf('\n VisualiseCamera.m finished \n')
