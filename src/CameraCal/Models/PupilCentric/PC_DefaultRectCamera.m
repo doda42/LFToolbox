@@ -48,6 +48,7 @@ RectCamIntrinsicsH(3,3) = UV_UV_Slope;
 RectCamIntrinsicsH(4,4) = UV_UV_Slope;
 
 %---force s,t translation to CENTER---
+% todo: potential bug, the RectCamIntrinsicsH is never used
 RectCamIntrinsicsH = LFRecenterIntrinsics( RectCamIntrinsicsH, LFSize );
 
 %---Report result as a CameraModel---
