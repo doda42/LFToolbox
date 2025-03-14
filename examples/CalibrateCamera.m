@@ -16,10 +16,10 @@
 %           Calibration parameter file: CalInfo.json
 
 clc; clearvars; close all
+
 %% User input
 CameraSerial = 'B5143104560';
 Dataset = 'B01_16mm';
-% Output name
 CalibrationName = 'Cal_PC_2DR';
 % Camera and distortion models
 CameraModel = 'PupilCentric';
@@ -29,8 +29,7 @@ ExpectedCheckerSize = [12,7];
 ExpectedCheckerSpacing_m = [20,20]*1e-3;
 ForceRedo = true;
 %% Concatenate file paths - standard file system
-CurrPath = pwd;
-UserPath = fullfile(CurrPath,'data');
+UserPath = fullfile(pwd,'LFCalSample2025');
 DecodePath = fullfile(UserPath,'Images','Decoded',Dataset);
 CalibrationPath = fullfile(UserPath,'Images',CalibrationName,Dataset);
 

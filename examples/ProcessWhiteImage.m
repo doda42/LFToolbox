@@ -15,8 +15,7 @@ CameraSerial = 'B5143104560';
 XPmethod = 'singleGradient';
 ForceRedo = true;
 %% Concatenate file paths - standard file system
-CurrPath = pwd;
-UserPath = fullfile(CurrPath,'data');
+UserPath = fullfile(pwd,'LFCalSample2025');
 WhiteImagesInPath = fullfile(UserPath,'Cameras',CameraSerial,'WhiteImages/');
 %% Set basic defaults
 FileOptions = LFDefaultField( 'FileOptions', 'WhiteMetadataFilenamePattern', 'MOD_*.TXT' );

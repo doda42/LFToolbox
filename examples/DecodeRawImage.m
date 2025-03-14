@@ -10,13 +10,14 @@
 %           Decoded 2D image thumbnail as .jpg
 
 clc; clearvars; close all
+
 %% User input
 CameraSerial = 'B5143104560';
 Dataset = 'B01_16mm';
 ForceRedo = true;
+
 %% Concatenate file paths - standard file system
-CurrPath = pwd;
-UserPath = fullfile(CurrPath,'data');%'/Users/dougpalmer/Documents/DevFolder/LFdata/';
+UserPath = fullfile(pwd,'LFCalSample2025');
 WhiteImagesInPath = fullfile(UserPath,'Cameras',CameraSerial,'WhiteImages/');
 RawPath = fullfile(UserPath,'Images','RAW',Dataset);
 DecodePath = fullfile(UserPath,'Images','Decoded',Dataset);

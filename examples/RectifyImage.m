@@ -15,7 +15,7 @@ Dataset = 'B01_16mm';
 CalibrationName = 'Cal_PC_4D';
 ForceRedo = true;
 %% Concatenate file paths - standard file system
-UserPath = fullfile(pwd,'data');
+UserPath = fullfile(pwd,'LFCalSample2025');
 WhiteImagesInPath = fullfile(UserPath,'Cameras',CameraSerial,'WhiteImages/');
 RawPath = fullfile(UserPath,'Images','RAW',Dataset);
 DecodePath = fullfile(UserPath,'Images','Decoded',Dataset);

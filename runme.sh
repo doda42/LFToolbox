@@ -3,8 +3,8 @@
 # This script automatically downloads sample dataset, unpacks folder structure into project directory
 # Dataset includes white image and camera metadata to decode and run calibration.
 
-DRIVE_LINK_ID="https://drive.google.com/file/d/19ziW5LYyzoCJTrdJnAfH-tKzZ8UneH3c/view?usp=share_link" 
-DOWNLOAD_FILE="data.tar.gz" 
+DRIVE_LINK_ID="https://drive.google.com/file/d/1S9XtpE6SdUSf5Gcro3VbU8Pzr7vvBP-1/view?usp=share_link" 
+DOWNLOAD_FILE="LFCalSample2025.tar.gz" 
 download_file() {
   if ! command -v gdown &> /dev/null; then
     echo "gdown is not installed. Installing..."
