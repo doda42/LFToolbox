@@ -30,7 +30,7 @@ LFUtilProcessCalibrations(CalibrationPath);
 
 DecodeOptions = LFDefaultField('DecodeOptions', 'WhiteImageDatabasePath', WhiteImagesInPath);
 DecodeOptions.Fn_Decode = 'LFDecodeLensletImageProj';
-DecodeOptions.OptionalTasks = 'ModRectify';
+DecodeOptions.OptionalTasks = 'Rectify';
 
 FileOptions = [];
 FileOptions.OutputPrecision = 'uint8';

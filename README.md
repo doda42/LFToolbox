@@ -1,11 +1,11 @@
 This is the PC calibration model as an add-on to the LF toolbox
-Developed with the feature_ModularCal branch of the toolbox, presently under development
+Developed with the develop0.6 branch of the toolbox, presently under development
 
 # Installation
 
 ### 1. Clone LFToolbox repo
 
-> git clone --single-branch --branch feature_ModularCal https://github.com/doda42/LFToolbox.git
+> git clone --single-branch --branch develop0.6 https://github.com/doda42/LFToolbox.git
 
 ### 2. Clone LFToolbox2021 repo
 > git clone --single-branch --branch for_merge https://github.com/dougmatic2000/LFToolbox2021.git

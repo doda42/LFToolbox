@@ -46,5 +46,5 @@ CalOptions.ExpectedCheckerSize = ExpectedCheckerSize;
 CalOptions.ExpectedCheckerSpacing_m = ExpectedCheckerSpacing_m;
 CalOptions = PCSetupCalModel( CameraModel, DistortionModel, CalOptions );
 %% Calibrate camera using PC-4D models
-LFUtilCalFeatureBased( DecodePath, CalOptions, FileOptions );
+LFUtilCalLensletCam( DecodePath, CalOptions, FileOptions );
 fprintf('\n CalibrateCamera.m finished \n')

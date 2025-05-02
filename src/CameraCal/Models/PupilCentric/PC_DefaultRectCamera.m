@@ -33,6 +33,7 @@ RectCamIntrinsicsH = PC_CreateSquareIntrinsic(CalInfo.CameraModel.EstCamIntrinsi
 RectInterIntrinsicsH = PC_CreateSquareIntrinsic(CalInfo.CameraModel.EstInterIntrinsicsH);
 
 %---force s,t translation to CENTER---
+% todo: potential bug, the RectCamIntrinsicsH is never used
 RectCamIntrinsicsH = LFRecenterIntrinsics( RectCamIntrinsicsH, LFSize );
 RectInterIntrinsicsH = LFRecenterIntrinsics( RectInterIntrinsicsH, LFSize );
 
