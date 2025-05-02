@@ -39,7 +39,7 @@ CalVisOptions.CalFile = fullfile( CalibrationPath, CalFileName);
 CalVisOptions.PoseFile = fullfile( RawPath, PoseFileName);
 CalVisOptions.jsonPath = fullfile( CalibrationPath, CalFileName );
 CalVisOptions.outputPath = CalibrationPath;
-CalVisOptions.visTasks = Vistasks;
+CalVisOptions.visTasks = VisTasks;
    
 % If known, use initial estimate of End Effector to Target pose
 % For 20mm target

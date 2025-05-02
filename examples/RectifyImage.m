@@ -35,6 +35,9 @@ DecodeOptions.OptionalTasks = 'ModRectify';
 FileOptions = [];
 FileOptions.OutputPrecision = 'uint8';
 FileOptions.SaveWeight = true;
+
+
+
 FileOptions.ForceRedo = ForceRedo;
 FileOptions.OutputFormat = 'mat'; 
 FileOptions.OutputPath = RectifiedPath;
