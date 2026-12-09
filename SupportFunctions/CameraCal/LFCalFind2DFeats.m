@@ -35,6 +35,8 @@
 % See also:  LFUtilCalLensletCam, LFCalInit, LFCalRefine
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% 2026: complete checkerboards only, as in v0.5; boards with NaN (undetected) corners rejected
 
 function CalOptions = LFCalFind2DFeats( InputImagePath, CalOptions, FileOptions )
 
@@ -119,11 +121,16 @@ for( iFile = 1:length(FileList) )
 				CurImg = squeeze(LF(TIdx, SIdx, :,:, 1:3));
 				CurImg = rgb2gray(CurImg);
 				
-				[CurChecker, CheckBoardSize] = ...
-					feval( CalOptions.Fn_FeatureFinder, CurImg );  %todo: fix interpretation to deal with NaNs coming from new detectCheckerboardPoints, or disable partial
+				if( strcmp( CalOptions.Fn_FeatureFinder, 'detectCheckerboardPoints' ) )
+					% Complete boards only, as in v0.5: partial detections mark missing corners NaN
+					[CurChecker, CheckBoardSize] = detectCheckerboardPoints( CurImg, 'PartialDetections', false );
+				else
+					[CurChecker, CheckBoardSize] = feval( CalOptions.Fn_FeatureFinder, CurImg );
+				end
 				
 				warning('off','vision:calibrate:boardShouldBeAsymmetric');  % display once (at most)
 				CurValid = (prod(CheckBoardSize-1) == prod(CalOptions.ExpectedCheckerSize));
+				CurValid = CurValid && ~any( isnan( CurChecker(:) ) );  % reject incomplete boards from any finder
 				CurChecker = CurChecker';
 				
 				% todo: error message / display for checker size mismatch
