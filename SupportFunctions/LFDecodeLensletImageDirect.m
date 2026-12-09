@@ -72,6 +72,8 @@
 %
 % Added advanced colour correction features
 % 2020, Mikael Le Pendu
+%
+% 2026: integer round trip for demosaic bit-identical to v0.5 for values up to 1
 
 function [LF, LFWeight, DecodeOptions, DebayerLensletImage] = ...
     LFDecodeLensletImageDirect( LensletImage, WhiteImage, LensletGridModel, DecodeOptions )
@@ -242,11 +244,15 @@ else
 % This uses Matlab's demosaic, which is "gradient compensated". This likely has implications near
 % the edges of lenslet images, where the contrast is due to vignetting / aperture shape, and is not
 % a desired part of the image
+    % demosaic needs integers. Values up to 1 map to the full uint16 range exactly as in v0.5; only
+    % unclipped values above 1 are scaled down to fit. Dividing by the same scale on the way back
+    % (rather than multiplying by its reciprocal) keeps results bit-identical to v0.5.
     MaxLum=max(LensletImage(:));
-    LensletImage = cast(LensletImage.*(double(intmax('uint16'))/MaxLum), 'uint16');
+    IntScale = double(intmax('uint16')) / max(1, double(MaxLum));
+    LensletImage = cast(LensletImage.*IntScale, 'uint16');
     LensletImage = demosaic(LensletImage, DecodeOptions.DemosaicOrder);
     LensletImage = cast(LensletImage, DecodeOptions.Precision);
-    LensletImage = LensletImage .* (MaxLum/double(intmax('uint16')));
+    LensletImage = LensletImage ./ IntScale;
 end
 DecodeOptions.NColChans = 3;
 
