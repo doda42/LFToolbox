@@ -66,6 +66,9 @@
 %                              This corresponds to Matlab's lsqnonlin option `TolFun'. The default
 %                              value of 0 is set within the LFCalRefine function, and means the
 %                              optimization never terminates based on this criterion.
+%                     .Fn_* : camera and distortion model functions, set up by LFSetupCalModel. If
+%                             not set up, the HDirect camera model with 2DWithBias distortion is
+%                             used, as in v0.5.
 %
 %     FileOptions : struct controlling file naming and saving
 %               .WorkingPath : By default files are saved alongside input files; specifying an output
@@ -88,6 +91,8 @@
 % See also:  LFCalFindCheckerCorners, LFCalInit, LFCalRefine, LFUtilDecodeLytroFolder, LFSelectFromDatabase
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% 2026: default camera / distortion model set up when the caller hasn't
 
 function LFUtilCalLensletCam( InputImagePath, CalOptions, FileOptions )
 
