@@ -23,9 +23,10 @@
 %    Gamma : rudimentary gamma correction is applied of the form LF = LF.^Gamma.
 % 
 %    SaturationLevel : colours are always normalised to this level, and also clipped to this level 
-%                      if doClip is true, default 1.0.
+%                      if doClip is true. Default min(ColBalance*ColMatrix), the level a saturated
+%                      white input pixel reaches, as in v0.5.
 % 
-%    doClip : set to true to clip values to max SaturationLevel, default false.
+%    doClip : set to true to clip values to [0, SaturationLevel], default true, as in v0.5.
 %
 % Outputs : 
 % 
@@ -39,11 +40,14 @@
 % 
 % Colour correction improvements including SaturationLevel, doClip
 % 2020, Mikael Le Pendu
+%
+% 2026: defaults for SaturationLevel and doClip reproduce v0.5 behaviour
 
 function LF = LFColourCorrect(LF, ColMatrix, ColBalance, Gamma, SaturationLevel, doClip)
 
-SaturationLevel = LFDefaultVal( 'SaturationLevel', 1.0 );
-doClip = LFDefaultVal( 'doClip', false );
+% Defaults reproduce v0.5 behaviour
+SaturationLevel = LFDefaultVal( 'SaturationLevel', min( ColBalance(:)' * ColMatrix ) );
+doClip = LFDefaultVal( 'doClip', true );
 
 %---
 LFSize = size(LF);

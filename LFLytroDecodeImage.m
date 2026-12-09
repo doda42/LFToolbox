@@ -63,6 +63,9 @@
 % See also: LFUtilDecodeLytroFolder, LFUtilProcessWhiteImages, LFDecodeLensletImageDirect, LFSelectFromDatabase
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% 2026: ColourCompatibility defaults set here, so direct calls match LFUtilDecodeLytroFolder; fixed
+% the F01 ResampMethod 'none' test
 
 function [LF, LFMetadata, WhiteImageMetadata, LensletGridModel, DecodeOptions, DebayerLensletImage] = ...
     LFLytroDecodeImage( InputFname, DecodeOptions )
@@ -76,6 +79,12 @@ DecodeOptions = LFDefaultField( 'DecodeOptions', 'MetadataFnamePattern', '_metad
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'SerialdataFnamePattern', '_private_metadata.json' );
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'HotPixelCorrect', false );
 DecodeOptions = LFDefaultField( 'DecodeOptions', 'Fn_Decode', 'LFDecodeLensletImageDirect' );
+DecodeOptions = LFDefaultField( 'DecodeOptions', 'ColourCompatibility', true );
+if( DecodeOptions.ColourCompatibility )
+    % Keep v0.4 / v0.5 colours and exposure
+    DecodeOptions.NormaliseWIColours = false;
+    DecodeOptions.NormaliseWIExposure = false;
+end
 
 %---
 LF = [];
@@ -173,7 +182,7 @@ switch( WhiteImageMetadata.camera.model )
             DecodeOptions.ExposureBias = LFMetadata.image.modulationExposureBias + 1;
         end
         
-        if(isfield(DecodeOptions,'ResampMethod') && DecodeOptions.ResampMethod)
+        if(isfield(DecodeOptions,'ResampMethod') && strcmp(DecodeOptions.ResampMethod,'none'))
             DecodeOptions = LFDefaultField( 'DecodeOptions', 'NumViewsDiameter', 17 );
             DecodeOptions = LFDefaultField( 'DecodeOptions', 'LensletBorderSize', 1.5 );
         end

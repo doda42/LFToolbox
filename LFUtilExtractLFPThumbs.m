@@ -36,6 +36,8 @@
 % See also:  LFFindFilesRecursive
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% 2026: write thumbnails as raw bytes; recent Matlab encodes char data as UTF-8, corrupting them
 
 function LFUtilExtractLFPThumbs( InputPath )
 
@@ -68,7 +70,7 @@ for( iFile = 1:length(FileList) )
             fprintf(' Exists, skipping\n');
         else
             OutFile = fopen(OutFname, 'wb');
-            fwrite(OutFile, LFP.Jpeg{i});
+            fwrite(OutFile, uint8(LFP.Jpeg{i}), 'uint8'); % raw bytes: writing char would encode them as UTF-8
             fclose(OutFile);
             fprintf('\n');
         end
