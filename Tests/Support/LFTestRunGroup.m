@@ -27,8 +27,18 @@ maxNumCompThreads( GroupConfig.NumThreads );
 addpath( GroupConfig.ToolboxPath );
 LFMatlabPathSetup;
 
+%---Test-only patches for old versions, ahead of the toolbox on the path; see Tests/Patches---
+Patches = {};
+if( GroupConfig.ApplyPatches && LFTestIsV05 )
+    PatchPath = fullfile( GroupConfig.TestsPath, 'Patches', 'v0.5' );
+    addpath( PatchPath );
+    PatchFiles = dir( fullfile( PatchPath, '*.m' ) );
+    Patches = {PatchFiles.name};
+end
+
 GroupOut.Group = GroupConfig.Group;
 GroupOut.ToolboxVersion = LFToolboxVersion;
+GroupOut.Patches = Patches;
 GroupOut.MatlabVersion = version;
 GroupOut.StartTime = char( datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss') );
 

@@ -19,6 +19,10 @@ if( ~exist('NamesOnly', 'var') || isempty(NamesOnly) )
     NamesOnly = false;
 end
 
+% dir reports folders with symbolic links resolved, so take Folder in the same form
+Top = dir( Folder );
+Folder = Top( strcmp( {Top.name}, '.' ) ).folder;
+
 Files = dir( fullfile( Folder, '**', '*' ) );
 Files = Files( ~[Files.isdir] );
 Listing = cell( length(Files), 1 );

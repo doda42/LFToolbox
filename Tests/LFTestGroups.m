@@ -14,6 +14,6 @@
 
 function Groups = LFTestGroups
 
-Groups = {'FileIO', 'WhiteImages', 'Decode', 'Filters', 'Demos', 'Display'};
+Groups = {'FileIO', 'WhiteImages', 'Decode', 'Filters', 'Demos', 'Display', 'Calibration'};
 
 end

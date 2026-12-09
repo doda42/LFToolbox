@@ -27,6 +27,10 @@ if( ~exist('LinkExtensions', 'var') || isempty(LinkExtensions) )
 end
 CanLink = isunix;
 
+% dir reports folders with symbolic links resolved, so take SrcPath in the same form
+Top = dir( SrcPath );
+SrcPath = Top( strcmp( {Top.name}, '.' ) ).folder;
+
 Files = dir( fullfile( SrcPath, '**', '*' ) );
 Files = Files( ~[Files.isdir] );
 for( i = 1:length(Files) )

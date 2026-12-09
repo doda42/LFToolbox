@@ -15,6 +15,9 @@
 % full CalInfo, because v0.6 changed the calibration file layout; they are what to compare across
 % versions, within tolerance.
 %
+% The small calibration example (PlenCalSmallExample, F01, 8x6 corners) following the v0.5-era test
+% procedure, in the sample pack's camera folder: Small_Decode, Small_Calibrate, Small_Rectify.
+%
 % Also, using the sample pack after the Decode group has run:
 %   SamplePack_RectifyV05Cal : rectify F01 IMG_0002 with the v0.5 calibration shipped in the
 %                              sample pack (Cameras/A000424242/CalZoomedOutFixedFoc)
@@ -29,6 +32,12 @@ function Results = LFTestGroupCalibration( GroupConfig )
 
 Results = {};
 Results{end+1} = LFTestRecord( 'SamplePack_RectifyV05Cal', @() SamplePackRectify( GroupConfig.SamplesPath ) );
+
+%---Small calibration example, in the sample pack---
+SmallPath = fullfile( 'Cameras', 'A000424242', 'PlenCalSmallExample' );
+Results{end+1} = LFTestRecord( 'Small_Decode', @() SmallDecode( GroupConfig, SmallPath ) );
+Results{end+1} = LFTestRecord( 'Small_Calibrate', @() SmallCalibrate( GroupConfig.SamplesPath, SmallPath ) );
+Results{end+1} = LFTestRecord( 'Small_Rectify', @() SmallRectify( GroupConfig.SamplesPath, SmallPath ) );
 
 Sets = {'F01-6.5mm'};
 if( strcmp( GroupConfig.Level, 'full' ) )
@@ -204,6 +213,9 @@ function Out = SamplePackRectify( S )
 % Rectify with the v0.5 calibration shipped in the sample pack, using default database locations
 PrevDir = cd( S );
 Cleanup = onCleanup( @() cd( PrevDir ) );
+if( isempty( dir( fullfile( 'Cameras', 'WhiteImageDatabase.*' ) ) ) )
+    LFUtilProcessWhiteImages;  % when run without the WhiteImages group
+end
 LFUtilProcessCalibrations;
 FileOptions.ForceRedo = true;
 if( LFTestIsV05 )
@@ -214,6 +226,55 @@ end
 FileOptions.ThumbFnamePattern = '%s__Decoded_RectV05Cal_Thumb.png';
 LFUtilDecodeLytroFolder( fullfile( 'Images', 'F01', 'IMG_0002__frame.raw' ), FileOptions, struct( 'OptionalTasks', {{'Rectify'}} ) );
 Decoded = dir( fullfile( S, 'Images', 'F01', '*__Decoded_RectV05Cal.mat' ) );
+Out = load( fullfile( Decoded(1).folder, Decoded(1).name ) );
+end
+
+%---------------------------------------------------------------------------------------------------
+function Out = SmallDecode( GroupConfig, SmallPath )
+if( isempty( GroupConfig.CalSmallExamplePath ) )
+    LFTestSkip( 'small calibration example not configured (CalSmallExamplePath)' );
+end
+S = GroupConfig.SamplesPath;
+PrevDir = cd( S );
+Cleanup = onCleanup( @() cd( PrevDir ) );
+LFTestLinkTree( fullfile( GroupConfig.CalSmallExamplePath, '01' ), fullfile( S, SmallPath, '01' ) );
+if( isempty( dir( fullfile( 'Cameras', 'WhiteImageDatabase.*' ) ) ) )
+    LFUtilProcessWhiteImages;  % when run without the WhiteImages group
+end
+LFUtilDecodeLytroFolder( SmallPath );
+Out.Listing = LFTestListFiles( fullfile( S, SmallPath ), true );
+Decoded = dir( fullfile( S, SmallPath, '**', '*__Decoded.mat' ) );
+Loaded = load( fullfile( Decoded(1).folder, Decoded(1).name ), 'LF' );
+Out.FirstLF = Loaded.LF;
+end
+
+%---------------------------------------------------------------------------------------------------
+function Out = SmallCalibrate( S, SmallPath )
+RequireSet( fullfile( S, SmallPath ) );
+PrevDir = cd( S );
+Cleanup = onCleanup( @() cd( PrevDir ) );
+CalOptions.ExpectedCheckerSize = [8, 6];
+CalOptions.ExpectedCheckerSpacing_m = 1e-3 * [35.1, 35.0];
+LFUtilCalLensletCam( SmallPath, CalOptions );
+CalInfo = LFReadMetadata( fullfile( S, SmallPath, 'CalInfo.json' ) );
+Out.KeyNumbers = KeyNumbers( CalInfo );
+Out.CalInfo = CalInfo;
+Out.Listing = LFTestListFiles( fullfile( S, SmallPath ), true );
+end
+
+%---------------------------------------------------------------------------------------------------
+function Out = SmallRectify( S, SmallPath )
+% As in the v0.5 test procedure: rebuild the calibration database, then decode and rectify one of
+% the calibration images from a separate folder
+RequireSet( fullfile( S, SmallPath ) );
+PrevDir = cd( S );
+Cleanup = onCleanup( @() cd( PrevDir ) );
+RectDir = fullfile( 'Images', 'PlenCalSmallExample', '01' );
+mkdir( RectDir );
+copyfile( fullfile( SmallPath, '01', 'IMG_0003__frame*' ), RectDir );
+LFUtilProcessCalibrations;
+LFUtilDecodeLytroFolder( fullfile( 'Images', 'PlenCalSmallExample' ), [], struct( 'OptionalTasks', {{'Rectify'}} ) );
+Decoded = dir( fullfile( S, RectDir, '*__Decoded.mat' ) );
 Out = load( fullfile( Decoded(1).folder, Decoded(1).name ) );
 end
 

@@ -82,10 +82,29 @@ Run.StartTime = char( datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss') );
 %---Prepare data---
 SamplesPath = '';
 if( ~isempty( Config.SamplePackZip ) )
-    fprintf( 'Unpacking sample pack...\n' );
-    SamplesPath = fullfile( RunDir, 'Data', 'Samples' );
-    unzip( Config.SamplePackZip, SamplesPath );
+    % Unpack once per sample pack version into a shared, read-only folder; each run links to it
     Run.SamplePackSha256 = LFTestSha256File( Config.SamplePackZip );
+    SharedSamples = fullfile( Config.WorkRoot, ['Samples_', Run.SamplePackSha256(1:12)] );
+    if( ~exist( fullfile( SharedSamples, 'LFTestUnpacked.txt' ), 'file' ) )
+        fprintf( 'Unpacking sample pack to %s...\n', SharedSamples );
+        if( exist( SharedSamples, 'dir' ) )  % left over from an interrupted unpack
+            fileattrib( SharedSamples, '+w', '', 's' );
+            rmdir( SharedSamples, 's' );
+        end
+        unzip( Config.SamplePackZip, SharedSamples );
+        Fid = fopen( fullfile( SharedSamples, 'LFTestUnpacked.txt' ), 'w' );
+        fprintf( Fid, '%s\n', Config.SamplePackZip );
+        fclose( Fid );
+        if( isunix )
+            system( sprintf( 'chmod -R a-w "%s"', SharedSamples ) );
+        end
+    end
+    SamplesPath = fullfile( RunDir, 'Data', 'Samples' );
+    LFTestLinkTree( SharedSamples, SamplesPath );
+    delete( fullfile( SamplesPath, 'LFTestUnpacked.txt' ) );
+    if( ~exist( fullfile( SamplesPath, 'Cameras' ), 'dir' ) )
+        error( 'LFTest:Setup', 'Sample pack not found in the expected layout under %s', SamplesPath );
+    end
 end
 
 %---Run each group in its own Matlab process---

@@ -21,6 +21,8 @@
 %                      <tempdir>/LFToolboxTests
 %     .SamplePackZip : path to LFToolbox0.5_Samples.zip
 %     .PaperDataPath : path to the palmer2026principals dataset; calibration tests are skipped if empty
+%     .CalSmallExamplePath : path to the unzipped PlenCalSmallExample, the small calibration example
+%                     from the toolbox web page; its tests are skipped if empty
 %       .GantryPath  : path to unzipped Stanford gantry light fields; gantry tests skipped if empty
 % .LytroArchivePath  : path to a folder of Lytro camera archives (data.C.*); skipped if empty
 %            .Level  : 'quick' or 'full', default 'full'
@@ -45,6 +47,8 @@ TestsPath = fileparts( mfilename('fullpath') );
 Config.WorkRoot = fullfile( tempdir, 'LFToolboxTests' );
 Config.SamplePackZip = '';
 Config.PaperDataPath = '';
+Config.CalSmallExamplePath = '';
+Config.ApplyPatches = true;   % test-only fixes for old versions, see Tests/Patches
 Config.GantryPath = '';
 Config.LytroArchivePath = '';
 Config.Level = 'full';
