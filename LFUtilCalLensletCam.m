@@ -105,7 +105,10 @@ CalOptions = LFDefaultField( 'CalOptions', 'ShowDisplay', true );
 CalOptions = LFDefaultField( 'CalOptions', 'CalInfoFname', 'CalInfo.json' );
 CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 1 );
 
-CalOptions = LFDefaultField( 'CalOptions', 'Fn_CalInit', 'HD_CalInit' );
+%---Camera and distortion models: if none set up, default to HDirect / 2DWithBias, as in v0.5---
+if( ~isfield( CalOptions, 'Fn_ObsToRay' ) )
+	CalOptions = LFSetupCalModel( 'HDirect', '2DWithBias', CalOptions );
+end
 
 if( ~isfield(CalOptions, 'CalTarget') )
 	CalOptions.CalTarget = LFCalTargetChecker( CalOptions );
