@@ -1,0 +1,62 @@
+[
+  {
+    "Group": "FileIO",
+    "Test": "MetadataRoundTrip",
+    "Reason": "v0.5 LFWriteMetadata fails on string arrays returned by its own LFReadMetadata (CalOptions.FileList) on recent Matlab; fixed in v0.6"
+  },
+  {
+    "Group": "Decode",
+    "Test": "*",
+    "Fields": [
+      "*VarNames",
+      "*MaxLum",
+      "*DecodeOptions.WhiteImageDatabasePath",
+      "*DecodeOptions.WhiteImageDatabaseFname",
+      "*DecodeOptions.NormaliseWIExposure",
+      "*DecodeOptions.NormaliseWIColours",
+      "*DecodeOptions.HotPixelCorrect",
+      "*DecodeOptions.Fn_Decode",
+      "*DecodeOptions.ColourCompatibility",
+      "*GeneratedByInfo.VersionStr",
+      "*RectOptions.CalibrationDatabasePath",
+      "*RectOptions.CalibrationDatabaseFname"
+    ],
+    "Reason": "v0.6 metadata: new decode options (defaults reproduce v0.5), MaxLum saved, databases renamed to .json, version string"
+  },
+  {
+    "Group": "Decode",
+    "Test": "*",
+    "Fields": [
+      "*DecodeOptions.*",
+      "*RectOptions.*"
+    ],
+    "Change": "new",
+    "Reason": "v0.6 records additional decode / rectification options; existing fields are still compared"
+  },
+  {
+    "Group": "Decode",
+    "Test": "*",
+    "Fields": [
+      "*DecodeOptions.WhiteImageInfo.ExposureDuration"
+    ],
+    "Reason": "white image database stored as JSON text in v0.6 rather than binary .mat: last-digit rounding (~5e-13)"
+  },
+  {
+    "Group": "WhiteImages",
+    "Test": "ProcessWhiteImages",
+    "Fields": [
+      "DatabaseJson",
+      "DatabaseMat",
+      "Listing*"
+    ],
+    "Reason": "v0.6 saves the white image database as .json, and grid model files carry additional fields; grid values are compared separately (Grid_*)"
+  },
+  {
+    "Group": "*",
+    "Test": "*",
+    "Fields": [
+      "*VersionStr"
+    ],
+    "Reason": "toolbox version string"
+  }
+]

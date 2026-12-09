@@ -211,7 +211,9 @@ end
 %---------------------------------------------------------------------------------------------------
 function Hash = HashBytes( Bytes )
 Md = java.security.MessageDigest.getInstance( 'SHA-256' );
-Md.update( typecast( uint8(Bytes(:)), 'int8' ) );
+if( ~isempty( Bytes ) )  % an empty array would be passed to Java as an ambiguous argument
+    Md.update( typecast( uint8(Bytes(:)), 'int8' ) );
+end
 Hash = BytesToHex( Md.digest() );
 end
 

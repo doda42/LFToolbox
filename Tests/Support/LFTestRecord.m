@@ -52,16 +52,21 @@ Result.Time_s = toc( TimerStart );
 Result.PeakMem_MB = LFTestPeakMem( 'read' );
 close all force
 
-%---Summarise outputs---
+%---Summarise outputs; a failure here is recorded against this test, not the whole group---
 if( isstruct(Outputs) && ~isempty(Outputs) )
     Names = fieldnames( Outputs );
     OutList = cell( 1, length(Names) );
-    for( i = 1:length(Names) )
-        Entry.Name = Names{i};
-        Entry.Summary = LFTestSummarise( Outputs.(Names{i}) );
-        OutList{i} = Entry;
+    try
+        for( i = 1:length(Names) )
+            Entry.Name = Names{i};
+            Entry.Summary = LFTestSummarise( Outputs.(Names{i}) );
+            OutList{i} = Entry;
+        end
+        Result.Outputs = [OutList{:}];
+    catch Err
+        Result.Status = 'error';
+        Result.Message = sprintf( 'summarising output %s failed: %s', Names{i}, Err.message );
     end
-    Result.Outputs = [OutList{:}];
 end
 
 fprintf( '---%s: %s (%.1f s, peak %.0f MB)---\n', Name, Result.Status, Result.Time_s, Result.PeakMem_MB );
