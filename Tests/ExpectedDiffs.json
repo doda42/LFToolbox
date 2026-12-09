@@ -5,6 +5,21 @@
     "Reason": "v0.5 LFWriteMetadata fails on string arrays returned by its own LFReadMetadata (CalOptions.FileList) on recent Matlab; fixed in v0.6"
   },
   {
+    "Group": "FileIO",
+    "Test": "ExtractLFPThumbs",
+    "Fields": [
+      "After",
+      "ThumbSha256",
+      "ThumbIsJpeg"
+    ],
+    "Reason": "v0.5 LFUtilExtractLFPThumbs writes a corrupt JPEG (char conversion of the bytes); fixed in v0.6"
+  },
+  {
+    "Group": "Calibration",
+    "Test": "SamplePack_RectifyV05Cal",
+    "Reason": "v0.6 calibration model is not backward compatible: v0.5 calibration databases cannot be used to rectify (accepted, Don 2026-12-09)"
+  },
+  {
     "Group": "Decode",
     "Test": "*",
     "Fields": [
