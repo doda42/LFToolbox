@@ -51,12 +51,15 @@ Set `Level` to `'quick'` in the config or options to skip the slower Illum cases
 |---|---|
 | FileIO | LFReadLFP, LFReadRaw, metadata and ESLF reading / round trips, LFFindFilesRecursive, thumbnail extraction, gantry and archive reading |
 | WhiteImages | LFUtilProcessWhiteImages for the F01 and Illum |
-| Decode | LFUtilDecodeLytroFolder on the whole sample pack with defaults, plus variants: resampling, dehex, square s,t, precision, colour correction, the Simple decoder; LFLytroDecodeImage |
+| Decode | LFUtilDecodeLytroFolder on the whole sample pack with defaults, plus variants: resampling, dehex, square s,t, precision, colour correction, the Simple decoder, and v0.6 colour options; LFLytroDecodeImage |
 | Filters | filter shapes, 2D / 4D frequency-domain filters, shift-sum, histogram equalisation, colour correction, on a synthetic light field |
 | Demos | each LFDemo* script, recording the image in every figure |
 | Display | each LFDisp* function, headless |
+| Calibration | small calibration example and paper calibration sets with default settings: white images, decode, calibrate, rectify, display |
+| PaperCal | opt-in, not run by default: the paper's methods (HD, TL, PC-RT, PC-4D) on paper calibration sets, as the paper's runner runs them, with pose evaluation against the robot arm; PC needs the PC add-on in `AddonPaths` |
 
 Groups run in this order; later groups use earlier groups' outputs (e.g. demos load decoded files).
+Run PaperCal by name, e.g. `struct( 'Groups', {{'PaperCal'}}, 'AddonPaths', {{'/path/to/addon'}} )`.
 
 ## Reading a comparison
 

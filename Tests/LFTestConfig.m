@@ -25,6 +25,11 @@
 %                     from the toolbox web page; its tests are skipped if empty
 %       .GantryPath  : path to unzipped Stanford gantry light fields; gantry tests skipped if empty
 % .LytroArchivePath  : path to a folder of Lytro camera archives (data.C.*); skipped if empty
+%        .AddonPaths : cell array of add-on folders to put on the path after the toolbox, e.g. the
+%                      PC add-on; each folder's *MatlabPathSetup.m is run if present. Default {}
+%         .PaperSets : calibration sets for the PaperCal group, default {} meaning F01-6.5mm, and
+%                      B01-16mm at the 'full' level
+%      .PaperMethods : methods for the PaperCal group, default {'HD', 'TL', 'PC-RT', 'PC-4D'}
 %            .Level  : 'quick' or 'full', default 'full'
 %           .Groups  : cell array of group names to run, default all, see LFTestGroups
 %       .NumThreads  : maximum computational threads per Matlab process, default 4
@@ -49,6 +54,9 @@ Config.SamplePackZip = '';
 Config.PaperDataPath = '';
 Config.CalSmallExamplePath = '';
 Config.ApplyPatches = true;   % test-only fixes for old versions, see Tests/Patches
+Config.AddonPaths = {};
+Config.PaperSets = {};
+Config.PaperMethods = {'HD', 'TL', 'PC-RT', 'PC-4D'};
 Config.GantryPath = '';
 Config.LytroArchivePath = '';
 Config.Level = 'full';

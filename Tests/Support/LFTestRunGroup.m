@@ -26,6 +26,17 @@ maxNumCompThreads( GroupConfig.NumThreads );
 
 addpath( GroupConfig.ToolboxPath );
 LFMatlabPathSetup;
+AddonPaths = {};
+if( ~isempty( GroupConfig.AddonPaths ) )
+    AddonPaths = cellstr( GroupConfig.AddonPaths );
+end
+for( iAddon = 1:numel( AddonPaths ) )
+    addpath( AddonPaths{iAddon} );
+    Setup = dir( fullfile( AddonPaths{iAddon}, '*MatlabPathSetup.m' ) );
+    for( iSetup = 1:length( Setup ) )
+        feval( regexprep( Setup(iSetup).name, '\.m$', '' ) );
+    end
+end
 
 %---Test-only patches for old versions, ahead of the toolbox on the path; see Tests/Patches---
 Patches = {};

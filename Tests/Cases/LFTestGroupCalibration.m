@@ -112,33 +112,9 @@ CalOptions.ExpectedCheckerSize = SetOptions.ExpectedCheckerSize(:)';
 CalOptions.ExpectedCheckerSpacing_m = SetOptions.ExpectedCheckerSpacing_m(:)';
 LFUtilCalLensletCam( SetPath, CalOptions );
 CalInfo = LFReadMetadata( fullfile( WD, SetPath, 'CalInfo.json' ) );
-Out.KeyNumbers = KeyNumbers( CalInfo );
+Out.KeyNumbers = LFTestCalKeyNumbers( CalInfo );
 Out.CalInfo = CalInfo;
 Out.Listing = LFTestListFiles( fullfile( WD, SetPath ), true );
-end
-
-%---------------------------------------------------------------------------------------------------
-function K = KeyNumbers( CalInfo )
-% The quantities to compare across versions, wherever each version stores them
-K = struct;
-if( isfield( CalInfo, 'ReprojectionError' ) )
-    K.RMSE = CalInfo.ReprojectionError.RMSE;
-    K.SSE = CalInfo.ReprojectionError.SSE;
-end
-if( isfield( CalInfo, 'EstCamPosesV' ) )
-    K.EstCamPosesV = CalInfo.EstCamPosesV;
-    K.NumPoses = size( CalInfo.EstCamPosesV, 1 );
-end
-Model = CalInfo;
-if( isfield( CalInfo, 'CameraModel' ) )
-    Model = CalInfo.CameraModel;
-end
-if( isfield( Model, 'EstCamIntrinsicsH' ) )
-    K.EstCamIntrinsicsH = Model.EstCamIntrinsicsH;
-end
-if( isfield( Model, 'EstCamDistortionV' ) )
-    K.EstCamDistortionV = Model.EstCamDistortionV;
-end
 end
 
 %---------------------------------------------------------------------------------------------------
@@ -206,7 +182,7 @@ end
 function Out = Recenter( WD, SetPath )
 RequireSet( WD );
 CalInfo = LFReadMetadata( fullfile( WD, SetPath, 'CalInfo.json' ) );
-K = KeyNumbers( CalInfo );
+K = LFTestCalKeyNumbers( CalInfo );
 Decoded = dir( fullfile( WD, SetPath, '*__Decoded.mat' ) );
 Loaded = load( fullfile( Decoded(1).folder, Decoded(1).name ), 'LF' );
 Out.H = LFRecenterIntrinsics( K.EstCamIntrinsicsH, size( Loaded.LF ) );
@@ -261,7 +237,7 @@ CalOptions.ExpectedCheckerSize = [8, 6];
 CalOptions.ExpectedCheckerSpacing_m = 1e-3 * [35.1, 35.0];
 LFUtilCalLensletCam( SmallPath, CalOptions );
 CalInfo = LFReadMetadata( fullfile( S, SmallPath, 'CalInfo.json' ) );
-Out.KeyNumbers = KeyNumbers( CalInfo );
+Out.KeyNumbers = LFTestCalKeyNumbers( CalInfo );
 Out.CalInfo = CalInfo;
 Out.Listing = LFTestListFiles( fullfile( S, SmallPath ), true );
 end
