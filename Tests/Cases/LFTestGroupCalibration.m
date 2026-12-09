@@ -194,7 +194,11 @@ end
 
 %---------------------------------------------------------------------------------------------------
 function Out = DispEstPoses( SetPath )
-LFCalDispEstPoses( SetPath );
+if( LFTestIsV05 )
+    LFCalDispEstPoses( SetPath );
+else
+    LFCalDispEstPoses( struct( 'WorkingPath', SetPath ) );  % v0.6 takes FileOptions
+end
 Out.Ran = true;
 end
 
