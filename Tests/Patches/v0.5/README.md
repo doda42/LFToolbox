@@ -8,3 +8,5 @@ the smallest change possible; each marks its changes with REGRESSION-TEST PATCH.
 - LFCalInit.m: for rectangular checkerboards, skip the two transposing corner reorientations and
   keep the detector's order (from v0.6 8c34d5f). Without it v0.5 can't calibrate rectangular boards
   in some orientations. Unchanged wherever v0.5 already succeeded.
+- struct2array.m: stands in for the Matlab function of that name, removed from recent releases;
+  v0.5 rectification uses it.
