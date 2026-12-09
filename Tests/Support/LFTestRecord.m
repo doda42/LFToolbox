@@ -70,6 +70,14 @@ if( isstruct(Outputs) && ~isempty(Outputs) )
 end
 
 fprintf( '---%s: %s (%.1f s, peak %.0f MB)---\n', Name, Result.Status, Result.Time_s, Result.PeakMem_MB );
+
+%---Keep a copy, so results survive if the group's process is killed later, e.g. out of memory---
+PartialFname = getenv( 'LFTEST_PARTIAL' );
+if( ~isempty( PartialFname ) )
+    Fid = fopen( PartialFname, 'a' );
+    fprintf( Fid, '%s\n', jsonencode( Result ) );
+    fclose( Fid );
+end
 if( ~strcmp( Result.Status, 'pass' ) )
     fprintf( '   %s\n', Result.Message );
 end

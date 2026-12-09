@@ -54,6 +54,8 @@ GroupOut.MatlabVersion = version;
 GroupOut.StartTime = char( datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss') );
 
 %---Run the group---
+% LFTestRecord appends each result to a partial file, used by LFTestRunAll if this process dies
+setenv( 'LFTEST_PARTIAL', [GroupConfig.ResultsFname, '.partial'] );
 GroupFn = ['LFTestGroup', GroupConfig.Group];
 try
     Results = feval( GroupFn, GroupConfig );

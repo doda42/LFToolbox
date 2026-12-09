@@ -90,16 +90,20 @@ for( i = 1:size(ColourVariants,1) )
     Opts = ColourVariants{i,2};
     Results{end+1} = LFTestRecord( ['F01_', Name], @() DecodeV06Variant( S, F01, Name, Opts, GroupConfig ) );
 end
+%---Direct call, no saving---
+Results{end+1} = LFTestRecord( 'LytroDecodeImage_F01', @() LytroDecodeImage( S, F01 ) );
+
+%---Illum colour variants last: weighted demosaicing needs the most memory, and if the process is
+% killed for running out of memory only the tests after it are lost---
 if( IsFull )
-    for( i = 1:size(ColourVariants,1) )
-        Name = ColourVariants{i,1};
-        Opts = ColourVariants{i,2};
+    IllumOrder = {'NoColourCompat', 'EarlyWB', 'CorrectSaturated', 'ClipNone', 'Barycentric', ...
+        'ResampNone', 'HotPixel', 'WeightedInterp', 'WeightedDemosaic', 'AllColour'};
+    for( i = 1:length(IllumOrder) )
+        Name = IllumOrder{i};
+        Opts = ColourVariants{strcmp( ColourVariants(:,1), Name ), 2};
         Results{end+1} = LFTestRecord( ['Illum_', Name], @() DecodeV06Variant( S, Illum, Name, Opts, GroupConfig ) );
     end
 end
-
-%---Direct call, no saving---
-Results{end+1} = LFTestRecord( 'LytroDecodeImage_F01', @() LytroDecodeImage( S, F01 ) );
 
 end
 

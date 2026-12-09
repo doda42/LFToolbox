@@ -19,5 +19,5 @@ MATLAB="${LFTEST_MATLAB:-matlab}"
 OPTIONS="${1:-struct()}"
 
 cd "$(mktemp -d)"   # neutral start folder, keeps a startup.m in the user's folders out of the way
-exec systemd-run --user --scope --quiet -p MemoryMax="$MEMORY_MAX" -p MemorySwapMax=0 \
+exec systemd-run --user --scope --quiet -p MemoryMax="$MEMORY_MAX" -p MemorySwapMax=0 -p OOMPolicy=continue \
     nice -n 19 "$MATLAB" -batch "restoredefaultpath; addpath('$TESTS_DIR'); LFTestRunAll($OPTIONS)"

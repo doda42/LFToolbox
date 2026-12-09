@@ -137,6 +137,14 @@ for( iGroup = 1:length(Config.Groups) )
     ExitCode = system( ShellCmd );
     cd( PrevDir );
 
+    PartialFname = [GroupConfig.ResultsFname, '.partial'];
+    if( ~exist( GroupConfig.ResultsFname, 'file' ) )
+        RecoverResults( GroupConfig, PartialFname, LogFname, ExitCode );
+    end
+    if( exist( PartialFname, 'file' ) )
+        delete( PartialFname );
+    end
+
     Run.Groups(end+1) = struct( 'Group', Group, 'ExitCode', ExitCode, 'ResultsFname', GroupConfig.ResultsFname );
     fprintf( 'exit code %d, %.0f s\n', ExitCode, toc(GroupTimer) );
     PrintGroupSummary( GroupConfig.ResultsFname, LogFname );
@@ -180,6 +188,38 @@ if( Status == 0 )
         Commit = [Commit, '+uncommitted'];
     end
 end
+end
+
+%---------------------------------------------------------------------------------------------------
+function RecoverResults( GroupConfig, PartialFname, LogFname, ExitCode )
+% The group's process died before saving, e.g. killed for running out of memory: save the results
+% it recorded, plus an error for the test that was running
+Results = {};
+if( exist( PartialFname, 'file' ) )
+    Lines = splitlines( strtrim( fileread( PartialFname ) ) );
+    for( i = 1:length(Lines) )
+        if( ~isempty( Lines{i} ) )
+            Results{end+1} = jsondecode( Lines{i} );
+        end
+    end
+end
+Started = regexp( fileread( LogFname ), '---Test (\S+)---', 'tokens' );
+if( ~isempty( Started ) )
+    Running = Started{end}{1};
+    Done = cellfun( @(R) R.Name, Results, 'UniformOutput', false );
+    if( ~ismember( Running, Done ) )
+        Results{end+1} = struct( 'Name', Running, 'Status', 'error', 'Message', sprintf( ...
+            'LFTest:Killed: the group''s process died during this test, exit code %d (out of memory?)', ...
+            ExitCode ), 'Time_s', NaN, 'PeakMem_MB', NaN );
+    end
+end
+GroupOut.Group = GroupConfig.Group;
+GroupOut.Status = 'killed';
+GroupOut.Message = sprintf( 'group process exited with code %d before saving; later tests did not run', ExitCode );
+GroupOut.Results = Results;
+Fid = fopen( GroupConfig.ResultsFname, 'w' );
+fprintf( Fid, '%s', jsonencode( GroupOut, 'PrettyPrint', true ) );
+fclose( Fid );
 end
 
 %---------------------------------------------------------------------------------------------------
