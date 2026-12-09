@@ -3,6 +3,10 @@ function Ray = D2D_UndistortRay( Ray, CameraModel, Options )
 Options = LFDefaultField( 'Options', 'NInverse_Distortion_Iters', 3 );
 
 %---Apply inverse lens distortion to yield the undistorted ray---
+if( isempty( CameraModel.Distortion ) )
+	return;  % no distortion estimated
+end
+
 k1 = CameraModel.Distortion(1); % r^2
 k2 = CameraModel.Distortion(2); % r^4
 k3 = CameraModel.Distortion(3); % r^6

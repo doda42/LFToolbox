@@ -16,6 +16,7 @@ switch( CameraModel )
 		CalOptions.Fn_ObsToRay = @TL_ObsToRay;
 		CalOptions.Fn_RayToObs = @TL_RayToObs;
 		CalOptions.Fn_DefaultRectCamera = @TL_DefaultRectCamera;
+		CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 1 ); % fits distortion from the first iteration
 
 	case 'HDirect'
 		fprintf('Using direct intrinsic matrix H camera model\n');
@@ -26,6 +27,8 @@ switch( CameraModel )
 		CalOptions.Fn_ObsToRay = @HD_ObsToRay;
 		CalOptions.Fn_RayToObs = @HD_RayToObs;
 		CalOptions.Fn_DefaultRectCamera = @HD_DefaultRectCamera;
+		% as in v0.5: without distortion, then adding distortion, then a final refinement
+		CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 3 );
 
 	otherwise
 		error('Unrecognised camera model name');
