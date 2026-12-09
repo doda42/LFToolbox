@@ -1,2 +1,5 @@
 *~
 *.asv
+
+# local regression test settings
+Tests/LFTestLocalConfig.json

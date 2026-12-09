@@ -1,0 +1,77 @@
+% LFTestConfig.m - Settings for the toolbox regression test suite
+%
+% Usage:
+%   Config = LFTestConfig
+%   Config = LFTestConfig( Overrides )
+%
+% Returns the settings used by LFTestRunAll and LFTestGenerateRef. Defaults are set here; local
+% settings, e.g. where test data lives on this machine, go in the optional file
+% Tests/LFTestLocalConfig.json, which is not under version control. Any field of Overrides
+% replaces the corresponding default or local setting.
+%
+% Example LFTestLocalConfig.json:
+%   {
+%     "WorkRoot": "/home/me/Data/LFToolboxTests",
+%     "SamplePackZip": "/home/me/Data/LFToolbox0.5_Samples.zip",
+%     "PaperDataPath": "/home/me/Data/palmer2026principals"
+%   }
+%
+% Fields:
+%          .WorkRoot : folder for working copies of data, results and references; default
+%                      <tempdir>/LFToolboxTests
+%     .SamplePackZip : path to LFToolbox0.5_Samples.zip
+%     .PaperDataPath : path to the palmer2026principals dataset; calibration tests are skipped if empty
+%       .GantryPath  : path to unzipped Stanford gantry light fields; gantry tests skipped if empty
+% .LytroArchivePath  : path to a folder of Lytro camera archives (data.C.*); skipped if empty
+%            .Level  : 'quick' or 'full', default 'full'
+%           .Groups  : cell array of group names to run, default all, see LFTestGroups
+%       .NumThreads  : maximum computational threads per Matlab process, default 4
+%        .MatlabCmd  : command used to launch Matlab for each test group, default this Matlab
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFTestRunAll, LFTestGenerateRef, LFTestCompare
+
+% Copyright (c) 2026 Donald G. Dansereau
+
+function Config = LFTestConfig( Overrides )
+
+if( ~exist('Overrides', 'var') || isempty(Overrides) )
+    Overrides = struct;
+end
+
+TestsPath = fileparts( mfilename('fullpath') );
+
+%---Defaults---
+Config.WorkRoot = fullfile( tempdir, 'LFToolboxTests' );
+Config.SamplePackZip = '';
+Config.PaperDataPath = '';
+Config.GantryPath = '';
+Config.LytroArchivePath = '';
+Config.Level = 'full';
+Config.Groups = LFTestGroups;
+Config.NumThreads = 4;
+Config.MatlabCmd = fullfile( matlabroot, 'bin', 'matlab' );
+Config.TestsPath = TestsPath;
+
+%---Local settings---
+LocalFname = fullfile( TestsPath, 'LFTestLocalConfig.json' );
+if( exist( LocalFname, 'file' ) )
+    Config = MergeFields( Config, jsondecode( fileread( LocalFname ) ) );
+end
+
+%---Caller overrides---
+Config = MergeFields( Config, Overrides );
+
+if( ischar( Config.Groups ) )
+    Config.Groups = {Config.Groups};
+end
+
+end
+
+%---------------------------------------------------------------------------------------------------
+function Dest = MergeFields( Dest, Src )
+Names = fieldnames( Src );
+for( i = 1:length(Names) )
+    Dest.(Names{i}) = Src.(Names{i});
+end
+end

@@ -1,0 +1,190 @@
+% LFTestRunAll.m - Run the toolbox regression test suite
+%
+% Usage:
+%   RunDir = LFTestRunAll
+%   RunDir = LFTestRunAll( Options )
+%
+% Runs every test group listed in LFTestGroups on a toolbox, by default the one this Tests folder
+% belongs to, and saves the results. Each group runs in its own Matlab process (matlab -batch) with
+% a clean path, so groups cannot interfere with each other, the user's startup.m does not affect
+% the result, and peak memory can be measured per test.
+%
+% Test data is copied into a fresh working folder for every run; the toolbox writes its outputs
+% next to its inputs, so the original data is never modified.
+%
+% Only one run may be active at a time, enforced with a lock file in Config.WorkRoot. On Linux,
+% run_tests.sh additionally caps memory so a runaway test cannot exhaust the machine.
+%
+% Optional Input:
+%   Options : any field of LFTestConfig, plus
+%       .ToolboxPath : toolbox to test, default the parent folder of this Tests folder
+%             .Label : name for the run, default 'current'
+%       .ToolboxRef  : description of the toolbox version for the record, e.g. a git ref, default
+%                      the commit of ToolboxPath if it is a git checkout
+%
+% Output:
+%   RunDir : folder containing Results/<Group>.json, Results/Run.json and Logs/<Group>.log
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFTestConfig, LFTestGenerateRef, LFTestCompare
+
+% Copyright (c) 2026 Donald G. Dansereau
+
+function RunDir = LFTestRunAll( Options )
+
+if( ~exist('Options', 'var') || isempty(Options) )
+    Options = struct;
+end
+TestsPath = fileparts( mfilename('fullpath') );
+addpath( fullfile( TestsPath, 'Support' ) );
+
+DefaultToolboxPath = fileparts( TestsPath );
+Extra = struct( 'ToolboxPath', DefaultToolboxPath, 'Label', 'current', 'ToolboxRef', '' );
+ExtraNames = fieldnames( Extra );
+for( i = 1:length(ExtraNames) )
+    if( ~isfield( Options, ExtraNames{i} ) )
+        Options.(ExtraNames{i}) = Extra.(ExtraNames{i});
+    end
+end
+Config = LFTestConfig( Options );
+
+%---Lock: one run at a time---
+if( ~exist( Config.WorkRoot, 'dir' ) )
+    mkdir( Config.WorkRoot );
+end
+LockFname = fullfile( Config.WorkRoot, 'LFTest.lock' );
+AcquireLock( LockFname );
+LockCleanup = onCleanup( @() delete( LockFname ) );
+
+%---Run folder---
+RunName = sprintf( '%s_%s', Config.Label, char( datetime('now', 'Format', 'yyyyMMdd_HHmmss') ) );
+RunDir = fullfile( Config.WorkRoot, 'Runs', RunName );
+mkdir( fullfile( RunDir, 'Results' ) );
+mkdir( fullfile( RunDir, 'Logs' ) );
+mkdir( fullfile( RunDir, 'Scratch' ) );
+fprintf( 'Regression run %s\n  toolbox: %s\n  output: %s\n', RunName, Config.ToolboxPath, RunDir );
+
+%---Provenance---
+Run.Label = Config.Label;
+Run.ToolboxPath = Config.ToolboxPath;
+Run.ToolboxRef = Config.ToolboxRef;
+if( isempty( Run.ToolboxRef ) )
+    Run.ToolboxRef = GitCommit( Config.ToolboxPath );
+end
+Run.TestsCommit = GitCommit( TestsPath );
+Run.MatlabVersion = version;
+Run.Computer = computer;
+[~, Host] = system( 'hostname' );
+Run.Host = strtrim( Host );
+Run.Level = Config.Level;
+Run.StartTime = char( datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss') );
+
+%---Prepare data---
+SamplesPath = '';
+if( ~isempty( Config.SamplePackZip ) )
+    fprintf( 'Unpacking sample pack...\n' );
+    SamplesPath = fullfile( RunDir, 'Data', 'Samples' );
+    unzip( Config.SamplePackZip, SamplesPath );
+    Run.SamplePackSha256 = LFTestSha256File( Config.SamplePackZip );
+end
+
+%---Run each group in its own Matlab process---
+SupportPath = fullfile( TestsPath, 'Support' );
+CasesPath = fullfile( TestsPath, 'Cases' );
+Run.Groups = struct( 'Group', {}, 'ExitCode', {}, 'ResultsFname', {} );
+for( iGroup = 1:length(Config.Groups) )
+    Group = Config.Groups{iGroup};
+    fprintf( 'Group %s... ', Group );
+
+    GroupConfig = Config;
+    GroupConfig.Group = Group;
+    GroupConfig.RunDir = RunDir;
+    GroupConfig.SamplesPath = SamplesPath;
+    GroupConfig.ScratchPath = fullfile( RunDir, 'Scratch', Group );
+    GroupConfig.ResultsFname = fullfile( RunDir, 'Results', [Group, '.json'] );
+    mkdir( GroupConfig.ScratchPath );
+    GroupConfigFname = fullfile( RunDir, 'Logs', [Group, '_config.json'] );
+    Fid = fopen( GroupConfigFname, 'w' );
+    fprintf( Fid, '%s', jsonencode( GroupConfig, 'PrettyPrint', true ) );
+    fclose( Fid );
+
+    LogFname = fullfile( RunDir, 'Logs', [Group, '.log'] );
+    MatlabCmd = sprintf( 'restoredefaultpath; addpath(''%s''); addpath(''%s''); LFTestRunGroup(''%s'')', ...
+        SupportPath, CasesPath, GroupConfigFname );
+    ShellCmd = sprintf( '"%s" -batch "%s" > "%s" 2>&1', Config.MatlabCmd, MatlabCmd, LogFname );
+
+    PrevDir = cd( RunDir );  % neutral start folder, keeps startup.m in the user's folders out of the way
+    GroupTimer = tic;
+    ExitCode = system( ShellCmd );
+    cd( PrevDir );
+
+    Run.Groups(end+1) = struct( 'Group', Group, 'ExitCode', ExitCode, 'ResultsFname', GroupConfig.ResultsFname );
+    fprintf( 'exit code %d, %.0f s\n', ExitCode, toc(GroupTimer) );
+    PrintGroupSummary( GroupConfig.ResultsFname, LogFname );
+end
+
+Run.EndTime = char( datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss') );
+Fid = fopen( fullfile( RunDir, 'Results', 'Run.json' ), 'w' );
+fprintf( Fid, '%s', jsonencode( Run, 'PrettyPrint', true ) );
+fclose( Fid );
+fprintf( 'Done: %s\n', RunDir );
+
+end
+
+%---------------------------------------------------------------------------------------------------
+function AcquireLock( LockFname )
+if( exist( LockFname, 'file' ) )
+    OtherPid = str2double( strtrim( fileread( LockFname ) ) );
+    StillRunning = true;
+    if( isunix && ~ismac && ~isnan(OtherPid) )
+        StillRunning = exist( sprintf('/proc/%d', OtherPid), 'dir' );
+    end
+    if( StillRunning )
+        error( 'LFTest:Locked', ['Another regression run appears to be active (lock file %s). ', ...
+            'If not, delete the lock file and retry.'], LockFname );
+    end
+    fprintf( 'Removing stale lock file from process %d\n', OtherPid );
+end
+Fid = fopen( LockFname, 'w' );
+fprintf( Fid, '%d', feature('getpid') );
+fclose( Fid );
+end
+
+%---------------------------------------------------------------------------------------------------
+function Commit = GitCommit( Path )
+Commit = '';
+[Status, Out] = system( sprintf( 'git -C "%s" rev-parse HEAD', Path ) );
+if( Status == 0 )
+    Commit = strtrim( Out );
+    [~, Dirty] = system( sprintf( 'git -C "%s" status --porcelain', Path ) );
+    if( ~isempty( strtrim(Dirty) ) )
+        Commit = [Commit, '+uncommitted'];
+    end
+end
+end
+
+%---------------------------------------------------------------------------------------------------
+function PrintGroupSummary( ResultsFname, LogFname )
+if( ~exist( ResultsFname, 'file' ) )
+    fprintf( '  no results written, see %s\n', LogFname );
+    return;
+end
+GroupOut = jsondecode( fileread( ResultsFname ) );
+if( ~strcmp( GroupOut.Status, 'ran' ) )
+    fprintf( '  group error: %s\n', GroupOut.Message );
+end
+Results = GroupOut.Results;
+if( isempty(Results) )
+    return;
+end
+if( isstruct(Results) )
+    Results = num2cell( Results );
+end
+for( i = 1:length(Results) )
+    R = Results{i};
+    fprintf( '  %-40s %-8s %8.1f s %8.0f MB\n', R.Name, R.Status, R.Time_s, R.PeakMem_MB );
+    if( ~strcmp( R.Status, 'pass' ) )
+        fprintf( '      %s\n', R.Message );
+    end
+end
+end
