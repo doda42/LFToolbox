@@ -66,11 +66,12 @@
 %                              This corresponds to Matlab's lsqnonlin option `TolFun'. The default
 %                              value of 0 is set within the LFCalRefine function, and means the
 %                              optimization never terminates based on this criterion.
-%             .NumIterations : refinement passes; default set by the camera model: 3 for HDirect
-%                             (without distortion, adding distortion, refining, as in v0.5)
+%             .NumIterations : refinement passes; default set by the camera model: 1 for ThinLens,
+%                             3 for HDirect (without distortion, adding distortion, refining, as in v0.5)
 %                     .Fn_* : camera and distortion model functions, set up by LFSetupCalModel. If
-%                             not set up, the HDirect camera model with 2DWithBias distortion is
-%                             used, as in v0.5.
+%                             not set up, the ThinLens camera model with 2DWithBias distortion is
+%                             used. For the v0.5 model call
+%                             CalOptions = LFSetupCalModel( 'HDirect', '2DWithBias', CalOptions ) first.
 %
 %     FileOptions : struct controlling file naming and saving
 %               .WorkingPath : By default files are saved alongside input files; specifying an output
@@ -94,7 +95,7 @@
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 %
-% 2026: default camera / distortion model set up when the caller hasn't; model sets NumIterations
+% 2026: default camera / distortion model (ThinLens) set up when the caller hasn't; model sets NumIterations
 
 function LFUtilCalLensletCam( InputImagePath, CalOptions, FileOptions )
 
@@ -111,10 +112,10 @@ CalOptions = LFDefaultField( 'CalOptions', 'ForceRedoInit', false );
 CalOptions = LFDefaultField( 'CalOptions', 'ShowDisplay', true );
 CalOptions = LFDefaultField( 'CalOptions', 'CalInfoFname', 'CalInfo.json' );
 
-%---Camera and distortion models: if none set up, default to HDirect / 2DWithBias, as in v0.5---
+%---Camera and distortion models: if none set up, default to ThinLens / 2DWithBias---
 % Models set their own default NumIterations; this covers any that don't
 if( ~isfield( CalOptions, 'Fn_ObsToRay' ) )
-	CalOptions = LFSetupCalModel( 'HDirect', '2DWithBias', CalOptions );
+	CalOptions = LFSetupCalModel( 'ThinLens', '2DWithBias', CalOptions );
 end
 CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 1 );
 
