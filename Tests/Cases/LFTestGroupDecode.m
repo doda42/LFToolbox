@@ -13,6 +13,11 @@
 %   Variants          : one option changed from the default, on F01 IMG_0002 and, at the 'full'
 %                       level, Illum Jacaranda: triangulation resampling, no dehex, no square s,t,
 %                       double precision, colour correction, and the Simple decoder.
+%   Colour variants   : v0.6 decoding options (skipped on v0.5), on F01 IMG_0002 and, at the 'full'
+%                       level, Illum Jacaranda: white image normalisation (ColourCompatibility off),
+%                       weighted demosaicing and interpolation, early white balance, saturation
+%                       correction, no clipping, barycentric and no resampling, hot pixel correction,
+%                       and all of the colour options together.
 %   LytroDecodeImage  : LFLytroDecodeImage called directly, without saving.
 %
 % Each variant is saved under its own name, e.g. IMG_0002__Decoded_TriDehex.mat, so variants don't
@@ -48,6 +53,23 @@ Variants = { ...
     };
 IllumVariants = {'TriDehex', 'ColourCorrect', 'Simple'};
 
+% v0.6 options, skipped on v0.5; all of them run on Illum at the 'full' level
+CC = {{'ColourCorrect'}};
+ColourVariants = { ...
+    'NoColourCompat',   struct( 'ColourCompatibility', false ); ...
+    'WeightedDemosaic', struct( 'WeightedDemosaic', true ); ...
+    'WeightedInterp',   struct( 'WeightedInterp', true ); ...
+    'EarlyWB',          struct( 'EarlyWhiteBalance', true, 'OptionalTasks', CC ); ...
+    'CorrectSaturated', struct( 'CorrectSaturated', true, 'OptionalTasks', CC ); ...
+    'ClipNone',         struct( 'ClipMode', 'none', 'OptionalTasks', CC ); ...
+    'Barycentric',      struct( 'ResampMethod', 'barycentric' ); ...
+    'ResampNone',       struct( 'ResampMethod', 'none' ); ...
+    'HotPixel',         struct( 'HotPixelCorrect', true ); ...
+    'AllColour',        struct( 'ColourCompatibility', false, 'WeightedDemosaic', true, ...
+                            'WeightedInterp', true, 'EarlyWhiteBalance', true, ...
+                            'CorrectSaturated', true, 'OptionalTasks', CC ); ...
+    };
+
 for( i = 1:size(Variants,1) )
     Name = Variants{i,1};
     Opts = Variants{i,2};
@@ -60,6 +82,19 @@ if( IsFull )
             Opts = Variants{i,2};
             Results{end+1} = LFTestRecord( ['Illum_', Name], @() DecodeVariant( S, Illum, Name, Opts, GroupConfig ) );
         end
+    end
+end
+
+for( i = 1:size(ColourVariants,1) )
+    Name = ColourVariants{i,1};
+    Opts = ColourVariants{i,2};
+    Results{end+1} = LFTestRecord( ['F01_', Name], @() DecodeV06Variant( S, F01, Name, Opts, GroupConfig ) );
+end
+if( IsFull )
+    for( i = 1:size(ColourVariants,1) )
+        Name = ColourVariants{i,1};
+        Opts = ColourVariants{i,2};
+        Results{end+1} = LFTestRecord( ['Illum_', Name], @() DecodeV06Variant( S, Illum, Name, Opts, GroupConfig ) );
     end
 end
 
@@ -79,6 +114,14 @@ for( i = 1:length(Files) )
     Name = regexprep( Name, '[^A-Za-z0-9]', '_' );
     Out.(['File_', Name]) = SummariseDecoded( fullfile( Files(i).folder, Files(i).name ) );
 end
+end
+
+%---------------------------------------------------------------------------------------------------
+function Out = DecodeV06Variant( S, InputFile, VariantName, Opts, GroupConfig )
+if( LFTestIsV05 )
+    LFTestSkip( 'v0.6 decoding option' );
+end
+Out = DecodeVariant( S, InputFile, VariantName, Opts, GroupConfig );
 end
 
 %---------------------------------------------------------------------------------------------------
