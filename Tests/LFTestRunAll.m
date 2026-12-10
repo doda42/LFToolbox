@@ -130,19 +130,58 @@ for( iGroup = 1:length(Config.Groups) )
     LogFname = fullfile( RunDir, 'Logs', [Group, '.log'] );
     MatlabCmd = sprintf( 'restoredefaultpath; addpath(''%s''); addpath(''%s''); LFTestRunGroup(''%s'')', ...
         SupportPath, CasesPath, GroupConfigFname );
-    ShellCmd = sprintf( '"%s" -batch "%s" > "%s" 2>&1', Config.MatlabCmd, MatlabCmd, LogFname );
-
-    PrevDir = cd( RunDir );  % neutral start folder, keeps startup.m in the user's folders out of the way
-    GroupTimer = tic;
-    ExitCode = system( ShellCmd );
-    cd( PrevDir );
-
     PartialFname = [GroupConfig.ResultsFname, '.partial'];
-    if( ~exist( GroupConfig.ResultsFname, 'file' ) )
-        RecoverResults( GroupConfig, PartialFname, LogFname, ExitCode );
+    SkipFname = [GroupConfig.ResultsFname, '.skip'];
+
+    % If the group's process is killed, e.g. for running out of memory, record the test that was
+    % running as an error and start the group again after it, keeping the results so far
+    GroupTimer = tic;
+    AllResults = {};
+    for( Attempt = 1:Config.MaxGroupRestarts+1 )
+        if( Attempt == 1 )
+            Redirect = '>';
+        else
+            Redirect = '>>';
+        end
+        ShellCmd = sprintf( 'LFTEST_SKIP_FNAME="%s" "%s" -batch "%s" %s "%s" 2>&1', ...
+            SkipFname, Config.MatlabCmd, MatlabCmd, Redirect, LogFname );
+        PrevDir = cd( RunDir );  % neutral start folder, keeps startup.m in the user's folders out of the way
+        ExitCode = system( ShellCmd );
+        cd( PrevDir );
+
+        if( exist( GroupConfig.ResultsFname, 'file' ) )
+            GroupOut = jsondecode( fileread( GroupConfig.ResultsFname ) );
+            AllResults = [AllResults, DropResumed( AsCell( GroupOut.Results ) )];
+            if( Attempt > 1 )
+                GroupOut.Results = AllResults;
+                GroupOut.Message = strtrim( sprintf( '%s restarted %d times after the process was killed', ...
+                    GroupOut.Message, Attempt-1 ) );
+                SaveJson( GroupConfig.ResultsFname, GroupOut );
+            end
+            break;
+        end
+
+        [Recovered, KilledTest] = RecoverResults( PartialFname, LogFname, ExitCode );
+        AllResults = [AllResults, DropResumed( Recovered )];
+        if( exist( PartialFname, 'file' ) )
+            delete( PartialFname );
+        end
+        GroupOut = struct( 'Group', Group, 'Status', 'killed', 'Message', sprintf( ...
+            'group process exited with code %d before saving; later tests did not run', ExitCode ), ...
+            'Results', {AllResults} );
+        SaveJson( GroupConfig.ResultsFname, GroupOut );
+        if( isempty( KilledTest ) || Attempt > Config.MaxGroupRestarts )
+            break;
+        end
+        delete( GroupConfig.ResultsFname );
+        Names = cellfun( @(R) R.Name, AllResults, 'UniformOutput', false );
+        Fid = fopen( SkipFname, 'w' );
+        fprintf( Fid, '%s\n', Names{:} );
+        fclose( Fid );
+        fprintf( 'killed during %s, restarting... ', KilledTest );
     end
-    if( exist( PartialFname, 'file' ) )
-        delete( PartialFname );
+    if( exist( SkipFname, 'file' ) )
+        delete( SkipFname );
     end
 
     Run.Groups(end+1) = struct( 'Group', Group, 'ExitCode', ExitCode, 'ResultsFname', GroupConfig.ResultsFname );
@@ -191,10 +230,11 @@ end
 end
 
 %---------------------------------------------------------------------------------------------------
-function RecoverResults( GroupConfig, PartialFname, LogFname, ExitCode )
-% The group's process died before saving, e.g. killed for running out of memory: save the results
-% it recorded, plus an error for the test that was running
+function [Results, KilledTest] = RecoverResults( PartialFname, LogFname, ExitCode )
+% The group's process died before saving, e.g. killed for running out of memory: the results it
+% recorded, plus an error for the test that was running
 Results = {};
+KilledTest = '';
 if( exist( PartialFname, 'file' ) )
     Lines = splitlines( strtrim( fileread( PartialFname ) ) );
     for( i = 1:length(Lines) )
@@ -211,14 +251,33 @@ if( ~isempty( Started ) )
         Results{end+1} = struct( 'Name', Running, 'Status', 'error', 'Message', sprintf( ...
             'LFTest:Killed: the group''s process died during this test, exit code %d (out of memory?)', ...
             ExitCode ), 'Time_s', NaN, 'PeakMem_MB', NaN );
+        KilledTest = Running;
     end
 end
-GroupOut.Group = GroupConfig.Group;
-GroupOut.Status = 'killed';
-GroupOut.Message = sprintf( 'group process exited with code %d before saving; later tests did not run', ExitCode );
-GroupOut.Results = Results;
-Fid = fopen( GroupConfig.ResultsFname, 'w' );
-fprintf( Fid, '%s', jsonencode( GroupOut, 'PrettyPrint', true ) );
+end
+
+%---------------------------------------------------------------------------------------------------
+function C = AsCell( Results )
+if( isempty( Results ) )
+    C = {};
+elseif( isstruct( Results ) )
+    C = num2cell( Results(:)' );
+else
+    C = Results(:)';
+end
+end
+
+%---------------------------------------------------------------------------------------------------
+function Results = DropResumed( Results )
+% Placeholders for tests that already ran before a restart
+Keep = cellfun( @(R) ~strcmp( R.Status, 'resumed' ), Results );
+Results = Results(Keep);
+end
+
+%---------------------------------------------------------------------------------------------------
+function SaveJson( Fname, S )
+Fid = fopen( Fname, 'w' );
+fprintf( Fid, '%s', jsonencode( S, 'PrettyPrint', true ) );
 fclose( Fid );
 end
 

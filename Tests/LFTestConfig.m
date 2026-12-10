@@ -33,6 +33,8 @@
 %            .Level  : 'quick' or 'full', default 'full'
 %           .Groups  : cell array of group names to run, default all, see LFTestGroups
 %       .NumThreads  : maximum computational threads per Matlab process, default 4
+% .MaxGroupRestarts  : times a group is restarted, after the test that was running, if its process
+%                      is killed (e.g. out of memory); default 20
 %        .MatlabCmd  : command used to launch Matlab for each test group, default this Matlab
 %
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
@@ -62,6 +64,7 @@ Config.LytroArchivePath = '';
 Config.Level = 'full';
 Config.Groups = LFTestGroups;
 Config.NumThreads = 4;
+Config.MaxGroupRestarts = 20;
 Config.MatlabCmd = fullfile( matlabroot, 'bin', 'matlab' );
 Config.TestsPath = TestsPath;
 

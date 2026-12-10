@@ -21,8 +21,17 @@
 
 function Result = LFTestRecord( Name, TestFn )
 
-fprintf( '\n---Test %s---\n', Name );
 Result.Name = Name;
+
+%---After a restart (see LFTestRunAll), tests that already ran are not repeated---
+SkipFname = getenv( 'LFTEST_SKIP_FNAME' );
+if( ~isempty( SkipFname ) && exist( SkipFname, 'file' ) && ...
+        ismember( Name, splitlines( strtrim( fileread( SkipFname ) ) ) ) )
+    Result.Status = 'resumed';
+    return;
+end
+
+fprintf( '\n---Test %s---\n', Name );
 Result.Status = 'pass';
 Result.Message = '';
 Result.Time_s = NaN;

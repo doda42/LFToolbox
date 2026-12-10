@@ -36,8 +36,9 @@
 
 function Results = LFTestGroupPaperCal( GroupConfig )
 
-Sets = cellstr( GroupConfig.PaperSets );
-if( isempty( GroupConfig.PaperSets ) )
+if( ~isempty( GroupConfig.PaperSets ) )
+    Sets = cellstr( GroupConfig.PaperSets );
+else
     Sets = {'F01-6.5mm'};
     if( strcmp( GroupConfig.Level, 'full' ) )
         Sets{end+1} = 'B01-16mm';
