@@ -16,7 +16,8 @@ switch( CameraModel )
 		CalOptions.Fn_ObsToRay = @TL_ObsToRay;
 		CalOptions.Fn_RayToObs = @TL_RayToObs;
 		CalOptions.Fn_DefaultRectCamera = @TL_DefaultRectCamera;
-		CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 1 ); % fits distortion from the first iteration
+		% without distortion, then adding distortion
+		CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 2 );
 
 	case 'HDirect'
 		fprintf('Using direct intrinsic matrix H camera model\n');
@@ -41,6 +42,8 @@ switch( CameraModel )
 		CalOptions.Fn_ObsToRay = @PC_ObsToRay;
 		CalOptions.Fn_RayToObs = @PC_RayToObs;
 		CalOptions.Fn_DefaultRectCamera = @PC_DefaultRectCamera;
+		% without distortion, then adding distortion
+		CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 2 );
 
 	otherwise
 		error('Unrecognised camera model name');
@@ -58,24 +61,26 @@ switch( DistortionModel )
 		CalOptions.Fn_DistortInit = @D2D_Init;
 		CalOptions.DistortionModel.ParamsToOpt = 1:5;
 
-	% 4D distortion models, for the PupilCentric camera model
+	% 4D distortion models, for the PupilCentric camera model. Distortion vector layout, see
+	% D4D_ApplyDistortion: centring 1:4, radial 5:7, tangential 8:12, field curvature 13:15,
+	% astigmatism 16, coma 17:18, spherical 19:20. Only the terms in use are optimised.
 	case '2DRadCen'
 		CalOptions.Fn_DistortRay = @D4D_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4D_UndistortRay;
 		CalOptions.Fn_DistortInit = @D2D_Init;
-		CalOptions.DistortionModel.ParamsToOpt = 1:20;
+		CalOptions.DistortionModel.ParamsToOpt = 1:7;
 		CalOptions.DistortionModel.ModelsToOpt = {'cen','rad'};
 	case '2DRadTanCen'
 		CalOptions.Fn_DistortRay = @D4D_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4D_UndistortRay;
 		CalOptions.Fn_DistortInit = @D2D_Init;
-		CalOptions.DistortionModel.ParamsToOpt = 1:20;
+		CalOptions.DistortionModel.ParamsToOpt = 1:12;
 		CalOptions.DistortionModel.ModelsToOpt = {'cen','rad','tan'};
 	case '4DComplex'
 		CalOptions.Fn_DistortRay = @D4D_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4D_UndistortRay;
 		CalOptions.Fn_DistortInit = @D2D_Init;
-		CalOptions.DistortionModel.ParamsToOpt = 1:20;
+		CalOptions.DistortionModel.ParamsToOpt = [1:7, 13:20];
 		CalOptions.DistortionModel.ModelsToOpt = {'cen','rad','fc','ast','com','sph'};
 
 	otherwise

@@ -17,12 +17,6 @@ PP = CameraModel.PhysicalParams;
 CameraModel.PhysicalParams = PP;
 [CameraModel.EstCamIntrinsicsH,CameraModel.EstInterIntrinsicsH, CameraModel.EstInterInvH]...
     = PC_PhysicalParamsToIntrins( CameraModel.PhysicalParams );
-% Calculate Noralisation terms
-% Find maximum size of pupil and MLA
-LFSize = CameraModel.PhysicalParams.LFSize;
-MaxSizeEP = CameraModel.EstCamIntrinsicsH * [LFSize(2),LFSize(1),LFSize(4),LFSize(3),1]';
-radiusEP = sqrt(MaxSizeEP(1)^2 +MaxSizeEP(2)^2);
-MaxSizeMLA = CameraModel.EstInterIntrinsicsH * [1,1,1,1,1]';
-radiusMLA = sqrt(MaxSizeMLA(1)^2 +MaxSizeMLA(2)^2);
-CameraModel.NormTerm = [radiusMLA,radiusEP];
+% CameraModel.NormTerm, the distortion model's normalising radii, is set when distortion is
+% initialised (PC_OptParamsInit) and held fixed during optimisation
 end

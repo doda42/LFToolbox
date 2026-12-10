@@ -1,9 +1,18 @@
 %---------------------------------------------------------------------------------------------------
 function [CalOptions, CameraModel] = PC_OptParamsInit( CameraModel, CalOptions )
 
-% This model includes distortion parameters on all iterations
-% Call the distortion model's init function
-[CameraModel, CalOptions] = feval( CalOptions.Fn_DistortInit, CameraModel, CalOptions );
+% The first pass fits the intrinsics without distortion, later passes add distortion
+switch( CalOptions.Iteration )
+	case 1
+		CalOptions.DistortionParamsToOpt = [];
+		CameraModel.Distortion = [];
+	otherwise
+		if( isempty( CameraModel.Distortion ) )
+			CameraModel.NormTerm = DistortionNormTerm( CameraModel );
+		end
+		% Call the distortion model's init function
+		[CameraModel, CalOptions] = feval( CalOptions.Fn_DistortInit, CameraModel, CalOptions );
+end
 
 fprintf('    Distortion: ');
 disp( CalOptions.DistortionParamsToOpt );
@@ -33,3 +42,18 @@ CalOptions.OptParamsScale = Scale;
 % Save the initialised camera model
 CalOptions.PreviousCameraModel = CameraModel;
 
+%---------------------------------------------------------------------------------------------------
+% Radii that normalise ray positions in the distortion model: where the ray through the far corner
+% sample, index [i,j,k,l] = LFSize, crosses the entrance pupil and the microlens array. Computed once,
+% from the intrinsics when distortion is first fitted, so the distortion coefficients keep their
+% meaning while the intrinsics are optimised.
+function NormTerm = DistortionNormTerm( CameraModel )
+[EstCamIntrinsicsH, EstInterIntrinsicsH] = PC_PhysicalParamsToIntrins( CameraModel.PhysicalParams );
+LFSize = CameraModel.PhysicalParams.LFSize;
+CornerIdx = [LFSize(2),LFSize(1),LFSize(4),LFSize(3),1]';
+CornerEP = EstCamIntrinsicsH * CornerIdx;
+CornerMLA = EstInterIntrinsicsH * CornerIdx;
+radiusEP = sqrt(CornerEP(1)^2 + CornerEP(2)^2);
+radiusMLA = sqrt(CornerMLA(1)^2 + CornerMLA(2)^2);
+NormTerm = [radiusMLA, radiusEP];
+end

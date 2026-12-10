@@ -1,9 +1,15 @@
 %---------------------------------------------------------------------------------------------------
 function [CalOptions, CameraModel] = TL_OptParamsInit( CameraModel, CalOptions )
 
-% This model includes distortion parameters on all iterations
-% Call the distortion model's init function
-[CameraModel, CalOptions] = feval( CalOptions.Fn_DistortInit, CameraModel, CalOptions );
+% The first pass fits the intrinsics without distortion, later passes add distortion
+switch( CalOptions.Iteration )
+	case 1
+		CalOptions.DistortionParamsToOpt = [];
+		CameraModel.Distortion = [];
+	otherwise
+		% Call the distortion model's init function
+		[CameraModel, CalOptions] = feval( CalOptions.Fn_DistortInit, CameraModel, CalOptions );
+end
 
 fprintf('    Distortion: ');
 disp( CalOptions.DistortionParamsToOpt );
