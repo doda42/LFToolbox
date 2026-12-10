@@ -1,6 +1,8 @@
 % todo[doc]
 
 % Copyright (c) 2020 Mikael Le Pendu
+%
+% 2026: process pixels in blocks to limit memory use; error on an unknown Bayer pattern
 
 function [ Raw ] = LFWeightedDemosaic( Raw1C, Weights, Belonging, DecodeOptions )
 %LFWEIGHTEDDEMOSAIC Perform a white lenslet image guided demosaicing on
@@ -13,6 +15,8 @@ function [ Raw ] = LFWeightedDemosaic( Raw1C, Weights, Belonging, DecodeOptions 
 %   belonging to a lenslet
 %   DecodeOptions: use of the "Precision" and "DemosaicOrder" fields
 fprintf('\nDemosaicing the lenslet image: \n');
+
+BlockSize = 2^20;  % pixels processed at a time; each pixel's result is independent of the others
 
 [M, N] = size(Raw1C);
 
@@ -54,35 +58,86 @@ elseif strcmp(BayerPattern, 'grbg')
     G2start = padsize + [1,1];
     Bstart = padsize + [1,2];
 else
-    fprintf('Error : BayerPattern not valid\n');
-    return
+    error('LFWeightedDemosaic: unknown DemosaicOrder ''%s''', BayerPattern);
 end
 
-% DEMOSAICING THE RED PIXELS
+%---Red pixels: red is known, interpolate green and blue---
 fprintf('\t Red pixels:');
-u = Rstart(1):2:(N - padsize);
-v = Rstart(2):2:(M - padsize);
+[uu, vv] = SiteList( Rstart, M, N, padsize );
+for( BlockStart = 1:BlockSize:numel(uu) )
+    BlockIdx = BlockStart:min(BlockStart+BlockSize-1, numel(uu));
+    id = sub2ind([M, N], vv(BlockIdx), uu(BlockIdx));
+    [GVal, DiagVal] = InterpRedBlue( Raw1C, Weights, Belonging, M, N, vv(BlockIdx), uu(BlockIdx), id, a, c );
+    Raw(id) = Raw1C(id);
+    Raw(id + M*N) = GVal;
+    Raw(id + M*N*2) = DiagVal;
+end
+clear uu vv id GVal DiagVal
+fprintf(' done\n');
 
+%---Green pixels: green is known, interpolate red and blue---
+fprintf('\t Green pixels:');
+[uu1, vv1] = SiteList( G1start, M, N, padsize );
+[uu2, vv2] = SiteList( G2start, M, N, padsize );
+uu = [uu1;uu2];
+vv = [vv1;vv2];
+gg = [2*ones(size(vv1)); zeros(size(vv2))];
+clear uu1 vv1 uu2 vv2
+for( BlockStart = 1:BlockSize:numel(uu) )
+    BlockIdx = BlockStart:min(BlockStart+BlockSize-1, numel(uu));
+    id = sub2ind([M,N], vv(BlockIdx), uu(BlockIdx));
+    [ValV, ValH] = InterpGreen( Raw1C, Weights, Belonging, M, N, vv(BlockIdx), uu(BlockIdx), id, b );
+    Raw(id + M*N) = Raw1C(id);
+    Raw(id + M*N.*(2 - gg(BlockIdx))) = ValV;
+    Raw(id + M*N.*gg(BlockIdx)) = ValH;
+end
+clear uu vv gg id ValV ValH
+fprintf(' done\n');
+
+%---Blue pixels: blue is known, interpolate green and red---
+fprintf('\t Blue pixels:');
+[uu, vv] = SiteList( Bstart, M, N, padsize );
+for( BlockStart = 1:BlockSize:numel(uu) )
+    BlockIdx = BlockStart:min(BlockStart+BlockSize-1, numel(uu));
+    id = sub2ind([M,N], vv(BlockIdx), uu(BlockIdx));
+    [GVal, DiagVal] = InterpRedBlue( Raw1C, Weights, Belonging, M, N, vv(BlockIdx), uu(BlockIdx), id, a, c );
+    Raw(id + M*N*2) = Raw1C(id);
+    Raw(id + M*N) = GVal;
+    Raw(id) = DiagVal;
+end
+fprintf(' done');
+
+Raw = Raw(3:end-2,3:end-2,:);
+%Raw = min(1, max(0, Raw));
+end
+
+%-----------------------------------------------------------------------------------------------------------------------
+% Pixel positions of one Bayer site, as column vectors
+function [uu, vv] = SiteList( Start, M, N, padsize )
+u = Start(1):2:(N - padsize);
+v = Start(2):2:(M - padsize);
 [uu, vv] = meshgrid(u,v);
-
 uu = uu(:);
 vv = vv(:);
+end
 
-id = sub2ind([M, N], vv, uu);
-Raw(id) = Raw1C(id);
+%-----------------------------------------------------------------------------------------------------------------------
+% At red (blue) pixels: green from the 4-neighbourhood, blue (red) from the diagonals, both corrected by the
+% local red (blue) gradient
+function [GVal, DiagVal] = InterpRedBlue( Raw1C, Weights, Belonging, M, N, vv, uu, id, a, c )
 id_grad(:,1) = sub2ind([M, N], vv + 2, uu);
 id_grad(:,2) = sub2ind([M, N], vv - 2, uu);
 id_grad(:,3) = sub2ind([M, N], vv, uu + 2);
 id_grad(:,4) = sub2ind([M, N], vv, uu - 2);
-Rvals = Raw1C(id_grad);
-Rconf = Weights(id_grad);
-Rbelong = Belonging(id_grad) == repmat(Belonging(id),1,4);
-Rsum = sum(Rconf.*Rbelong,2);
-Rweight = Rconf.*Rbelong./repmat(Rsum,1,4);
-gradR = Raw1C(id) - sum(Rvals.*Rweight,2);
-gradR(~isfinite(gradR)) = 0;
+Svals = Raw1C(id_grad);
+Sconf = Weights(id_grad);
+Sbelong = Belonging(id_grad) == repmat(Belonging(id),1,4);
+Ssum = sum(Sconf.*Sbelong,2);
+Sweight = Sconf.*Sbelong./repmat(Ssum,1,4);
+grad = Raw1C(id) - sum(Svals.*Sweight,2);
+grad(~isfinite(grad)) = 0;
 
-clear id_grad Rvals Rconf Rbelong Rweight 
+clear id_grad Svals Sconf Sbelong Sweight
 
 id_valG(:,1) = sub2ind([M, N], vv-1, uu);
 id_valG(:,2) = sub2ind([M, N], vv+1, uu);
@@ -94,50 +149,28 @@ Gbelong = Belonging(id_valG) == repmat(Belonging(id),1,4);
 Gsum = sum(Gconf.*Gbelong,2);
 Gweight = Gconf.*Gbelong./repmat(Gsum,1,4);
 Gweight(~isfinite(Gweight)) = 0.25;
-% Raw(id + M*N) = sum(Gvals.*Gweight,2) + a.*min(4/5*(Rsum + Weights(id))./Gsum,1).^2.*gradR;
-Raw(id + M*N) = sum(Gvals.*Gweight,2) + a.*gradR;
+% GVal = sum(Gvals.*Gweight,2) + a.*min(4/5*(Ssum + Weights(id))./Gsum,1).^2.*grad;
+GVal = sum(Gvals.*Gweight,2) + a.*grad;
 
 clear id_valG Gvals Gconf Gbelong Gweight Gsum
 
-id_valB(:,1) = sub2ind([M, N], vv-1, uu-1);
-id_valB(:,2) = sub2ind([M, N], vv-1, uu+1);
-id_valB(:,3) = sub2ind([M, N], vv+1, uu+1);
-id_valB(:,4) = sub2ind([M, N], vv+1, uu-1);
-Bvals = Raw1C(id_valB);
-Bconf = Weights(id_valB);
-Bbelong = Belonging(id_valB) == repmat(Belonging(id),1,4);
-Bsum = sum(Bconf.*Bbelong,2);
-Bweight = Bconf.*Bbelong./repmat(Bsum,1,4);
-Bweight(~isfinite(Bweight)) = 0.25;
-% Raw(id + M*N*2) = sum(Bvals.*Bweight,2) + c.*min(4/5*(Rsum+ Weights(id))./Bsum,1).^2.*gradR;
-Raw(id + M*N*2) = sum(Bvals.*Bweight,2) + c.*gradR;
+id_valD(:,1) = sub2ind([M, N], vv-1, uu-1);
+id_valD(:,2) = sub2ind([M, N], vv-1, uu+1);
+id_valD(:,3) = sub2ind([M, N], vv+1, uu+1);
+id_valD(:,4) = sub2ind([M, N], vv+1, uu-1);
+Dvals = Raw1C(id_valD);
+Dconf = Weights(id_valD);
+Dbelong = Belonging(id_valD) == repmat(Belonging(id),1,4);
+Dsum = sum(Dconf.*Dbelong,2);
+Dweight = Dconf.*Dbelong./repmat(Dsum,1,4);
+Dweight(~isfinite(Dweight)) = 0.25;
+% DiagVal = sum(Dvals.*Dweight,2) + c.*min(4/5*(Ssum + Weights(id))./Dsum,1).^2.*grad;
+DiagVal = sum(Dvals.*Dweight,2) + c.*grad;
+end
 
-clear id_valB Bvals Bconf Bbelong Bweight Bsum gradR Rsum id uu vv
-fprintf(' done\n');
-% DEMOSAICING THE GREEN PIXELS
-fprintf('\t Green pixels:');
-u = G1start(1):2:(N - padsize);
-v = G1start(2):2:(M - padsize);
-[uu1, vv1] = meshgrid(u,v);
-uu1 = uu1(:);
-vv1 = vv1(:);
-g1 = 2*ones(size(vv1));
-
-u = G2start(1):2:(N - padsize);
-v = G2start(2):2:(M - padsize);
-[uu2, vv2] = meshgrid(u,v);
-uu2 = uu2(:);
-vv2 = vv2(:);
-g2 = zeros(size(vv2));
-
-uu = [uu1;uu2];
-vv = [vv1;vv2];
-gg = [g1;g2];
-
-clear uu1 vv1 uu2 vv2 g1 g2
-
-id = sub2ind([M,N], vv, uu);
-Raw(id + M*N) = Raw1C(id);
+%-----------------------------------------------------------------------------------------------------------------------
+% At green pixels: the vertical and horizontal neighbours, corrected by the local green gradient in each direction
+function [ValV, ValH] = InterpGreen( Raw1C, Weights, Belonging, M, N, vv, uu, id, b )
 id_grad(:,1) = sub2ind([M,N], vv + 2, uu);
 id_grad(:,2) = sub2ind([M,N], vv - 2, uu);
 id_grad(:,3) = sub2ind([M,N], vv, uu + 2);
@@ -150,7 +183,6 @@ id_grad(:,9) = id;
 Gvals = Raw1C(id_grad);
 Gconf = Weights(id_grad);
 Gbelong = Belonging(id_grad) == repmat(Belonging(id),1,9);
-Gsum = sum(Gconf.*Gbelong,2);
 Gweight = Gconf.*Gbelong;
 
 H_v = diag([0.1, 0.1, -0.2, -0.2, -0.2, -0.2, -0.2, -0.2, 1]);
@@ -178,7 +210,7 @@ Gweight_h(:,5:8) = -Gweight_h(:,5:8) ./ repmat(sum_neg,1,4);
 gradG_h = sum(Gweight_h.*Gvals,2);
 gradG_h(~isfinite(gradG_h)) = 0;
 
-clear id_grad Gvals Gconf Gbelong Gweight  Gweight_h Gweight_v H_h H_v sum_pos sum_neg
+clear id_grad Gvals Gconf Gbelong Gweight Gweight_h Gweight_v H_h H_v sum_pos sum_neg
 
 id_valv(:,1) = sub2ind([M,N], vv-1, uu);
 id_valv(:,2) = sub2ind([M,N], vv+1, uu);
@@ -188,8 +220,8 @@ belong_v = Belonging(id_valv) == repmat(Belonging(id),1,2);
 sum_v = sum(conf_v.*belong_v,2);
 weight_v = conf_v.*belong_v./repmat(sum_v,1,2);
 weight_v(~isfinite(weight_v)) = 0.5;
-% Raw(id + M*N.*(2 - gg)) = sum(vals_v.*weight_v,2) + b*min(2/9.*Gsum./sum_v,1).^2.*gradG_v;
-Raw(id + M*N.*(2 - gg)) = sum(vals_v.*weight_v,2) + b.*gradG_v;
+% ValV = sum(vals_v.*weight_v,2) + b*min(2/9.*Gsum./sum_v,1).^2.*gradG_v;
+ValV = sum(vals_v.*weight_v,2) + b.*gradG_v;
 
 clear id_valv vals_v conf_v belong_v weight_v
 
@@ -201,66 +233,6 @@ belong_h = Belonging(id_valh) == repmat(Belonging(id),1,2);
 sum_h = sum(conf_h.*belong_h,2);
 weight_h = conf_h.*belong_h./repmat(sum_h,1,2);
 weight_h(~isfinite(weight_h)) = 0.5;
-% Raw(id + M*N.*gg) = sum(vals_h.*weight_h,2) + b*min((2/9.*Gsum./sum_h),1).^2.*gradG_h;
-Raw(id + M*N.*gg) = sum(vals_h.*weight_h,2) + b.*gradG_h;
-
-clear id_valh vals_h conf_h belong_h weight_h gradG_h gradG_v uu vv gg id
-fprintf(' done\n');
-% DEMOSAICING THE BLUE PIXELS
-fprintf('\t Blue pixels:');
-u = Bstart(1):2:(N - padsize);
-v = Bstart(2):2:(M - padsize);
-
-[uu, vv] = meshgrid(u,v);
-
-uu = uu(:);
-vv = vv(:);
-
-id = sub2ind([M,N], vv, uu);
-Raw(id + M*N*2) = Raw1C(id);
-id_grad(:,1) = sub2ind([M,N], vv + 2, uu);
-id_grad(:,2) = sub2ind([M,N], vv - 2, uu);
-id_grad(:,3) = sub2ind([M,N], vv, uu + 2);
-id_grad(:,4) = sub2ind([M,N], vv, uu - 2);
-Bvals = Raw1C(id_grad);
-Bconf = Weights(id_grad);
-Bbelong = Belonging(id_grad) == repmat(Belonging(id),1,4);
-Bsum = sum(Bconf.*Bbelong,2);
-Bweight = Bconf.*Bbelong./repmat(Bsum,1,4);
-gradB = Raw1C(id) - sum(Bvals.*Bweight,2);
-gradB(~isfinite(gradB)) = 0;
-
-clear id_grad Bvals Bconf Bbelong Bweight 
-
-id_valG(:,1) = sub2ind([M,N], vv-1, uu);
-id_valG(:,2) = sub2ind([M,N], vv+1, uu);
-id_valG(:,3) = sub2ind([M,N], vv, uu-1);
-id_valG(:,4) = sub2ind([M,N], vv, uu+1);
-Gvals = Raw1C(id_valG);
-Gconf = Weights(id_valG);
-Gbelong = Belonging(id_valG) == repmat(Belonging(id),1,4);
-Gsum = sum(Gconf.*Gbelong,2);
-Gweight = Gconf.*Gbelong./repmat(Gsum,1,4);
-Gweight(~isfinite(Gweight)) = 0.25;
-% Raw(id + M*N) = sum(Gvals.*Gweight,2) + a*min(4/5*(Bsum + Weights(id))./Gsum,1).^2.*gradB;
-Raw(id + M*N) = sum(Gvals.*Gweight,2) + a.*gradB;
-
-clear id_valG Gvals Gconf Gbelong Gweight
-
-id_valR(:,1) = sub2ind([M,N], vv-1, uu-1);
-id_valR(:,2) = sub2ind([M,N], vv-1, uu+1);
-id_valR(:,3) = sub2ind([M,N], vv+1, uu+1);
-id_valR(:,4) = sub2ind([M,N], vv+1, uu-1);
-Rvals = Raw1C(id_valR);
-Rconf = Weights(id_valR);
-Rbelong = Belonging(id_valR) == repmat(Belonging(id),1,4);
-Rsum = sum(Rconf.*Rbelong,2);
-Rweight = Rconf.*Rbelong./repmat(Rsum,1,4);
-Rweight(~isfinite(Rweight)) = 0.25;
-% Raw(id) = sum(Rvals.*Rweight,2) + c*min(4/5*(Bsum + Weights(id))./Rsum,1).^2.*gradB;
-Raw(id) = sum(Rvals.*Rweight,2) + c.*gradB;
-fprintf(' done');
-
-Raw = Raw(3:end-2,3:end-2,:);
-%Raw = min(1, max(0, Raw));
+% ValH = sum(vals_h.*weight_h,2) + b*min((2/9.*Gsum./sum_h),1).^2.*gradG_h;
+ValH = sum(vals_h.*weight_h,2) + b.*gradG_h;
 end

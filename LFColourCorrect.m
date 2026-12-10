@@ -42,6 +42,7 @@
 % 2020, Mikael Le Pendu
 %
 % 2026: defaults for SaturationLevel and doClip reproduce v0.5 behaviour
+% 2026: without clipping, gamma keeps the sign of negative values instead of returning complex values
 
 function LF = LFColourCorrect(LF, ColMatrix, ColBalance, Gamma, SaturationLevel, doClip)
 
@@ -69,5 +70,10 @@ else
     LF = LF ./ SaturationLevel;
 end
 
-% Apply gamma
-LF = LF .^ Gamma;
+% Apply gamma; without clipping there can be negative values, and a fractional power of those is complex,
+% so apply gamma to the magnitude and keep the sign
+if(doClip)
+    LF = LF .^ Gamma;
+else
+    LF = sign(LF) .* abs(LF) .^ Gamma;
+end

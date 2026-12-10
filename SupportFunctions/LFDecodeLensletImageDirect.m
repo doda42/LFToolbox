@@ -74,6 +74,7 @@
 % 2020, Mikael Le Pendu
 %
 % 2026: integer round trip for demosaic bit-identical to v0.5 for values up to 1
+% 2026: barycentric resampling skips the trimmed s,t samples rather than allocating and copying them
 
 function [LF, LFWeight, DecodeOptions, DebayerLensletImage] = ...
     LFDecodeLensletImageDirect( LensletImage, WhiteImage, LensletGridModel, DecodeOptions )
@@ -455,11 +456,13 @@ else %Alternative Resampling modes 'none' and 'barycentric
         STVec = linspace(-HSpacing/2,HSpacing/2, NewLensletGridModel.HSpacing+1);%view positions cover the full lenslet diameter (=hspacing)
         VSizeNew = floor(VSize*3*sqrt(3)/2);
         USizeNew = USize*3;
-        LF = ones(length(STVec), length(STVec), VSizeNew, USizeNew, DecodeOptions.NColChans + DecodeOptions.NWeightChans, DecodeOptions.Precision);
+        % The outermost s,t samples are trimmed below for the other methods; skip them here rather than
+        % allocating then copying the full light field
+        LF = ones(length(STVec)-2, length(STVec)-2, VSizeNew, USizeNew, DecodeOptions.NColChans + DecodeOptions.NWeightChans, DecodeOptions.Precision);
         
         first = true;
-        for row = 1:length(STVec)
-            for col = 1:length(STVec)
+        for row = 2:length(STVec)-1
+            for col = 2:length(STVec)-1
                 vecFix = RRot * [STVec(col); STVec(row); 1];
                 colOffset = vecFix(1)/vecFix(3);
                 rowOffset = vecFix(2)/vecFix(3);
@@ -480,7 +483,7 @@ else %Alternative Resampling modes 'none' and 'barycentric
                        img(:,:,ch) = baryCentric(hex(:,:,ch),VSize/2,USize, HexShiftStart, InterpData);
                     end
                 end
-                LF(row, col,:,:,1:DecodeOptions.NColChans+DecodeOptions.NWeightChans) = cast(img,DecodeOptions.Precision);
+                LF(row-1, col-1,:,:,1:DecodeOptions.NColChans+DecodeOptions.NWeightChans) = cast(img,DecodeOptions.Precision);
             end
         end
         
@@ -551,7 +554,8 @@ else %Alternative Resampling modes 'none' and 'barycentric
 end
 
 %---Trim s,t---
-if(~strcmp(DecodeOptions.ResampMethod,'none'))
+% barycentric resampling skips the outer s,t samples as it goes
+if(~strcmp(DecodeOptions.ResampMethod,'none') && ~strcmp(DecodeOptions.ResampMethod,'barycentric'))
     LF = LF(2:end-1,2:end-1, :,:, :);
 end
 
