@@ -35,6 +35,8 @@
 %                      .MaxUBlkSize : number of u samples rectified at a time, default 32
 %             .Fn_DefaultRectCamera : function building the default rectified camera, default from
 %                                     CalInfo.CalOptions
+%        .NInverse_Distortion_Iters : iterations used to invert the distortion model, for
+%                                     distortion models that iterate; default from the calibration
 %                  .RectCameraModel : Requests a specific camera model for the rectified light field,
 %                                     a model of the calibrated type without distortion; for the
 %                                     HDirect, ThinLens and PupilCentric models its intrinsics are
@@ -44,6 +46,8 @@
 %                                     edges of the light field sample space, or excessive loss of
 %                                     scene content off the edges of the space. This parameter
 %                                     allows you to fine-tune the rectified intrinsics.
+%               .RectCamIntrinsicsH : v0.5 form of RectCameraModel.EstCamIntrinsicsH, accepted with a
+%                                     warning
 %
 % Outputs :
 %
@@ -54,17 +58,15 @@
 % See also: LFCalDispRectIntrinsics, LFUtilCalLensletCam, LFUtilDecodeLytroFolder, LFUtilProcessWhiteImages
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+% 2026: rectified camera set up by LFRectCameraSetup; v0.5 RectCamIntrinsicsH accepted
 
 function [LF, RectOptions] = LFCalRectifyLF( LF, CalInfo, RectOptions )
 
 %---Defaults---
 RectOptions = LFDefaultField( 'RectOptions', 'Precision', 'single' );
 RectOptions = LFDefaultField( 'RectOptions', 'MaxUBlkSize', 32 );
-RectOptions = LFDefaultField( 'RectOptions', 'Fn_DefaultRectCamera', CalInfo.CalOptions.Fn_DefaultRectCamera );
 LFSize = size(LF);
-
-DefaultCameraModel = feval( RectOptions.Fn_DefaultRectCamera, LFSize, CalInfo, RectOptions );
-RectOptions = LFDefaultField( 'RectOptions', 'RectCameraModel', DefaultCameraModel );
+[RectOptions, CalInfo] = LFRectCameraSetup( LFSize, CalInfo, RectOptions );
 
 %---Build interpolation indices---
 fprintf('Generating interpolation indices...\n');

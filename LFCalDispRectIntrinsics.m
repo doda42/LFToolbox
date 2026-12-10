@@ -26,7 +26,8 @@
 %     LFMetadata : The light field's associated metadata - needed to locate the appropriate calibration file
 % 
 %     [optional] RectOptions : all fields are optional, see LFCalRectifyLF for all fields
-%            .RectCameraModel : The rectified camera model to visualize
+%            .RectCameraModel : The rectified camera model to visualize; the v0.5 form
+%                               RectCamIntrinsicsH is accepted with a warning
 % 
 %     [optional] PaintColour : RGB triplet defining a base drawing colour, RGB values are in the range 0-1
 %
@@ -39,15 +40,23 @@
 % See also:  LFCalRectifyLF, LFRecenterIntrinsics, LFUtilCalLensletCam, LFUtilDecodeLytroFolder
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+% 2026: rectified camera set up by LFRectCameraSetup; default calibration database; v0.5 options
+% accepted
 
 function [RectOptions, LF] = LFCalDispRectIntrinsics( LF, LFMetadata, RectOptions, PaintColour )
 
 PaintColour = LFDefaultVal( 'PaintColour', [0.5,1,1] );
+RectOptions = LFDefaultVal( 'RectOptions', struct );
+RectOptions = LFCalDatabaseOptions( RectOptions, 'Cameras' );
 
 RectOptions.CalibrationDatabasePath = ...
 	LFLocateDatabaseFile( RectOptions.CalibrationDatabasePath, RectOptions.CalibrationDatabaseFname );
 
 [CalInfo, RectOptions] = LFFindCalInfo( LFMetadata, RectOptions );
+if( isempty( CalInfo ) )
+    warning('No suitable calibration found, skipping');
+    return;
+end
 
 %---Discard weight channel---
 HasWeight = (size(LF,5) == 4);
@@ -58,17 +67,8 @@ end
 LFSize = size(LF);
 
 RectOptions = LFDefaultField( 'RectOptions', 'Precision', 'single' );
-RectOptions = LFDefaultField( 'RectOptions', 'Fn_DefaultRectCamera', CalInfo.CalOptions.Fn_DefaultRectCamera );
+[RectOptions, CalInfo] = LFRectCameraSetup( LFSize, CalInfo, RectOptions );
 
-DefaultCameraModel = feval( RectOptions.Fn_DefaultRectCamera, LFSize, CalInfo, RectOptions );
-RectOptions = LFDefaultField( 'RectOptions', 'RectCameraModel', DefaultCameraModel );
-
-if( isempty( CalInfo ) )
-    warning('No suitable calibration found, skipping');
-    return;
-end
-
-% todo[refactor] pull out code repeated with LFCalRectifyLF
 %--- visualize image utilization---
 t_in=cast(1:LFSize(1), RectOptions.Precision);
 s_in=cast(1:LFSize(2), RectOptions.Precision);

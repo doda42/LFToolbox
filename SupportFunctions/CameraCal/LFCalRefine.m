@@ -40,7 +40,6 @@
 %                                 8x8-square chess board yields 7x7 corners
 %            .LensletBorderSize : Number of pixels to skip around the edges of lenslets, a low
 %                                 value of 1 or 0 is generally appropriate
-%                   .SaveResult : Set to false to perform a "dry run"
 %        [optional]    .OptTolX : Determines when the optimization process terminates. When the
 %                                 estimted parameter values change by less than this amount, the
 %                                 optimization terminates. See the Matlab documentation on lsqnonlin,

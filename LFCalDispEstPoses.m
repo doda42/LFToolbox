@@ -27,10 +27,16 @@
 % See also:  LFUtilCalLensletCam
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+% 2026: v0.5 form, a path as first argument, accepted
 
 function LFCalDispEstPoses( FileOptions, CalOptions, DrawFrameSizeMult, BaseColour )
 
 %---Defaults---
+if( ischar( FileOptions ) || isstring( FileOptions ) )
+    warning( 'LFToolbox:MovedOption', ['LFCalDispEstPoses now takes FileOptions, with the folder ', ...
+        'in FileOptions.WorkingPath; using %s'], FileOptions );
+    FileOptions = struct( 'WorkingPath', char(FileOptions) );
+end
 CalOptions = LFDefaultField( 'CalOptions', 'CalInfoFname', 'CalInfo.json' );
 DrawFrameSizeMult = LFDefaultVal( 'DrawFrameSizeMult', 1 );
 BaseColour = LFDefaultVal( 'BaseColour', [1,1,0] );

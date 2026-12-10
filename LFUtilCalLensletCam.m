@@ -97,7 +97,8 @@
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 %
-% 2026: default camera / distortion model (ThinLens) set up when the caller hasn't; model sets NumIterations
+% 2026: default camera / distortion model (ThinLens) set up when the caller hasn't; model sets NumIterations;
+% v0.5 options accepted with a warning
 
 function LFUtilCalLensletCam( InputImagePath, CalOptions, FileOptions )
 
@@ -105,6 +106,9 @@ function LFUtilCalLensletCam( InputImagePath, CalOptions, FileOptions )
 InputImagePath = LFDefaultVal('InputImagePath', '.');
 
 FileOptions = LFDefaultField( 'FileOptions', 'WorkingPath', InputImagePath );
+
+CalOptions = LFDefaultVal( 'CalOptions', struct );
+CalOptions = V05Options( CalOptions );
 
 CalOptions = LFDefaultField( 'CalOptions', 'ExpectedCheckerSize', [19, 19] );
 CalOptions = LFDefaultField( 'CalOptions', 'ExpectedCheckerSpacing_m', [3.61, 3.61] * 1e-3 );
@@ -159,4 +163,27 @@ while( CalOptions.Iteration < CalOptions.NumIterations )
 		LFFigure(2);
 		LFCalDispEstPoses( FileOptions, CalOptions, [], [0,0.7,0] );
 	end
+end
+
+%---------------------------------------------------------------------------------------------------
+% Options from toolbox v0.5: used where they have a v0.6 equivalent, with a warning either way
+function CalOptions = V05Options( CalOptions )
+if( isfield( CalOptions, 'ForceRedoCornerFinding' ) )
+    warning( 'LFToolbox:MovedOption', ['CalOptions.ForceRedoCornerFinding is now ', ...
+        'ForceRedoFeatFinding; using it'] );
+    CalOptions = LFDefaultField( 'CalOptions', 'ForceRedoFeatFinding', CalOptions.ForceRedoCornerFinding );
+    CalOptions = rmfield( CalOptions, 'ForceRedoCornerFinding' );
+end
+if( isfield( CalOptions, 'MinSubimageWeight' ) && CalOptions.MinSubimageWeight > 1 )
+    warning( 'LFToolbox:MovedOption', ['CalOptions.MinSubimageWeight is now in the range 0-1; ', ...
+        'treating %g as the v0.5 scale, 0-2^16'], CalOptions.MinSubimageWeight );
+    CalOptions.MinSubimageWeight = CalOptions.MinSubimageWeight / 2^16;
+end
+if( isfield( CalOptions, 'SaveResult' ) && ~CalOptions.SaveResult )
+    warning( 'LFToolbox:MovedOption', 'CalOptions.SaveResult is no longer supported; results are saved' );
+end
+Ignored = intersect( {'CheckerCornersFnamePattern', 'CheckerInfoFname'}, fieldnames( CalOptions ) );
+for( i = 1:length(Ignored) )
+    warning( 'LFToolbox:MovedOption', ['CalOptions.%s is ignored: v0.6 finds features again ', ...
+        'and saves them with CalOptions.FeatFnamePattern'], Ignored{i} );
 end

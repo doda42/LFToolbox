@@ -133,7 +133,9 @@
 %                                     folders recursively for a file with the name
 %                                     CalibrationDatabaseFname. If exactly one exists in the
 %                                     specified folder structure, it will be used.
-%        .CalibrationDatabaseFname  : Filename of the calibration database, default CalibrationDaatabase.json
+%        .CalibrationDatabaseFname  : Filename of the calibration database, default
+%                                     CalibrationDatabase.json; the v0.5 form, including the folder,
+%                                     is accepted with a warning
 %
 % Examples:
 %
@@ -179,6 +181,7 @@
 % LFSelectFromDatabase
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+% 2026: v0.5 form of RectOptions.CalibrationDatabaseFname accepted, see LFCalDatabaseOptions
 %
 % Added advanced colour correction features
 % 2020, Mikael Le Pendu
@@ -216,8 +219,8 @@ if(isfield(DecodeOptions,'ResampMethod') && strcmp(DecodeOptions.ResampMethod,'n
     FileOptions.OutputFormat = 'mat';
 end
 
-RectOptions = LFDefaultField('RectOptions', 'CalibrationDatabaseFname', 'CalibrationDatabase.json');
-RectOptions = LFDefaultField('RectOptions', 'CalibrationDatabasePath', fileparts(DecodeOptions.WhiteImageDatabasePath));
+RectOptions = LFDefaultVal( 'RectOptions', struct );
+RectOptions = LFCalDatabaseOptions( RectOptions, fileparts(DecodeOptions.WhiteImageDatabasePath) );
 
 % Used to decide if two lenslet grid models are "close enough"... if they're not a warning is raised
 RectOptions = LFDefaultField( 'RectOptions', 'MaxGridModelDiff', 1e-5 );
