@@ -220,6 +220,11 @@ PhysicalParams.Du = LFMetadata.LFMetadata.devices.mla.sensorOffset.z;
 PhysicalParams.Fm = LFMetadata.LFMetadata.devices.lens.focalLength; % TODO: Improve initialisation
 PhysicalParams.Dm = PhysicalParams.Fm * 1.1;
 
+if( ~all( isfield( LFMetadata.LensletGridModel, {'XPzMeta', 'XPgradH', 'XPgradV'} ) ) )
+	error( ['PC_CalInit: the lenslet grid model has no exit pupil estimate. The PupilCentric model needs white images ', ...
+		'processed with GridModelOptions.Fn_GridFitter = ''LFBuildProjLensletGridModel'' and light fields decoded with ', ...
+		'DecodeOptions.Fn_Decode = ''LFDecodeLensletImageProj''.'] );
+end
 PhysicalParams.XPz = LFMetadata.LensletGridModel.XPzMeta;
 PhysicalParams.XPgradH = LFMetadata.LensletGridModel.XPgradH;
 PhysicalParams.XPgradV = LFMetadata.LensletGridModel.XPgradV;
