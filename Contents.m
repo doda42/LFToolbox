@@ -24,6 +24,8 @@
 % File IO
 %   LFReadESLF                - Read ESLF-encoded light fields
 %   LFWriteESLF               - LFWriteESLF.m - Write ESLF-encoded light fields
+%   LFWriteGifAnim            - write an animated GIF of a light field following a circular path
+%   LFWriteAnimFrames         - write image frames of a light field following a circular path
 %   LFReadGantryArray         - load gantry-style light field, e.g. the Stanford light fields at lightfield.stanford.edu
 %   LFUtilExtractLFPThumbs    - extract thumbnails from LFP files and write to disk
 %   LFReadMetadata            - reads the metadata files in the JSON file format, from a file or a char buffer
@@ -55,6 +57,7 @@
 %   LFFilt2DFFT               - Apply a 2D frequency-domain filter to a 4D light field using the FFT
 %   LFFilt4DFFT               - Applies a 4D frequency-domain filter using the FFT
 %   LFFiltShiftSum            - A spatial-domain depth-selective filter with optional refocus super-resolution
+%   LFFiltOverlapAdd          - filter a light field by 4D convolution, overlap-add in the frequency domain
 %   LFColourCorrect           - applies a colour correction matrix, balance vector, and gamma, called by LFUtilDecodeLytroFolder
 %   LFHistEqualize            - histogram-based contrast adjustment
 % 
@@ -63,4 +66,7 @@
 %   LFDemoBasicFiltIllum      - demonstrate basic filters on illum-captured imagery
 %   LFDemoBasicFiltLytroF01   - demonstrate basic filters on Lytro-F01-captured imagery
 %   LFDemoRefocusSuperres     - Demonstrate super-resolution using LFFiltShiftSum's UpsampRate parameter
+%   LFDemoQuickTour           - decode the sample light fields and view one
+%   LFDemoDepth               - estimate disparity, and depth for rectified light fields
+%   LFDemoParallelViews       - rectify to a virtual array of parallel cameras
  

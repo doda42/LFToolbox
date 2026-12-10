@@ -1,19 +1,17 @@
-% LFXWriteGifAnim - write a circular-path animation of a light field as an animated GIF
+% LFWriteGifAnim - write an animated GIF of a light field following a circular path
 %
 % Usage:
-%     LFXWriteGifAnim( LF, FName, PathRadius_percent, NFrames, DelayTime, ResizeRatio )
+%     LFWriteGifAnim( LF, FName, PathRadius_percent, NFrames, DelayTime, ResizeRatio )
 %
 % Moves the viewpoint around a circle in s,t of radius PathRadius_percent of the aperture (default
 % 60), over NFrames frames shown DelayTime s apart, optionally resized by ResizeRatio (default 1).
-%
-% Experimental, not well tested, feedback welcome.
 %
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
 % See also: LFDispVidCirc
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 
-function LFXWriteGifAnim( LF, FName, PathRadius_percent, NFrames, DelayTime, ResizeRatio )
+function LFWriteGifAnim( LF, FName, PathRadius_percent, NFrames, DelayTime, ResizeRatio )
 
 %---Defaults---
 PathRadius_percent = LFDefaultVal( 'PathRadius_percent', 60 );

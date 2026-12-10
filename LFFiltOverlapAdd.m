@@ -1,7 +1,7 @@
-% LFXFiltOverlapAdd - filter a light field by overlap-add frequency-domain convolution
+% LFFiltOverlapAdd - filter a light field by overlap-add frequency-domain convolution
 %
 % Usage:
-%     [LF, FiltOptions] = LFXFiltOverlapAdd( LF, h, FiltOptions )
+%     [LF, FiltOptions] = LFFiltOverlapAdd( LF, h, FiltOptions )
 %
 % Convolves LF with the 4D kernel h in the frequency domain, overlap-add in u,v, which suits large
 % light fields and kernels. By default the result is normalised by the filtered weight channel, which
@@ -27,14 +27,12 @@
 %     LF : filtered light field
 %     FiltOptions : the options as applied, with FilterInfo recording the call
 %
-% Experimental, not well tested, feedback welcome.
-%
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
 % See also: LFFilt4DFFT, LFBuild4DLPF
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 
-function [LF, FiltOptions] = LFXFiltOverlapAdd( LF, h, FiltOptions )
+function [LF, FiltOptions] = LFFiltOverlapAdd( LF, h, FiltOptions )
 
 %---
 LFSize = size(LF(:,:,:,:,1));

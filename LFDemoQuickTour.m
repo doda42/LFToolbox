@@ -1,13 +1,11 @@
-% LFXDemoQuickTour - quick tour of the toolbox: decode the sample light fields and view one
+% LFDemoQuickTour - quick tour of the toolbox: decode the sample light fields and view one
 %
 % Usage:
-%     LFXDemoQuickTour
+%     LFDemoQuickTour
 %
 % Run from the top level of the LFToolbox v0.5 sample pack, which holds the folders Images and
 % Cameras. Processes the white images, decodes the sample images with and without colour
 % correction, and displays a decoded light field interactively.
-%
-% Experimental, not well tested, feedback welcome.
 %
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
 % See also: LFUtilProcessWhiteImages, LFUtilDecodeLytroFolder, LFDispMousePan

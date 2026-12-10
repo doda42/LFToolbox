@@ -1,10 +1,8 @@
-% LFXRectifiedIntrinsicsForParallelViews - Demonstrate rectification to a virtual, parallel array of cameras
+% LFDemoParallelViews - Demonstrate rectification to a virtual, parallel array of cameras
 % todo: update the camera models' Fn_DefaultRectCamera functions to offer the two levels of
 % simplification derived here
 % todo: this might involve tracking a dZ along with the ref planes to simplify application of
 % diagonal intrinsic matrices
-%
-% Experimental, not well tested, feedback welcome.
 %
 % Run from the top level of the LFToolbox v0.5 sample pack after decoding Images/F01/IMG_0002
 % without rectification.
