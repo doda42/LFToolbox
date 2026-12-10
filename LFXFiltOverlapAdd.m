@@ -15,8 +15,11 @@
 %             .Normalize : normalise by the filtered weight channel, default true
 %             .MinWeight : samples with less weight are set to zero, default 10*eps
 %                .FFTLen : FFT length in u,v, default 128; must exceed the kernel size in u,v
-%          .STPaddedSize : FFT size in s,t, default the larger of the kernel and light field; s,t
-%                          wraps around at the edges unless this is at least their sum less one
+%            .CircularST : treat s,t as wrapping around, so samples at opposite edges of the aperture
+%                          filter into each other, default false. Mainly for checking against
+%                          circular convolution
+%          .STPaddedSize : FFT size in s,t; default the light field size plus the kernel size less
+%                          one, or the larger of the two if CircularST is set
 %               .DoClamp : clamp the output to [0,1], default true
 %           .ShowPartial : display the result as it's built, default false
 %
@@ -52,7 +55,13 @@ FiltOptions = LFDefaultField('FiltOptions', 'Normalize', true);
 FiltOptions = LFDefaultField('FiltOptions', 'MinWeight', 10*eps(FiltOptions.Precision));  
 FiltOptions = LFDefaultField('FiltOptions', 'ShowPartial', false);
 FiltOptions = LFDefaultField('FiltOptions', 'FFTLen', 128);
-FiltOptions = LFDefaultField('FiltOptions', 'STPaddedSize',  max(HstSize, STSize));
+FiltOptions = LFDefaultField('FiltOptions', 'CircularST', false);
+if( FiltOptions.CircularST )
+    FiltOptions = LFDefaultField('FiltOptions', 'STPaddedSize', max(HstSize, STSize));
+else
+    % padding s,t by the kernel size keeps the convolution in s,t from wrapping around
+    FiltOptions = LFDefaultField('FiltOptions', 'STPaddedSize', STSize + HstSize - 1);
+end
 FiltOptions = LFDefaultField('FiltOptions', 'DoClamp', true);
 
 if( length(FiltOptions.FFTLen) == 1 )
