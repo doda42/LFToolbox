@@ -156,14 +156,24 @@ end
 %---------------------------------------------------------------------------------------------------
 function Note = PerfNote( Run, Ref, Ratio )
 Note = '';
-if( isnumeric(Run.Time_s) && isnumeric(Ref.Time_s) && Ref.Time_s > 1 && Run.Time_s > Ratio*Ref.Time_s )
+PerfFields = {'Time_s', 'PeakMem_MB', 'BaseMem_MB'};
+if( ~all( isfield( Run, PerfFields ) ) || ~all( isfield( Ref, PerfFields ) ) )
+    return;  % killed tests record no time or memory
+end
+if( IsNum(Run.Time_s) && IsNum(Ref.Time_s) && Ref.Time_s > 1 && Run.Time_s > Ratio*Ref.Time_s )
     Note = [Note, sprintf( '(slower: %.1f s vs %.1f s) ', Run.Time_s, Ref.Time_s )];
 end
 RunMem = Run.PeakMem_MB - Run.BaseMem_MB;
 RefMem = Ref.PeakMem_MB - Ref.BaseMem_MB;
-if( isnumeric(RunMem) && isnumeric(RefMem) && RefMem > 100 && RunMem > Ratio*RefMem )
+if( IsNum(RunMem) && IsNum(RefMem) && RefMem > 100 && RunMem > Ratio*RefMem )
     Note = [Note, sprintf( '(more memory: %.0f MB vs %.0f MB above baseline) ', RunMem, RefMem )];
 end
+end
+
+%---------------------------------------------------------------------------------------------------
+% Killed tests record no time or memory
+function Is = IsNum( x )
+Is = isnumeric(x) && isscalar(x);
 end
 
 %---------------------------------------------------------------------------------------------------
