@@ -101,9 +101,9 @@ switch( Method )
     case 'TL'
         CalOptions = LFSetupCalModel( 'ThinLens', '2DNoBias', CalOptions );
     case 'PC-RT'
-        CalOptions = PCSetupCalModel( 'PupilCentric', '2DRadTanCen', CalOptions );
+        CalOptions = SetupPC( '2DRadTanCen', CalOptions );
     case 'PC-4D'
-        CalOptions = PCSetupCalModel( 'PupilCentric', '4DComplex', CalOptions );
+        CalOptions = SetupPC( '4DComplex', CalOptions );
     otherwise
         error( 'LFTest:Input', 'Unknown method %s', Method );
 end
@@ -115,8 +115,18 @@ RequireSet( WD );
 if( LFTestIsV05 || ~exist( 'LFSetupCalModel', 'file' ) )
     LFTestSkip( 'no modular calibration in this toolbox' );
 end
-if( strcmp( MethodPipeline( Method ), 'PC' ) && ~exist( 'PCSetupCalModel', 'file' ) )
-    LFTestSkip( 'PC add-on not on the path' );
+if( strcmp( MethodPipeline( Method ), 'PC' ) && ~exist( 'PC_CalInit', 'file' ) )
+    LFTestSkip( 'no PC model: not in this toolbox and the PC add-on is not on the path' );
+end
+end
+
+%---------------------------------------------------------------------------------------------------
+% PC through the add-on's PCSetupCalModel, or through LFSetupCalModel once PC is part of the toolbox
+function CalOptions = SetupPC( DistortionModel, CalOptions )
+if( exist( 'PCSetupCalModel', 'file' ) )
+    CalOptions = PCSetupCalModel( 'PupilCentric', DistortionModel, CalOptions );
+else
+    CalOptions = LFSetupCalModel( 'PupilCentric', DistortionModel, CalOptions );
 end
 end
 
