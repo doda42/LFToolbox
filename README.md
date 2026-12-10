@@ -32,6 +32,9 @@ For a complete list, see CHANGELOG.txt.
 
 Future plans include more significant changes to lenslet-based decode and calibration, and support for a broader range of cameras.
 
+## AI Assistance
+Parts of v0.6 were developed with the help of Claude, an AI coding assistant from Anthropic: the regression test suite, decode and colour fixes, the merge and cleanup of the pupil-centric calibration code, and the calibration pose evaluation. Each change was reviewed by the maintainer before release.
+
 ## Compatibility
 
 **Reverse-compatibility**: Changes to interfaces have been minimised.

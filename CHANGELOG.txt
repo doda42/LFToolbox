@@ -5,6 +5,7 @@ Please refer to README.md and LFToolbox.pdf for installation instructions and fu
 
 ---v0.6----------------------------------------------------------------------
 Contributions from Doug Palmer, Mikael Le Pendu, Pierre David  todo[doc] list all, contributors.txt?
+Developed in part with Claude, an AI coding assistant from Anthropic (regression tests, decode and colour fixes, pupil-centric code merge and cleanup, pose evaluation); changes reviewed by the maintainer.
 
 Reverse compatibility:
 - Extensive changes to calibration functions and file formats as required by change to modular approach, previous calibrations should be re-run including white image and calibration processing, see LFDemoCalibration
