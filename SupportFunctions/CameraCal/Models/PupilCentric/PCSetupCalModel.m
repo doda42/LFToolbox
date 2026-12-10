@@ -37,7 +37,7 @@ switch( DistortionModel )
         % Tested working with PC model
 		CalOptions.Fn_DistortRay = @D4D_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4D_UndistortRay;
-		CalOptions.Fn_DistortInit = @D4D_Init;
+		CalOptions.Fn_DistortInit = @D2D_Init;
 		CalOptions.DistortionModel.ParamsToOpt = 1:20;
         CalOptions.DistortionModel.ModelsToOpt = ...
             {'cen','rad'};
@@ -47,7 +47,7 @@ switch( DistortionModel )
         % Tested working with PC model
 		CalOptions.Fn_DistortRay = @D4D_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4D_UndistortRay;
-		CalOptions.Fn_DistortInit = @D4D_Init;
+		CalOptions.Fn_DistortInit = @D2D_Init;
 		CalOptions.DistortionModel.ParamsToOpt = 1:20;
         CalOptions.DistortionModel.ModelsToOpt = ...
             {'cen','rad','tan'};
@@ -56,7 +56,7 @@ switch( DistortionModel )
         % Tested working with PC model
 		CalOptions.Fn_DistortRay = @D4D_DistortRay;
 		CalOptions.Fn_UndistortRay = @D4D_UndistortRay;
-		CalOptions.Fn_DistortInit = @D4D_Init;
+		CalOptions.Fn_DistortInit = @D2D_Init;
 		CalOptions.DistortionModel.ParamsToOpt = 1:20;
         CalOptions.DistortionModel.ModelsToOpt = ...
             {'cen','rad','fc', 'ast','com','sph'};

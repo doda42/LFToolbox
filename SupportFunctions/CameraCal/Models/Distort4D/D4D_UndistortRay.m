@@ -23,8 +23,8 @@ function Ray = D4D_UndistortRay( Ray, CameraModel,CalOptions)
    
     for( InverseIters = 1:CalOptions.NInverse_Distortion_Iters )
         % Calculate ray positions at EP and MLA from previous estimate of Ray 
-        CurrRay = PCcalcRayPosition(CameraModel,rayTemp,K0,L0,S0,T0,radiusMLA,radiusEP);
-        [dTheta,dGamma] = PCapplyDistortionModels(CalOptions.DistortionModel.ModelsToOpt, CameraModel.Distortion,CurrRay);
+        CurrRay = D4D_CalcRayPosition(CameraModel,rayTemp,K0,L0,S0,T0,radiusMLA,radiusEP);
+        [dTheta,dGamma] = D4D_ApplyDistortion(CalOptions.DistortionModel.ModelsToOpt, CameraModel.Distortion,CurrRay);
 
         % Update undistorted ray estimate ( non compounding) 
         rayTemp(3,:) = Ray(3,:) - dTheta;

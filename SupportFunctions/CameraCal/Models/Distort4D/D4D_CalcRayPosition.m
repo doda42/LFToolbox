@@ -1,4 +1,4 @@
-function CurrRay = PCcalcRayPosition(CameraModel,Ray,K0,L0,S0,T0,radiusMLA,radiusEP)
+function CurrRay = D4D_CalcRayPosition(CameraModel,Ray,K0,L0,S0,T0,radiusMLA,radiusEP)
     rayDirection = Ray(3:4,:);
     %Normalise pupil and Offset aperture position 
     rayPositionEP = Ray(1:2,:) ./ radiusEP;

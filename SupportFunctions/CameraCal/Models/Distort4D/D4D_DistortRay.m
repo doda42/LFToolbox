@@ -17,9 +17,9 @@
         radiusMLA = CameraModel.NormTerm(1);
         radiusEP = CameraModel.NormTerm(2);
         
-        CurrRay = PCcalcRayPosition(CameraModel,Ray,K0,L0,S0,T0,radiusMLA,radiusEP);
+        CurrRay = D4D_CalcRayPosition(CameraModel,Ray,K0,L0,S0,T0,radiusMLA,radiusEP);
         [rayDirection,rayPositionEP,~, ~, ~, ~, ~, ~, ~] = CurrRay{:};
-        [dTheta,dGamma] = PCapplyDistortionModels(CalOptions.DistortionModel.ModelsToOpt, CameraModel.Distortion,CurrRay);
+        [dTheta,dGamma] = D4D_ApplyDistortion(CalOptions.DistortionModel.ModelsToOpt, CameraModel.Distortion,CurrRay);
         
         % Remove centring terms
         rayPosition = bsxfun(@plus, rayPositionEP, [S0;T0]); 

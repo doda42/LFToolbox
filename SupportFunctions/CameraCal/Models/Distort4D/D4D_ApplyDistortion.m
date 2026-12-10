@@ -1,4 +1,4 @@
-function [dTheta,dGamma] = PCapplyDistortionModels(DistModels, DistParams,CurrRay)
+function [dTheta,dGamma] = D4D_ApplyDistortion(DistModels, DistParams,CurrRay)
     %% Camera distortion models - add new definition as required
         [~,rayPositionEP,rayPositionMLA, ~, ~, x2, y2, R, r] = CurrRay{:};
         % Add radial distortion model: du/du
