@@ -4,12 +4,13 @@
 % Usage: 
 %     RectOptions = LFCalDispRectIntrinsics( LF, LFMetadata, RectOptions, PaintColour )
 %
-% During rectification, the matrix RectOptions.RectCamIntrinsicsH determines which subset of the light field gets
+% During rectification, the camera model RectOptions.RectCameraModel, through its intrinsic matrix
+% RectCameraModel.EstCamIntrinsicsH, determines which subset of the light field gets
 % sampled into the rectified light field.  LFCalDispRectIntrinsics visualizes the resulting sampling pattern.  The
 % display is interactive, generated using LFDispMousePan, and can be explored by clicking and dragging the mouse. 
 % 
-% If no intrinsic matrix is provided, a default best-guess is constructed and returned in
-% RectOptions.RectCamIntrinsicsH.
+% If no rectified camera model is provided, a default best-guess is constructed and returned in
+% RectOptions.RectCameraModel.
 % 
 % A typical usage pattern is to load a light field, call LFCalDispRectIntrinsics to set up the default intrinsic
 % matrix, manipulate the matrix, then visualize the manipulated sampling pattern prior to employing it in one or more
@@ -25,7 +26,7 @@
 %     LFMetadata : The light field's associated metadata - needed to locate the appropriate calibration file
 % 
 %     [optional] RectOptions : all fields are optional, see LFCalRectifyLF for all fields
-%            .RectCamIntrinsicsH : The intrinsic matrix to visualize
+%            .RectCameraModel : The rectified camera model to visualize
 % 
 %     [optional] PaintColour : RGB triplet defining a base drawing colour, RGB values are in the range 0-1
 %
@@ -57,7 +58,6 @@ end
 LFSize = size(LF);
 
 RectOptions = LFDefaultField( 'RectOptions', 'Precision', 'single' );
-RectOptions = LFDefaultField( 'RectOptions', 'NInverse_Distortion_Iters', 3 );
 RectOptions = LFDefaultField( 'RectOptions', 'Fn_DefaultRectCamera', CalInfo.CalOptions.Fn_DefaultRectCamera );
 
 DefaultCameraModel = feval( RectOptions.Fn_DefaultRectCamera, LFSize, CalInfo, RectOptions );

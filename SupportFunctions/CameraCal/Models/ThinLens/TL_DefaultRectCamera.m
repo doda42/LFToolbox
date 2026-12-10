@@ -1,11 +1,11 @@
-% todo[doc]
-% LFDefaultIntrinsics - Initializes a set of intrinsics for use in rectifying light fields
+% TL_DefaultRectCamera - Initializes a camera model for use in rectifying light fields
 % 
 % Usage:
 % 
-%     RectCamIntrinsicsH = LFDefaultIntrinsics( LFSize, CalInfo )
+%     DefaultRectCamera = TL_DefaultRectCamera( LFSize, CalInfo, RectOptions )
 % 
-% This gets called by LFCalDispRectIntrinsics to set up a default set of intrinsics for rectification. Based on the
+% Camera model function, set up by LFSetupCalModel as CalOptions.Fn_DefaultRectCamera. This gets
+% called by LFCalRectifyLF and LFCalDispRectIntrinsics to set up a default set of intrinsics for rectification. Based on the
 % calibration information and the dimensions of the light field, a set of intrinsics is selected which yields square
 % pixels in ST and UV. Ideally the values will use the hypercube-shaped light field space efficiently, leaving few black
 % pixels at the edges, and bumping as little information /outside/ the hypercube as possible.
@@ -17,10 +17,12 @@
 %     LFSize : Size of the light field to rectify
 %
 %     CalInfo : Calibration info as loaded by LFFindCalInfo, for example.
+%
+%     RectOptions : rectification options, see LFCalRectifyLF
 % 
 % Outputs:
 % 
-%     RectCamIntrinsicsH : The resulting intrinsics.
+%     DefaultRectCamera : camera model without distortion, with intrinsics EstCamIntrinsicsH
 %
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
 % See also: LFCalDispRectIntrinsics, LFRecenterIntrinsics, LFFindCalInfo, LFUtilDecodeLytroFolder

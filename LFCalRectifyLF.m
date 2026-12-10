@@ -1,4 +1,3 @@
-% todo[doc]
 % LFCalRectifyLF - rectify a light field using a calibrated camera model, called as part of LFUtilDecodeLytroFolder
 %
 % Usage:
@@ -20,27 +19,31 @@
 % and changing it will invalidate the calibration.
 % 
 % LFCalDispRectIntrinsics is useful for visualizing the sampling pattern associated with a requested 
-% intrinsic matrix.
+% rectified camera model.
 %
 % Inputs:
 %
 %         LF : The light field to rectify; should be floating point
 %
 %     CalInfo struct contains a calibrated camera model, see LFUtilCalLensletCam:
-%            .EstCamIntrinsicsH : 5x5 homogeneous matrix describing the lenslet camera intrinsics
-%            .EstCamDistortionV : Estimated distortion parameters
+%                  .CameraModel : the calibrated camera model
+%                   .CalOptions : calibration options, including the camera model's functions
+%                                 Fn_ObsToRay, Fn_RayToObs and Fn_DefaultRectCamera
 %
 %    [optional] RectOptions struct (all fields are optional) :
-%        .NInverse_Distortion_Iters : Number of iterations in inverse distortion estimation
 %                        .Precision : 'single' or 'double'
-%               .RectCamIntrinsicsH : Requests a specific set of intrinsics for the rectified light
-%                                     field. By default the rectified intrinsic matrix is
-%                                     automatically constructed from the calibrated intrinsic
-%                                     matrix, but this process can in some instances yield poor
-%                                     results: excessive black space at the edges of the light field
-%                                     sample space, or excessive loss of scene content off the edges
-%                                     of the space. This parameters allows you to fine-tune the
-%                                     desired rectified intrinsic matrix.
+%                      .MaxUBlkSize : number of u samples rectified at a time, default 32
+%             .Fn_DefaultRectCamera : function building the default rectified camera, default from
+%                                     CalInfo.CalOptions
+%                  .RectCameraModel : Requests a specific camera model for the rectified light field,
+%                                     a model of the calibrated type without distortion; for the
+%                                     HDirect, ThinLens and PupilCentric models its intrinsics are
+%                                     RectCameraModel.EstCamIntrinsicsH. By default it is built from
+%                                     the calibration by Fn_DefaultRectCamera, but this can in some
+%                                     instances yield poor results: excessive black space at the
+%                                     edges of the light field sample space, or excessive loss of
+%                                     scene content off the edges of the space. This parameter
+%                                     allows you to fine-tune the rectified intrinsics.
 %
 % Outputs :
 %
@@ -56,7 +59,6 @@ function [LF, RectOptions] = LFCalRectifyLF( LF, CalInfo, RectOptions )
 
 %---Defaults---
 RectOptions = LFDefaultField( 'RectOptions', 'Precision', 'single' );
-RectOptions = LFDefaultField( 'RectOptions', 'NInverse_Distortion_Iters', 3 );
 RectOptions = LFDefaultField( 'RectOptions', 'MaxUBlkSize', 32 );
 RectOptions = LFDefaultField( 'RectOptions', 'Fn_DefaultRectCamera', CalInfo.CalOptions.Fn_DefaultRectCamera );
 LFSize = size(LF);
