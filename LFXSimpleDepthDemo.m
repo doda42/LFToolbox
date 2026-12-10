@@ -1,8 +1,20 @@
-% Start at a depth estimation demo
+% LFXSimpleDepthDemo - gradient-based slope and metric depth estimation, Illum sample
+%
+% Usage:
+%     LFXSimpleDepthDemo
+%
+% Run from the top level of the LFToolbox v0.5 sample pack after decoding Images/Illum/Jacaranda with
+% rectification, e.g. LFUtilDecodeLytroFolder with DecodeOptions.OptionalTasks = 'Rectify'. Metric
+% depth needs a rectified light field.
+%
 % Based on [1] "Gradient-based Depth Estimation from 4D Light Fields" by Dansereau and Bruton, 2004.
-% Metric depth (rather than just slopes) requires a rectified light field
+%
+% Experimental, not well tested, feedback welcome.
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFXSimpleDepthDemoA, LFXSimpleDepthDemoB
 
-
+% Copyright (c) 2013-2020 Donald G. Dansereau
 
 clearvars
 
@@ -12,13 +24,9 @@ MinSlope = -1;
 MinDepth = 0;
 MaxDepth = 7;
 
-load(fullfile('~/Data.local/2016_Lytro','Images','Illum','Jacaranda__Decoded.mat'),'LF','RectOptions');
-% % load(fullfile('~/Data.local/2015_Lytro','Images','F01','IMG_0002__Decoded.mat'),'LF','RectOptions');
-% % load(fullfile('~/Data.local/2016_Lytro','Images','F01','IMG_0005__Decoded.mat'),'LF','RectOptions');
-% % load('/home/danserea/Data.local/2015_Deblur/Synth/BlurCheckerRobo-15-256-0.075-1-o4-x1-v0-0-0-0-0-0-.mat','LF','LFInfo');
-% 
+load(fullfile('Images','Illum','Jacaranda__Decoded.mat'),'LF','RectOptions');
 
-% LFFigure(1);
+LFFigure(1);
 subplot(221);
 LFDisp(LF);
 axis image
@@ -54,7 +62,7 @@ title('Slope');
 %---Find metric depth---
 % Assumes identical parameterization in horz, vert dimensions... 
 % it would be better to find independent vertical/horizontal depths and fuse them
-H = RectOptions.RectCamIntrinsicsH;
+H = RectOptions.RectCameraModel.EstCamIntrinsicsH;
 duds = (H(3,1) + H(3,3) .* -SlopeEst) ./  (H(1,1) + H(1,3) .* -SlopeEst); % the negative is due to an axis direction mismatch (?)
 
 D = 1;
@@ -66,10 +74,9 @@ mean(Pz(~isnan(Pz)))
 LFFigure(1);
 subplot(224);
 LFDisp(1./(Pz));
-% LFDisp((Pz));
 axis image
 colorbar
-title('log10(depth est) [log(m)]');
+title('1/P_z [m^{-1}]');
 colormap jet
 
 LFFigure(2);

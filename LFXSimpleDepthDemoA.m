@@ -1,13 +1,26 @@
-% Start at a depth estimation demo
+% LFXSimpleDepthDemoA - gradient-based slope estimation, without metric depth, Illum sample
+%
+% Usage:
+%     LFXSimpleDepthDemoA
+%
+% Run from the top level of the LFToolbox v0.5 sample pack after decoding Images/Illum/Jacaranda.
+% Estimates the slope of each sample; LFXSimpleDepthDemo goes on to metric depth.
+%
 % Based on [1] "Gradient-based Depth Estimation from 4D Light Fields" by Dansereau and Bruton, 2004.
-% To get from slopes to depth will require calibration and a bit of math
+%
+% Experimental, not well tested, feedback welcome.
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFXSimpleDepthDemo, LFXSimpleDepthDemoB
+
+% Copyright (c) 2013-2020 Donald G. Dansereau
 
 clearvars
 
 MinGradient = 0.025;
 MaxAbsSlope = 1;
 
-load(fullfile('~/Data.local/2016_Lytro','Images','Illum','Jacaranda__Decoded.mat'),'LF','RectOptions');
+load(fullfile('Images','Illum','Jacaranda__Decoded.mat'),'LF');
 
 LFFigure(1);
 subplot(211);
@@ -41,12 +54,3 @@ LFDisp(SlopeEst);
 colorbar
 axis image
 title('Slope');
-
-
-
-LFFigure(2);
-LFDisp(1./(Pz));
-axis image
-axis off
-colorbar
-title('1/P_z [m^{-1}]');

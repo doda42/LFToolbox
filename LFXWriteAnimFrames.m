@@ -1,4 +1,17 @@
-% todo: doc
+% LFXWriteAnimFrames - write a circular-path animation of a light field as numbered image frames
+%
+% Usage:
+%     LFXWriteAnimFrames( LF, OutPath, PathRadius_percent, NFrames, DelayTime, ResizeRatio )
+%
+% Moves the viewpoint around a circle in s,t of radius PathRadius_percent of the aperture (default
+% 60), over NFrames frames shown DelayTime s apart, optionally resized by ResizeRatio (default 1).
+%
+% Experimental, not well tested, feedback welcome.
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFDispVidCirc
+
+% Copyright (c) 2013-2020 Donald G. Dansereau
 
 function LFXWriteAnimFrames( LF, OutPath, PathRadius_percent, NFrames, DelayTime, ResizeRatio )
 
@@ -28,7 +41,7 @@ SCent = (SSize-1)/2 + 1;
 
 RotRad = TCent*PathRadius_percent/100;
 
-sfigure(1);
+LFFigure(1);
 cla
 hold on
 
@@ -54,7 +67,7 @@ for( t = 1:NFrames )
     SIdx = round(SVal);
     TIdx = round(TVal);
   
-	sfigure(1);
+	LFFigure(1);
 	plot(SVal,TVal,'r.');
 	plot(SIdx,TIdx,'b.');
 	drawnow
