@@ -66,7 +66,7 @@ for( iSet = 1:length(Sets) )
     for( iMethod = 1:length(Methods) )
         M = Methods{iMethod};
         MP = [P, '_', regexprep( M, '[^A-Za-z0-9]', '' )];
-        Results{end+1} = LFTestRecord( [MP, '_Calibrate'], @() Calibrate( WD, Set, M ) );
+        Results{end+1} = LFTestRecord( [MP, '_Calibrate'], @() Calibrate( WD, Set, M, GroupConfig.PaperCalOptions ) );
         Results{end+1} = LFTestRecord( [MP, '_PoseEval'], @() PoseEval( WD, Set, M ) );
         Results{end+1} = LFTestRecord( [MP, '_Rectify'], @() Rectify( WD, Set, M ) );
     end
@@ -225,11 +225,15 @@ Out.First = load( fullfile( Decoded(1).folder, Decoded(1).name ) );
 end
 
 %---------------------------------------------------------------------------------------------------
-function Out = Calibrate( WD, Set, Method )
+function Out = Calibrate( WD, Set, Method, Overrides )
 RequireMethod( WD, Method );
 P = Paths( WD, Set, MethodPipeline( Method ), Method );
 CalOptions = LFReadMetadata( fullfile( WD, 'CalOptions.json' ) );
 CalOptions = SetupMethod( Method, CalOptions );
+F = fieldnames( Overrides );
+for( i = 1:length(F) )
+    CalOptions.(F{i}) = Overrides.(F{i});
+end
 FileOptions.WorkingPath = P.Cal;
 LFUtilCalLensletCam( P.Decoded, CalOptions, FileOptions );
 CalInfo = LFReadMetadata( fullfile( P.Cal, 'CalInfo.json' ) );

@@ -30,6 +30,8 @@
 %         .PaperSets : calibration sets for the PaperCal group, default {} meaning F01-6.5mm, and
 %                      B01-16mm at the 'full' level
 %      .PaperMethods : methods for the PaperCal group, default {'HD', 'TL', 'PC-RT', 'PC-4D'}
+%   .PaperCalOptions : struct of CalOptions fields that override the PaperCal group's settings,
+%                      e.g. struct('NumIterations', 1); default struct()
 %            .Level  : 'quick' or 'full', default 'full'
 %           .Groups  : cell array of group names to run, default all, see LFTestGroups
 %       .NumThreads  : maximum computational threads per Matlab process, default 4
@@ -59,6 +61,7 @@ Config.ApplyPatches = true;   % test-only fixes for old versions, see Tests/Patc
 Config.AddonPaths = {};
 Config.PaperSets = {};
 Config.PaperMethods = {'HD', 'TL', 'PC-RT', 'PC-4D'};
+Config.PaperCalOptions = struct();
 Config.GantryPath = '';
 Config.LytroArchivePath = '';
 Config.Level = 'full';
