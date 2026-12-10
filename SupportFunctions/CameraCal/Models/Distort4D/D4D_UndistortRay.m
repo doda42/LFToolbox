@@ -1,4 +1,7 @@
 function Ray = D4D_UndistortRay( Ray, CameraModel,CalOptions)
+    if( isempty(CameraModel.Distortion) )
+        return;  % no distortion estimate yet, e.g. straight after initialisation
+    end
     % Unpack parameters
     CalOptions = LFDefaultField( 'CalOptions', 'NInverse_Distortion_Iters', 3 );
     % Normalised Radial Offsets for Radial distortion 
