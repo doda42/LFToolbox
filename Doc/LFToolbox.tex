@@ -924,12 +924,12 @@ Because the lenslet grid model forms part of the calibration, it is crucial that
 
 \subsection{Rectification Results}
 
-Finding the ray to which a light field sample corresponds in an \emph{unrectified} light field is relatively complex, requiring application of both the intrinsic matrix and distortion model.  Once a light field is rectified, however, the \emph{rectified} light field's intrinsic matrix directly relates samples to rays, as in $\vect{\phi} = \mat{H} \vect{n}$.  The rectified intrinsic matrix is saved in each rectified light field as \SymbolText{RectOptions.RectCamIntrinsicsH}.
+Finding the ray to which a light field sample corresponds in an \emph{unrectified} light field is relatively complex, requiring application of both the intrinsic matrix and distortion model.  Once a light field is rectified, however, the \emph{rectified} light field's intrinsic matrix directly relates samples to rays, as in $\vect{\phi} = \mat{H} \vect{n}$.  The rectified intrinsic matrix is saved in each rectified light field as \SymbolText{RectOptions.RectCameraModel.EstCamIntrinsicsH}.
 
 As a simple example, for the small calibration example dataset,
 \begin{Verbatim}
 n = [1,1,1,1,1]';
-p = RectOptions.RectCamIntrinsicsH * n;
+p = RectOptions.RectCameraModel.EstCamIntrinsicsH * n;
 \end{Verbatim}
 
 Results in the ray $p = \trans{[0.0015,0.0015, -0.34,-0.34, 1]}$. Similarly,\\ $n = [5,5,190.5,190.5,1]'$ yields the ray $p = \trans{[0,0,0,0,1]}$, because this $n$ corresponds to the center of the sampled light field (recall the light field size is $9 \times 9 \times 380 \times 380$), and so corresponds to the central ray.
@@ -937,7 +937,7 @@ Results in the ray $p = \trans{[0.0015,0.0015, -0.34,-0.34, 1]}$. Similarly,\\ $
 
 \subsection{Controlling Rectification}
 
-Rectification accepts as an optional parameter the desired intrinsics of the rectified light field -- i.e.\ you can specify the value you want in \SymbolText{RectOptions.RectCamIntrinsicsH}.  By default the calibrated intrinsic matrix takes on a conservative value yielding square pixels in $s,t$ and in $u,v$.  You may wish to change this if, for example, non-square pixels are desired.
+Rectification accepts as an optional parameter the desired intrinsics of the rectified light field -- i.e.\ you can specify the value you want in \SymbolText{RectOptions.RectCameraModel.EstCamIntrinsicsH}.  By default the calibrated intrinsic matrix takes on a conservative value yielding square pixels in $s,t$ and in $u,v$.  You may wish to change this if, for example, non-square pixels are desired.
 
 \CiteFunc{LFCalDispRectIntrinsics} is a helper function for building this matrix. The recommended usage pattern is to load a light field, call \CiteFunc{LFCalDispRectIntrinsics} once to set up the default intrinsic matrix, manipulate the matrix, then visualize the manipulated sampling pattern prior to employing it in one or more rectification calls.  Assuming \SymbolText{IMG\_001} has been decoded but not rectified, a typical process might look like this:
 \begin{Verbatim}
@@ -949,10 +949,10 @@ this loads the light field then sets up the default intrinsic matrix, generating
 
 If we wanted to sample closer to the horizontal $u$ edges of this light field and work with non-square pixels, we could increase $\mat{H}(3,3)$, as in:
 \begin{Verbatim}
-RectOptions.RectCamIntrinsicsH(3,3) = ...
-  1.1 * RectOptions.RectCamIntrinsicsH(3,3);
-RectOptions.RectCamIntrinsicsH = LFRecenterIntrinsics( ...
-  RectOptions.RectCamIntrinsicsH, size(LF) );
+RectOptions.RectCameraModel.EstCamIntrinsicsH(3,3) = ...
+  1.1 * RectOptions.RectCameraModel.EstCamIntrinsicsH(3,3);
+RectOptions.RectCameraModel.EstCamIntrinsicsH = LFRecenterIntrinsics( ...
+  RectOptions.RectCameraModel.EstCamIntrinsicsH, size(LF) );
 LFCalDispRectIntrinsics( LF, LFMetadata, RectOptions );
 \end{Verbatim}
 This increases the extent of the samples along $u$, then re-centers the sampling via \CiteFunc{LFRecenterIntrinsics}, then displays the resulting sampling pattern, as shown in Fig.~\ref{fig_AdjustRectIntrinsic}.
