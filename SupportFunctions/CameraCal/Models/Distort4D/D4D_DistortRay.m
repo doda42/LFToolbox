@@ -1,4 +1,4 @@
- function Ray = D4D_DistortRay( Ray, Ray_MLA, CameraModel, CalOptions)
+function Ray = D4D_DistortRay( Ray, CameraModel, CalOptions )
     if( ~isempty(CameraModel.Distortion)  )
         % Normalised Radial Offsets for Radial distortion 
         if any(strcmp(CalOptions.DistortionModel.ModelsToOpt,'cen'))
