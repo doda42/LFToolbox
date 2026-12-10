@@ -22,7 +22,7 @@
 %          size in s and t coordinated is determined by 'OutputSize'
 %          argument.
 
-function LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel)
+function LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel,BlackLevel,DemosaicOrder)
 
     
     IVec = -floor((OutputSize(1)-1)/2):floor((OutputSize(1)-1)/2); % i,j samples to interpolate out; 0,0 is center of lenslet
@@ -30,7 +30,7 @@ function LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel)
 
     %---Normalise image intensity---
     fprintf('Devignetting... ')
-    LFRaw = LFRaw - 32;
+    LFRaw = LFRaw - BlackLevel;
     LFRaw = LFConvertToFloat(LFRaw);
     LFRaw = LFRaw ./ max(LFRaw(:)); % todo!
     LFRaw = min(1,LFRaw); % clips
@@ -38,7 +38,7 @@ function LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel)
     %---Demosiac image---
     LFRaw = round(LFRaw * 2^16);
     LFRaw = cast(LFRaw,'uint16');
-    LFRaw = demosaic(LFRaw, 'grbg');
+    LFRaw = demosaic(LFRaw, DemosaicOrder);
     LFRaw = LFConvertToFloat(LFRaw);
    
     % --- Decode image---

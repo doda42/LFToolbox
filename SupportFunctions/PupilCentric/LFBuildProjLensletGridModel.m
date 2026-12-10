@@ -54,6 +54,22 @@
 % D.Palmer added to codebase 2025. For details refer: 'Principals and Pupils of ...
 % Lenslet-Based Light Field Camera Calibration'
 function LensletGridModel = LFBuildProjLensletGridModel( WhiteImage, WhiteImageMetadata, GridModelOptions )
+
+ValidXPmethods = {'singleGradient', 'dualGradient', 'metadata'};
+if( ~isfield( GridModelOptions, 'XPmethod' ) || ~any( strcmp( GridModelOptions.XPmethod, ValidXPmethods ) ) )
+	error( 'LFBuildProjLensletGridModel: GridModelOptions.XPmethod must be one of: %s', strjoin( ValidXPmethods, ', ' ) );
+end
+
+%---Sensor black level and Bayer order, for decoding the white image when finding the exit pupil---
+BlackLevel = WhiteImageMetadata.image.rawDetails.pixelFormat.black.gr;
+switch( WhiteImageMetadata.camera.model )
+	case 'F01'
+		DemosaicOrder = 'bggr';
+	case 'B01'
+		DemosaicOrder = 'grbg';
+	otherwise
+		error( 'LFBuildProjLensletGridModel: unrecognised camera model %s', WhiteImageMetadata.camera.model );
+end
 %---Initialise using non-projected centre distance from metadata
 LensletGridModel = LFBuildLensletGridModel( WhiteImage, WhiteImageMetadata, GridModelOptions );
  
@@ -78,6 +94,6 @@ LensletGridModel.XPzMeta = WhiteImageMetadata.devices.lens.exitPupilOffset.z;
 LensletGridModel.Du = WhiteImageMetadata.devices.mla.sensorOffset.z;
 LensletGridModel.XPmethod = GridModelOptions.XPmethod;
 % Find exit pupil gradient
-LensletGridModel = LFFindExitPupil( WhiteImage, GridCoords, LensletGridModel );
+LensletGridModel = LFFindExitPupil( WhiteImage, GridCoords, LensletGridModel, BlackLevel, DemosaicOrder );
 end
 

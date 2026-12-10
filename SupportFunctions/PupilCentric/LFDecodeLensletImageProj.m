@@ -14,7 +14,9 @@ function [LF, LFWeight, DecodeOptions, LFRaw] = LFDecodeLensletImageProj( Lensle
 
 
 %---Tweakables---
-DecodeOptions = LFDefaultField( 'DecodeOptions', 'DehexMethod', 'compact' ); %'fast', 'triangulation', 'barycentric', 'none'
+DecodeOptions = LFDefaultField( 'DecodeOptions', 'DehexMethod', 'compact' ); % only 'compact' is supported
+% LevelLimits come from the light field's metadata via LFLytroDecodeImage; this default is a failsafe, as in LFDecodeLensletImageDirect
+DecodeOptions = LFDefaultField( 'DecodeOptions', 'LevelLimits', [min(WhiteImg(:)), max(WhiteImg(:))] );
 % todo[refactor]: accept a Precision parameter, 'single' or 'double'
 
 
@@ -25,10 +27,11 @@ JVec = IVec;
 %---Devignette image---
 
 fprintf('Devignetting... ');
-WhiteImg = WhiteImg - 32;
+BlackLevel = DecodeOptions.LevelLimits(1);  % sensor black level, from the light field's metadata
+WhiteImg = WhiteImg - BlackLevel;
 WhiteImg = LFConvertToFloat(WhiteImg);
 LFRaw = LensletImage;
-LFRaw = LFRaw - 32;
+LFRaw = LFRaw - BlackLevel;
 LFRaw = LFConvertToFloat(LFRaw);
 LFRaw = LFRaw ./ WhiteImg;
 LFRaw = round(LFRaw * 2^16);
@@ -98,35 +101,8 @@ switch( lower(DecodeOptions.DehexMethod) )
 		Interpolant.ExtrapolationMethod = 'nearest';
 		SliceShifted = Interpolant( {1:size(Slice,1), 1:size(Slice,2), 1:size(Slice,3), -0.5+ (1:size(Slice,4)), 1:4} );
 		LF(:,:,ShiftRow:2:end,:,:) = SliceShifted;
-	case 'lossless'
-		% space-unfriendly version, keeps all freq content but uses 2x memory
-		% Just use convolution to fill in the blanks
-		% NOTE: Find a memory effective way of working with LF / LF2
-		DecodeOptions.DecodeAspect = 2*sqrt(3)/2;
-		
-		ShiftRow = LensletGridModel.FirstPosShiftRow;
-		UnshiftRow = max(1,(ShiftRow-1));
-		
-		SSlice = LF(:,:,ShiftRow:2:end,:,:);
-		USlice = LF(:,:,UnshiftRow:2:end,:,:);
-		
-		LF2 = zeros([LFSize(1:3), size(SSlice,4)*2, LFSize(5)], 'like', LF);
-		LF2(:,:,ShiftRow:2:end,2:2:end,:) = SSlice;
-		LF2(:,:,UnshiftRow:2:end,1:2:end,:) = USlice;
-		
-		w = zeros(size(LF2(:,:,:,:,1)), 'single');
-		w(:,:,ShiftRow:2:end,2:2:end,:) = 1;
-		w(:,:,UnshiftRow:2:end,1:2:end,:) = 1;
-		LF2(:,:,:,:,4) = w;
-		
-		h = ones(1,1,1,3,1);
-		C = convn(LF2,h,'same');
-		LF2 = C./C(:,:,:,:,4);
-        LF = LF2;
-        clear LF2
-        
 	otherwise
-		warning('Unrecognized dehex method');
+		error('LFDecodeLensletImageProj: unrecognised DehexMethod ''%s''; only ''compact'' is supported', DecodeOptions.DehexMethod);
 end
 fprintf(' done\n');
 deHexTime = toc(deHexTime)

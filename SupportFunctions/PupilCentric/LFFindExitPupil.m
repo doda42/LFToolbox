@@ -1,6 +1,6 @@
 %todo doc
 
-function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridModel)
+function [LensletGridModel] = LFFindExitPupil(LFRaw, GridCoords, LensletGridModel, BlackLevel, DemosaicOrder)
 
 % Finds exit pupil gradient from Lytro white image for use with Pupil
 % Centric calibration model and decode
@@ -14,7 +14,7 @@ if ~strcmp(LensletGridModel.XPmethod,'metadata')
     
     %---Perform ortho decode, use oversize (s,t) to find vignetting pattern
     OutputSize = [LensletGridModel.decodeSizeST + 2,LensletGridModel.decodeSizeST + 2];
-    LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel);
+    LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel,BlackLevel,DemosaicOrder);
     
     %% Find gradient of XP in EPI
     
