@@ -1,30 +1,32 @@
-% This Function decodes a RAW lightfield into 4D using a regular orthogonal
-% grid of lenslet centres. The extent of the angular samples of the output
-% lightfield is specified.
+% LFDecodeOrtho - decode a white image on the unprojected lenslet grid, for finding the exit pupil
+%
+% Usage:
+%     LF = LFDecodeOrtho( LFRaw, OutputSize, GridCoords, LensletGridModel, BlackLevel, DemosaicOrder )
+%
+% Used by LFFindExitPupil. Decodes a raw white image to 4D, sampling OutputSize s,t samples around
+% each lenslet centre in GridCoords, then dehexes by shifting alternate rows.
+%
+% Inputs:
+%     LFRaw : raw white image
+%     OutputSize : number of t and s samples, odd
+%     GridCoords : lenslet centres in pixels, as built by LFBuildHexGrid; top left is 1,1
+%     LensletGridModel : lenslet grid model, for UMax, VMax and FirstPosShiftRow
+%     BlackLevel, DemosaicOrder : sensor black level and Bayer order, from the metadata
+%
+% Output:
+%     LF : light field, index order [t,s,v,u,c]
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFFindExitPupil, LFDecodeLensletImageProj
 
-
-% DEV NOTES: 
-% 1. Variable decode size functionality could be incorporated into
-%    standard function to allow for all decodes. If so, default paramters
-%    should be included.
-%  
-% 2. Parsing should be added to accept only odd sized integers as decode size
-
-
-
-% INPUTS: LFRaw - Bayer Mosiacked RGB 2D x 1 channel images
-%       OutputSize - Size in odd integer (s,t) samples of desired output lightfield. Spatial extents (u,v) set by grid
-%       GridCoords - 2D vector of calculated lenslet centre coordinates
-%                   in RAW pixels. Coordinate system: Top Left = 1,1
-%       LensletGridModel - Lenslet grid metadata including offsets,
-%                   rotations and centre spacings
-% OUTPUTS: LF - 4D light field as array (T,S,V,U,n) of n colour channels.
-%          size in s and t coordinated is determined by 'OutputSize'
-%          argument.
+% Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% Pupil-centric camera model, 2021-2025, Doug Palmer
+% 2026: black level and Bayer order from the metadata, previously 32 and 'grbg' for every camera
 
 function LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel,BlackLevel,DemosaicOrder)
 
-    
+
     IVec = -floor((OutputSize(1)-1)/2):floor((OutputSize(1)-1)/2); % i,j samples to interpolate out; 0,0 is center of lenslet
     JVec = -floor((OutputSize(2)-1)/2):floor((OutputSize(2)-1)/2);
 
@@ -35,12 +37,12 @@ function LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel,BlackLe
     LFRaw = LFRaw ./ max(LFRaw(:)); % todo!
     LFRaw = min(1,LFRaw); % clips
 
-    %---Demosiac image---
+    %---Demosaic image---
     LFRaw = round(LFRaw * 2^16);
     LFRaw = cast(LFRaw,'uint16');
     LFRaw = demosaic(LFRaw, DemosaicOrder);
     LFRaw = LFConvertToFloat(LFRaw);
-   
+
     % --- Decode image---
     %---interp by shifting around individual lenslet images---
     KVec = 1:LensletGridModel.UMax;
@@ -56,9 +58,9 @@ function LF = LFDecodeOrtho(LFRaw,OutputSize,GridCoords,LensletGridModel,BlackLe
 
     fprintf('\nDecoding to 4D...');
 
-    for KIdx = 1:length(KVec) 
+    for KIdx = 1:length(KVec)
         Kgoal = KVec(KIdx);
-        for LIdx = 1:length(LVec) 
+        for LIdx = 1:length(LVec)
             Lgoal = LVec(LIdx);
 
             CurGridCoord = GridCoords( Lgoal, Kgoal, : );

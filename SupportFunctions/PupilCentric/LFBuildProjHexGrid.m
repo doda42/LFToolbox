@@ -1,34 +1,40 @@
-% This function creates a 2D grid of lenslet centre locations in X,Y to use in subsequent 4D decode procedure
-% INPUTS: LensletGridModel - Structure containing estimates of grid model
-% parameters
-% OUTPUTS: projCoords - As above but with radially projected centres for
-%                       use in Pupil Centric calibration model.
+% LFBuildProjHexGrid - lenslet centres projected from the exit pupil, for the pupil-centric model
+%
+% Usage:
+%     GridCoords = LFBuildProjHexGrid( LensletGridModel )
+%
+% Grid builder for white image processing and decoding with the pupil-centric model, selected with
+% GridModelOptions.Fn_GridBuilder = 'LFBuildProjHexGrid'. Builds the hexagonal grid of lenslet
+% centres as LFBuildHexGrid does, then scales it about the grid's centre by the exit pupil gradients
+% LensletGridModel.XPgradH and .XPgradV: each lenslet image is centred where the line from the exit
+% pupil through the lenslet meets the sensor.
+%
+% Output GridCoords is VMax x UMax x 2, as for LFBuildHexGrid.
+%
+% The projection centre is taken as half the grid's extent, an approximation to the principal point;
+% the resulting offset is of order 1e-3 pixels.
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFBuildHexGrid, LFBuildProjLensletGridModel, LFDecodeLensletImageProj
 
+% Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% Pupil-centric camera model, 2021-2025, Doug Palmer
+% 2026: builds on LFBuildHexGrid rather than copying it
 
-function [projCoords] = LFBuildProjHexGrid( LensletGridModel)
-ToOffset = eye(3);
-ToOffset(1:2,3) = [LensletGridModel.HOffset, LensletGridModel.VOffset];
+function GridCoords = LFBuildProjHexGrid( LensletGridModel )
 
-R = ToOffset * LFRotz(LensletGridModel.Rot);
+OrthoCoords = LFBuildHexGrid( LensletGridModel );
+OrthoCoords = reshape( OrthoCoords, [], 2 );
 
-[vv,uu] = ndgrid((0:LensletGridModel.VMax-1).*LensletGridModel.VSpacing, (0:LensletGridModel.UMax-1).*LensletGridModel.HSpacing);
+% Projection per pixel, from the exit pupil gradients in lenslets per pixel
+DeltaJ = 1/(LensletGridModel.XPgradV * LensletGridModel.VSpacing);
+DeltaI = 1/(LensletGridModel.XPgradH * LensletGridModel.HSpacing);
 
-uu(LensletGridModel.FirstPosShiftRow:2:end,:) = uu(LensletGridModel.FirstPosShiftRow:2:end,:) + 0.5.*LensletGridModel.HSpacing;
+GridCentre = (OrthoCoords(end,:) - OrthoCoords(1,:))./2;
 
-orthoCoords = [uu(:), vv(:), ones(numel(vv),1)];
-orthoCoords = (R*orthoCoords')';
-% Calculate absolute projection (px/px) from dL/dJ gradient XPgrad
-% (microlens / px)
-deltaJ = 1/(LensletGridModel.XPgradV * LensletGridModel.VSpacing);
-deltaI = 1/(LensletGridModel.XPgradH * LensletGridModel.HSpacing);
+ProjCoords(:,1) = OrthoCoords(:,1) + (DeltaI * (OrthoCoords(:,1) - GridCentre(1)));
+ProjCoords(:,2) = OrthoCoords(:,2) + (DeltaJ * (OrthoCoords(:,2) - GridCentre(2)));
 
-% Find centre of projection - assumed to be centre of sensor
-GridCentre = (orthoCoords(end,:) - orthoCoords(1,:))./2;
-
-% Apply projection to grid centres
-projCoords(:,1) = orthoCoords(:,1) + (deltaI * (orthoCoords(:,1) - GridCentre(1)));
-projCoords(:,2) = orthoCoords(:,2) + (deltaJ * (orthoCoords(:,2) - GridCentre(2)));
-
-projCoords = reshape(projCoords(:,1:2), [LensletGridModel.VMax,LensletGridModel.UMax,2]);
-
+GridCoords = reshape( ProjCoords, [LensletGridModel.VMax, LensletGridModel.UMax, 2] );
 end

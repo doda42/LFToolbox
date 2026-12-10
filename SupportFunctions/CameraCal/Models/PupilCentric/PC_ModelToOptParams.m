@@ -1,6 +1,22 @@
-%---------------------------------------------------------------------------------------------------
+% PC_ModelToOptParams - pack poses and pupil-centric camera parameters for optimisation
+%
+% Usage:
+%     [OptParams0, ParamsInfo, JacobSensitivity] = PC_ModelToOptParams( EstCamPosesV, CameraModel, CalOptions )
+%
+%
+% Camera model hook, set up by LFSetupCalModel; the inverse of PC_OptParamsToModel. Optimises the
+% physical parameters Csx, Csy, Cux, Cuy, Dm, Fm, Du, XPgradH, XPgradV, scaled by
+% CalOptions.OptParamsScale, and the distortion parameters CalOptions.DistortionParamsToOpt.
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: PC_OptParamsToModel, PC_OptParamsInit, LFSetupCalModel, LFUtilCalLensletCam, LFCalRefine
+
+% Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% Pupil-centric camera model, 2021-2025, Doug Palmer
+
 function [OptParams0, ParamsInfo, JacobSensitivity] = ...
-	PC_ModelToOptParams( EstCamPosesV, CameraModel, CalOptions )
+    PC_ModelToOptParams( EstCamPosesV, CameraModel, CalOptions )
 % This makes use of FlattenStruct to reversibly flatten all params into a single array.
 % It also applies the same process to a sensitivity list, to facilitate building a Jacobian
 % Sparisty matrix.
@@ -14,13 +30,12 @@ function [OptParams0, ParamsInfo, JacobSensitivity] = ...
 P.EstCamPosesV = EstCamPosesV;
 J.EstCamPosesV = zeros(size(EstCamPosesV));
 for( i=1:CalOptions.NPoses )
-	J.EstCamPosesV(i,:) = i;
+    J.EstCamPosesV(i,:) = i;
 end
 B.EstCamPosesV = [-inf;inf] .* ones(1,numel(P.EstCamPosesV));
 
 % Subset physical params to optimise
 PP = CameraModel.PhysicalParams;
-% DEV NOTE: We may not wish to optimise the full set of parameters, use bounds to control.
 
 OptParams = [PP.Csx, PP.Csy,PP.Cux,PP.Cuy,PP.Dm,PP.Fm, PP.Du, PP.XPgradH, PP.XPgradV];
 OptParams = OptParams .* CalOptions.OptParamsScale;  % bring values to similar scale

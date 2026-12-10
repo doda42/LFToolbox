@@ -1,6 +1,22 @@
-%---------------------------------------------------------------------------------------------------
+% PC_OptParamsToModel - unpack optimised parameters into poses and a pupil-centric camera model
+%
+% Usage:
+%     [EstCamPosesV, CameraModel] = PC_OptParamsToModel( Params, CalOptions, ParamsInfo )
+%
+%
+% Camera model hook, set up by LFSetupCalModel; the inverse of PC_ModelToOptParams. Rebuilds the
+% intrinsic matrices with PC_PhysicalParamsToIntrins.
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: PC_ModelToOptParams, PC_PhysicalParamsToIntrins, LFSetupCalModel, LFUtilCalLensletCam, LFCalRefine
+
+% Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% Pupil-centric camera model, 2021-2025, Doug Palmer
+% 2026: distortion normaliser no longer recomputed on every objective evaluation
+
 function [EstCamPosesV, CameraModel] = ...
-	PC_OptParamsToModel( Params, CalOptions, ParamsInfo )
+    PC_OptParamsToModel( Params, CalOptions, ParamsInfo )
 
 P = UnflattenStruct(Params, ParamsInfo);
 EstCamPosesV = P.EstCamPosesV;
@@ -8,7 +24,6 @@ EstCamPosesV = P.EstCamPosesV;
 CameraModel = CalOptions.PreviousCameraModel;
 CameraModel.Distortion(CalOptions.DistortionParamsToOpt) = P.DistortParams;
 
-% DEV NOTE: Matlab implementation of LM allows for expected scaling values
 OptParams = P.PtoOpt ./ CalOptions.OptParamsScale;  % bring values to similar scale
 OptParams = num2cell(OptParams);
 
