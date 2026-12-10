@@ -5,8 +5,8 @@
 %
 %
 % Camera model hook, set up by LFSetupCalModel and called by LFCalRefine at the start of each pass.
-% The first pass (CalOptions.Iteration 1) fits without distortion; later passes add the distortion
-% model, whose normalising radii CameraModel.NormTerm are fixed when distortion is first fitted.
+% Every pass fits the intrinsics and distortion together. The distortion model's normalising radii
+% CameraModel.NormTerm are fixed from the initial intrinsics, at the start of the first pass.
 %
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
 % See also: PC_ModelToOptParams, LFSetupCalModel, LFUtilCalLensletCam, LFCalRefine
@@ -14,22 +14,16 @@
 % Copyright (c) 2013-2020 Donald G. Dansereau
 %
 % Pupil-centric camera model, 2021-2025, Doug Palmer
-% 2026: intrinsics first, then distortion; distortion normaliser fixed when distortion is first fitted
+% 2026: distortion normaliser fixed at the start of calibration rather than recomputed every step
 
 function [CalOptions, CameraModel] = PC_OptParamsInit( CameraModel, CalOptions )
 
-% The first pass fits the intrinsics without distortion, later passes add distortion
-switch( CalOptions.Iteration )
-    case 1
-        CalOptions.DistortionParamsToOpt = [];
-        CameraModel.Distortion = [];
-    otherwise
-        if( isempty( CameraModel.Distortion ) )
-            CameraModel.NormTerm = DistortionNormTerm( CameraModel );
-        end
-        % Call the distortion model's init function
-        [CameraModel, CalOptions] = feval( CalOptions.Fn_DistortInit, CameraModel, CalOptions );
+% Intrinsics and distortion are fitted together: fitting the intrinsics first leaves the 4D
+% distortion model stuck in a poor solution on some sets
+if( isempty( CameraModel.Distortion ) )
+    CameraModel.NormTerm = DistortionNormTerm( CameraModel );
 end
+[CameraModel, CalOptions] = feval( CalOptions.Fn_DistortInit, CameraModel, CalOptions );
 
 fprintf('    Distortion: ');
 disp( CalOptions.DistortionParamsToOpt );
@@ -57,7 +51,7 @@ end
 %---------------------------------------------------------------------------------------------------
 % Radii that normalise ray positions in the distortion model: where the ray through the far corner
 % sample, index [i,j,k,l] = LFSize, crosses the entrance pupil and the microlens array. Computed once,
-% from the intrinsics when distortion is first fitted, so the distortion coefficients keep their
+% from the initial intrinsics, so the distortion coefficients keep their
 % meaning while the intrinsics are optimised.
 function NormTerm = DistortionNormTerm( CameraModel )
 [EstCamIntrinsicsH, EstInterIntrinsicsH] = PC_PhysicalParamsToIntrins( CameraModel.PhysicalParams );

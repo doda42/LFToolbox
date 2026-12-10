@@ -66,9 +66,10 @@
 %                              This corresponds to Matlab's lsqnonlin option `TolFun'. The default
 %                              value of 0 is set within the LFCalRefine function, and means the
 %                              optimization never terminates based on this criterion.
-%             .NumIterations : refinement passes; default set by the camera model: 2 for ThinLens and
-%                             PupilCentric (without distortion, then adding distortion), 3 for HDirect
-%                             (without distortion, adding distortion, refining, as in v0.5)
+%             .NumIterations : refinement passes; default set by the camera model: 2 for ThinLens
+%                             (without distortion, then adding distortion), 3 for HDirect (without
+%                             distortion, adding distortion, refining, as in v0.5), 1 for PupilCentric
+%                             (intrinsics and distortion together)
 %                     .Fn_* : camera and distortion model functions, set up by LFSetupCalModel. If
 %                             not set up, the ThinLens camera model with 2DWithBias distortion is
 %                             used. For the v0.5 model call

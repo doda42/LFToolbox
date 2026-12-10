@@ -42,8 +42,9 @@ switch( CameraModel )
 		CalOptions.Fn_ObsToRay = @PC_ObsToRay;
 		CalOptions.Fn_RayToObs = @PC_RayToObs;
 		CalOptions.Fn_DefaultRectCamera = @PC_DefaultRectCamera;
-		% without distortion, then adding distortion
-		CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 2 );
+		% one pass fitting intrinsics and distortion together; fitting the intrinsics first leaves the
+		% 4D distortion model stuck in a poor solution on some sets
+		CalOptions = LFDefaultField( 'CalOptions', 'NumIterations', 1 );
 
 	otherwise
 		error('Unrecognised camera model name');
