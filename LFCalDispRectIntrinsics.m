@@ -77,12 +77,8 @@ u_in=cast(1:10:LFSize(4), RectOptions.Precision);
 [tt,ss,vv,uu] = ndgrid(t_in,s_in,v_in,u_in);
 InterpIdx = [ss(:)'; tt(:)'; uu(:)'; vv(:)'; ones(size(ss(:)'))];
 
-%---Convert the index of the desired ray to a ray representation using the desired camera's model---
-Ray = feval(CalInfo.CalOptions.Fn_ObsToRay, InterpIdx, RectOptions.RectCameraModel, CalInfo.CalOptions );
-
-%---Now find the actual observation that corresponds to the desired ray---
-InterpIdx = feval( CalInfo.CalOptions.Fn_RayToObs, Ray, CalInfo.CameraModel, CalInfo.CalOptions );
-InterpIdx = InterpIdx(1:4,:); % drop homogeneous coordinates
+%---Find where each desired sample was measured---
+InterpIdx = LFMapRectifiedToMeasured( InterpIdx, CalInfo, RectOptions );
 
 InterpIdx = round(double(InterpIdx));
 PaintVal = cast(double(max(LF(:))).*PaintColour, 'like', LF);

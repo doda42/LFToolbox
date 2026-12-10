@@ -41,6 +41,7 @@
 %   LFCalRectifyLF            - rectify a light field using a calibrated camera model, called as part of LFUtilDecodeLytroFolder
 %   LFCalDispRectIntrinsics   - Visualize sampling pattern resulting from a prescribed intrinsic matrix
 %   LFRecenterIntrinsics      - Recenter a light field intrinsic matrix
+%   LFMapRectifiedToMeasured  - map sample indices in a rectified light field to the measured light field
 %   LFCalDispEstPoses         - Visualize pose estimates associated with a calibration info file
 % 
 % Building Filters

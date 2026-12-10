@@ -934,6 +934,12 @@ p = RectOptions.RectCameraModel.EstCamIntrinsicsH * n;
 
 Results in the ray $p = \trans{[0.0015,0.0015, -0.34,-0.34, 1]}$. Similarly,\\ $n = [5,5,190.5,190.5,1]'$ yields the ray $p = \trans{[0,0,0,0,1]}$, because this $n$ corresponds to the center of the sampled light field (recall the light field size is $9 \times 9 \times 380 \times 380$), and so corresponds to the central ray.
 
+To go the other way, from a sample of the rectified light field to where it was measured in the unrectified light field, use \SymbolText{LFMapRectifiedToMeasured}. This applies the calibrated camera model including distortion, as rectification does, and is useful for example to find which lenslets and pixels a rectified view draws on:
+\begin{Verbatim}
+CalInfo = LFFindCalInfo( LFMetadata, RectOptions );
+m = LFMapRectifiedToMeasured( n, CalInfo, RectOptions );
+\end{Verbatim}
+
 
 \subsection{Controlling Rectification}
 

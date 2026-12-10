@@ -58,7 +58,8 @@
 % See also: LFCalDispRectIntrinsics, LFUtilCalLensletCam, LFUtilDecodeLytroFolder, LFUtilProcessWhiteImages
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
-% 2026: rectified camera set up by LFRectCameraSetup; v0.5 RectCamIntrinsicsH accepted
+% 2026: rectified camera set up by LFRectCameraSetup; v0.5 RectCamIntrinsicsH accepted; mapping by
+% LFMapRectifiedToMeasured
 
 function [LF, RectOptions] = LFCalRectifyLF( LF, CalInfo, RectOptions )
 
@@ -95,13 +96,9 @@ for( UStart = 1:UBlkSize:LFSize(4) )
     DestSize = size(tt);
     clear tt ss vv uu
 
-	%---Convert the index of the desired ray to a ray representation using the desired camera's model---
-	Ray = feval(CalInfo.CalOptions.Fn_ObsToRay, InterpIdx, RectOptions.RectCameraModel, CalInfo.CalOptions );
-	
-	%---Now find the actual observation that corresponds to the desired ray---
+	%---Find where each desired sample was measured---
 	% todo[optimization]: The variable InterpIdx could be precomputed and saved with the calibration
-	InterpIdx = feval( CalInfo.CalOptions.Fn_RayToObs, Ray, CalInfo.CameraModel, CalInfo.CalOptions );
-	InterpIdx = InterpIdx(1:4,:); % drop homogeneous coordinates
+	InterpIdx = LFMapRectifiedToMeasured( InterpIdx, CalInfo, RectOptions );
     
     for( ColChan = 1:NChans )
         % todo[optimization]: use a weighted interpolation scheme to exploit the weight channel
