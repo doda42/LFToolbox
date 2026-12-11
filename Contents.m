@@ -22,6 +22,7 @@
 %   LFFigure                  - Create a figure window without stealing focus
 % 
 % File IO
+%   LFRead                    - load a light field saved as a .mat or ESLF file
 %   LFReadESLF                - Read ESLF-encoded light fields
 %   LFWriteESLF               - LFWriteESLF.m - Write ESLF-encoded light fields
 %   LFWriteGifAnim            - write an animated GIF of a light field following a circular path
@@ -34,6 +35,7 @@
 %   LFFindFilesRecursive      - Recursively searches a folder for files matching one or more patterns
 %   LFReadLFP                 - Load a lytro LFP / LFR file
 %   LFReadRaw                 - Reads 8, 10, 12 and 16-bit raw image files
+%   LFReadHotPixels           - read a Lytro hot pixel file, used by the HotPixelCorrect decode option
 % 
 % Calibration and Rectification
 %   LFUtilCalLensletCam       - calibrate a lenslet-based light field camera
