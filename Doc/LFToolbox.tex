@@ -115,10 +115,10 @@ The complementary LiFF light field feature toolbox is here: \url{http://dgd.visi
 For a complete list, see CHANGELOG.txt. v0.6 highlights:
 \begin{itemize}[leftmargin=2.8em,itemsep=0em,rightmargin=0.5cm]
 \item Calibration with a choice of camera models: \SymbolText{ThinLens}, the new default, suits a wider range of cameras including the Lytro Illum; \SymbolText{PupilCentric}, from [3], models the main lens pupils and 4D distortion; \SymbolText{HDirect} is the v0.5 model. See Sect.~\ref{sect_CameraModels}
-\item Calibrations can be checked against independently measured target poses, see \CiteFunc{LFUtilEvalCalPoses} and Sect.~\ref{sect_EvalPoses}
+\item Calibrations can be checked against independently measured target poses, see \CiteFunc{LFUtilEvalCalPoses} and Sect.~\ref{sect_EvalPoses}; \CiteFunc{LFDemoCalibration} runs every step of a calibration on the dataset of [3], see Sect.~\ref{sect_DemoCalibration}
 \item Decoding: optional weighted demosaicing and interpolation, better colour and exposure handling, recovery of saturated highlights, hot pixel correction, and barycentric and interpolation-free resampling, see Sect.~\ref{sect_DecodeOptions}
 \item Decoded light fields can be saved as compact 8-bit ESLF files, and processing can write to a separate output folder, leaving inputs untouched
-\item New demos \CiteFunc{LFDemoQuickTour}, \CiteFunc{LFDemoDepth} and \CiteFunc{LFDemoParallelViews}; new functions \CiteFunc{LFFiltOverlapAdd}, \CiteFunc{LFWriteGifAnim}, \CiteFunc{LFWriteAnimFrames}, \CiteFunc{LFMapRectifiedToMeasured}, \CiteFunc{LFBuild2DLPF} and \CiteFunc{LFBuild4DLPF}
+\item New demos \CiteFunc{LFDemoCalibration}, \CiteFunc{LFDemoQuickTour}, \CiteFunc{LFDemoDepth} and \CiteFunc{LFDemoParallelViews}; new functions \CiteFunc{LFFiltOverlapAdd}, \CiteFunc{LFWriteGifAnim}, \CiteFunc{LFWriteAnimFrames}, \CiteFunc{LFMapRectifiedToMeasured}, \CiteFunc{LFBuild2DLPF} and \CiteFunc{LFBuild4DLPF}
 \end{itemize}
 
 %-----------------------------
@@ -156,7 +156,7 @@ Parts of v0.6 were developed with the help of Claude, an AI coding assistant fro
 The appropriate citations for decoding, calibration and rectification, the volumetric focus (hyperfan) filter, and the pupil-centric camera model are (see the README file for bibtex): \vspace{0.5em} \\ 
 \footnotesize [1] \small{D.\ G.\ Dansereau, O.\ Pizarro, and S.\ B.\ Williams, ``Decoding, calibration and rectification for lenselet-based plenoptic cameras,'' in Computer Vision and Pattern Recognition (CVPR), IEEE Conference on. IEEE, Jun 2013.} \vspace{0.5em} \\ 
 \footnotesize [2] \small{D.\ G.\ Dansereau, O.\ Pizarro, and S.\ B.\ Williams, ``Linear Volumetric Focus for Light Field Cameras,'' in ACM Transactions on Graphics (TOG), vol. 34, no. 2, 2015.} \vspace{0.5em} \\
-\footnotesize [3] \small{D.\ Palmer, D.\ Griffiths, and D.\ G.\ Dansereau, ``Principals and Pupils of Lenslet-Based Light Field Camera Calibration,'' IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), vol. 48, no. 8, pp. 9844--9858, 2026, \url{https://doi.org/10.1109/TPAMI.2026.3683350}.}
+\footnotesize [3] \small{D.\ W.\ Palmer, R.\ Griffiths, and D.\ G.\ Dansereau, ``Principals and Pupils of Lenslet-Based Light Field Camera Calibration,'' IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), vol. 48, no. 8, pp. 9844--9858, 2026, \url{https://doi.org/10.1109/TPAMI.2026.3683350}.}
 
 \newpage
 \tableofcontents
@@ -858,6 +858,20 @@ To rectify your own images, you will need to calibrate your camera.  Follow the 
 The Illum is more challenging to calibrate than the F01, especially at short focal lengths. The camera models behave differently on it, see Sect.~\ref{sect_CameraModels}: in [3], v0.5's \SymbolText{HDirect} model fit the Illum's images closely but at 10~mm focal length gave target poses wrong by 130~mm on average; the \SymbolText{ThinLens} model did well except at 80~mm, where it failed; and the \SymbolText{PupilCentric} model gave consistent pose accuracy at all four focal lengths tested. Samples near the edges of lenslets are also challenging, and increasing \SymbolText{CalOptions.LensletBorderSize} to 2 pixels can help.
 
 
+\subsection{Calibrating with the Pupil-Centric Dataset}
+\label{sect_DemoCalibration}
+
+The calibration dataset of [3] holds five calibration sets from a Lytro F01 and a Lytro Illum, with the robot arm pose for every image, so that calibrations can be evaluated against an independent reference as well as by reprojection error. \CiteFunc{LFDemoCalibration} runs every step on one set, from the raw images: processing the white images, decoding the checkerboard images, calibrating, evaluating the calibrated poses against the arm poses, and rectifying one image.
+
+\begin{enumerate}[leftmargin=1.5em,rightmargin=0.5cm]
+\item \textbf{Download} the dataset from \url{https://doi.org/10.5281/zenodo.24965324} and unzip it. It holds the folders \SymbolText{Cameras}, with each camera's white images, and \SymbolText{RAW}, with one folder per calibration set.
+\item \textbf{\SymbolText{cd}} into the top level of the dataset and \textbf{run \CiteFunc{LFDemoCalibration}}.
+\end{enumerate}
+
+By default the demo calibrates the F01 set with the \SymbolText{ThinLens} camera model, which takes a few minutes. Edit \SymbolText{CurSet} and \SymbolText{CurMethod} at the top of the demo to choose another set, or the \SymbolText{HDirect} or \SymbolText{PupilCentric} models compared in [3]; the pupil-centric methods take around ten minutes on the F01 set. The dataset is left untouched: everything generated is saved under \SymbolText{Processed}, with separate folders for each pipeline and method, so that methods can be compared side by side.
+
+The demo prints the calibration's reprojection error and its pose errors. On the F01 set, the leave-one-out mean pose errors are about 6.7~mm and 0.73~degrees for \SymbolText{ThinLens}, and 5.5~mm and 0.64~degrees for \SymbolText{PupilCentric} with \SymbolText{4DComplex} distortion. See Sect.~\ref{sect_Calibration} for the camera models, and Sect.~\ref{sect_EvalPoses} for what the pose errors mean.
+
 %-----------------------------
 \section{Decoding in Detail}
 \label{sect_DecodingInDetail}
@@ -1019,7 +1033,7 @@ Writing the processed white images to their own folder keeps them apart from tho
 
 Light fields to be rectified with a pupil-centric calibration must be decoded the same way, passing the same \SymbolText{DecodeOptions} along with the \SymbolText{Rectify} task to \CiteFunc{LFUtilDecodeLytroFolder}.
 
-The calibration sets used in [3], five sets from Lytro F01 and Illum cameras with the robot arm pose for every image, are available at \url{https://doi.org/10.5281/zenodo.24965324}.
+The calibration sets used in [3], five sets from Lytro F01 and Illum cameras with the robot arm pose for every image, are available at \url{https://doi.org/10.5281/zenodo.24965324}. \CiteFunc{LFDemoCalibration} runs this pipeline on them, see Sect.~\ref{sect_DemoCalibration}.
 
 %---------------
 \subsection{Calibration Results}
@@ -1064,9 +1078,10 @@ Because the lenslet grid model forms part of the calibration, it is crucial that
 
 Reprojection error shows how well a camera model fits its own calibration images, but says little about whether the model is right: a model with more freedom can fit better and still be wrong. Comparing the checkerboard poses estimated during calibration against an independent measurement is a more telling test.
 
-\CiteFunc{LFUtilEvalCalPoses} does this for calibration images taken with the checkerboard held by a robot arm in front of a fixed camera, as in the dataset of [3]. It reads the calibration, the arm pose for each image from \SymbolText{CalPoses.json}, and optionally a hand-measured checkerboard mounting from \SymbolText{TargetMounting.json}, used only as a check on the fitted one. It then fits the two unknown transforms, from camera to robot base and from end effector to checkerboard, and reports the translation and rotation error for each image, both with all images in the fit and leaving each image out in turn. The leave-one-out errors are the fairer measure. For example, after calibrating the F01 set of the dataset:
+\CiteFunc{LFUtilEvalCalPoses} does this for calibration images taken with the checkerboard held by a robot arm in front of a fixed camera, as in the dataset of [3]. It reads the calibration, the arm pose for each image from \SymbolText{CalPoses.json}, and optionally a hand-measured checkerboard mounting from \SymbolText{TargetMounting.json}, used only as a check on the fitted one. It then fits the two unknown transforms, from camera to robot base and from end effector to checkerboard, and reports the translation and rotation error for each image, both with all images in the fit and leaving each image out in turn. The leave-one-out errors are the fairer measure. For example, run from the top of the dataset of [3] after calibrating its F01 set into \SymbolText{Processed/Cal\_TL/F01-6.5mm}, as \CiteFunc{LFDemoCalibration} does:
 \begin{Verbatim}
-PoseErr = LFUtilEvalCalPoses( 'Images/F01-6.5mm' );
+FileOptions.PosesFname = fullfile( pwd, 'RAW/F01-6.5mm/CalPoses.json' );
+PoseErr = LFUtilEvalCalPoses( 'Processed/Cal_TL/F01-6.5mm', [], FileOptions );
 \end{Verbatim}
 Results are saved alongside the calibration as \SymbolText{PoseEval.json}. The fitting is done by \CiteFunc{LFCalEvalPoses}, which can be called directly with poses from other sources.
 
@@ -1441,6 +1456,9 @@ Decoding relies on a white image database having been constructed by \CiteFunc{L
 \EndFunctionHeading
 \NewFunctionHeading{Demos}
 %------------------------------------------------------------
+\NewFunctionEntry{LFDemoCalibration}{\NewTag}
+{Runs every step of a calibration on the dataset of [3]: white images, decoding, calibration with a choice of camera model, pose evaluation and rectification, see Sect.~\ref{sect_DemoCalibration}.}
+
 \NewFunctionEntry{LFDemoQuickTour}{\NewTag}
 {Processes the sample pack's white images and calibration, decodes, colour corrects and rectifies the samples, and displays one, see Sect.~\ref{sect_DecodingLytro}.}
 

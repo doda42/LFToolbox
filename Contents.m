@@ -69,6 +69,7 @@
 %   LFDemoBasicFiltIllum      - demonstrate basic filters on illum-captured imagery
 %   LFDemoBasicFiltLytroF01   - demonstrate basic filters on Lytro-F01-captured imagery
 %   LFDemoRefocusSuperres     - Demonstrate super-resolution using LFFiltShiftSum's UpsampRate parameter
+%   LFDemoCalibration         - calibrate a camera from scratch, and evaluate and apply the calibration
 %   LFDemoQuickTour           - decode the sample light fields and view one
 %   LFDemoDepth               - estimate disparity, and depth for rectified light fields
 %   LFDemoParallelViews       - rectify to a virtual array of parallel cameras

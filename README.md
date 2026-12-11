@@ -30,10 +30,10 @@ Sample data:
 v0.6 highlights:
 
 * Calibration with a choice of camera models: ThinLens, the new default, suits a wider range of cameras including the Lytro Illum; PupilCentric, from Palmer et al. 2026, models the main lens pupils and 4D distortion; HDirect is the v0.5 model
-* Calibrations can be checked against independently measured target poses, see LFUtilEvalCalPoses
+* Calibrations can be checked against independently measured target poses, see LFUtilEvalCalPoses; LFDemoCalibration runs every step on the calibration dataset of Palmer et al. 2026
 * Decoding: optional weighted demosaicing and interpolation, better colour and exposure handling, recovery of saturated highlights, hot pixel correction, and barycentric and interpolation-free resampling
 * Decoded light fields can be saved as compact 8-bit ESLF files, and processing can write to a separate output folder
-* New demos LFDemoQuickTour, LFDemoDepth and LFDemoParallelViews; new functions LFFiltOverlapAdd, LFWriteGifAnim, LFWriteAnimFrames, LFMapRectifiedToMeasured, LFBuild2DLPF and LFBuild4DLPF
+* New demos LFDemoCalibration, LFDemoQuickTour, LFDemoDepth and LFDemoParallelViews; new functions LFFiltOverlapAdd, LFWriteGifAnim, LFWriteAnimFrames, LFMapRectifiedToMeasured, LFBuild2DLPF and LFBuild4DLPF
 
 For a complete list, see CHANGELOG.txt.
 
@@ -90,7 +90,7 @@ The appropriate citations for decoding, calibration and rectification, the volum
 
 <pre>@article{palmer2026principals,
  title={Principals and Pupils of Lenslet-Based Light Field Camera Calibration},
- author={D. Palmer and D. Griffiths and D. G. Dansereau},
+ author={D. W. Palmer and R. Griffiths and D. G. Dansereau},
  journal={IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)},
  volume={48},
  number={8},

@@ -44,11 +44,13 @@
 %
 %     PoseErr, Mounting : as returned by LFCalEvalPoses, plus PoseErr.ImageNames
 %
-% Example, after calibrating F01-6.5mm from the palmer2026principals dataset:
+% Example, after calibrating the F01-6.5mm set of the palmer2026principals dataset into
+% Processed/Cal_TL/F01-6.5mm, run from the dataset's top level; LFDemoCalibration does this:
 %
-%     LFUtilEvalCalPoses( 'Images/F01-6.5mm' );
+%     LFUtilEvalCalPoses( 'Processed/Cal_TL/F01-6.5mm', [], ...
+%         struct( 'PosesFname', fullfile( pwd, 'RAW/F01-6.5mm/CalPoses.json' ) ) );
 %
-% See also: LFCalEvalPoses, LFUtilCalLensletCam
+% See also: LFCalEvalPoses, LFUtilCalLensletCam, LFDemoCalibration
 
 % Copyright (c) 2026 Donald G. Dansereau
 
@@ -147,7 +149,11 @@ end
 
 %---------------------------------------------------------------------------------------------------
 function DispResults( PoseErr, Mounting, TargetInCamV, EndEffectorInBaseV, CalOptions )
-LFFigure( 'Pose evaluation' );
+h = findobj( 'Type', 'figure', 'Name', 'Pose evaluation' );
+if( isempty( h ) )
+    h = figure( 'Name', 'Pose evaluation' );
+end
+LFFigure( h(1) );
 clf
 
 subplot( 1, 2, 1 );

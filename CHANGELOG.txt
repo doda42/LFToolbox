@@ -4,7 +4,7 @@ Copyright (c) 2013-2020 Donald G. Dansereau
 Please refer to README.md and LFToolbox.pdf for installation instructions and further information.
 
 ---v0.6----------------------------------------------------------------------
-Contributions from Doug Palmer, Mikael Le Pendu, Pierre David  todo[doc] list all, contributors.txt?
+Contributions from Doug Palmer and Mikael Le Pendu
 Developed in part with Claude, an AI coding assistant from Anthropic (regression tests, decode and colour fixes, pupil-centric code merge and cleanup, pose evaluation); changes reviewed by the maintainer.
 
 Reverse compatibility, see LFToolbox.pdf "Upgrading from 0.5":
@@ -25,7 +25,7 @@ New features:
 - LFMapRectifiedToMeasured is public: maps rectified sample indices to measured ones, for any camera model
 - LFFiltOverlapAdd: 4D convolution by overlap-add in the frequency domain
 - LFWriteGifAnim, LFWriteAnimFrames: write animations following a circular path through the views
-- New demos: LFDemoQuickTour, LFDemoDepth (disparity, and depth for rectified light fields), LFDemoParallelViews (rectification to parallel virtual cameras)
+- New demos: LFDemoCalibration (calibration from scratch on the dataset of Palmer et al. 2026, including pose evaluation), LFDemoQuickTour, LFDemoDepth (disparity, and depth for rectified light fields), LFDemoParallelViews (rectification to parallel virtual cameras)
 - CalOptions.LFFnamePattern now accepts a cell array, and the default changed to look for .mat and .eslf.png files. Input files must include a weight channel.
 - LFReadESLF now loads accompanying .json metatadata files, adjusts default LensletSize_pix with the metadata, and returns the metadata as an output argument.
 - New decode output options OutputPrecision, OutputFormat, ImwriteOptions, and SaveWeight; saving decoded LFs to 8-bit eslf.png files reduces file size significantly
