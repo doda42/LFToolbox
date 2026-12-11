@@ -49,6 +49,7 @@ Performance and behaaviour changes :
 - Faster / smarter display during calibration checkerboard finding; faster calibration
 - LFWriteESLF: smarter jpeg file writing; reduces to 8-bit and strips weight channel as needed
 - LFFindFilesRecursive: ignore OS files like .DS_Store by default; control via SearchOptions.ExcludeFiles, see example in header comment.
+- LFFiltShiftSum: Normalize no longer applies to the 'median' and 'stddev' flattening methods, where it divided every colour channel by the last colour channel; it is ignored with a warning, use Mask to leave out low-weight samples
 
 ---Pending Release-------------------------------------------------------------
 Minor bug fixes

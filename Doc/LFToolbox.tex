@@ -1337,7 +1337,7 @@ Decoding relies on a white image database having been constructed by \CiteFunc{L
 {Filters a light field by 4D convolution with an arbitrary kernel, using overlap-add in the frequency domain to handle large light fields and kernels, see Sect.~\ref{sect_OverlapAddTour}.}
 
 \NewFunctionEntry{LFFiltShiftSum}{}
-{The shift sum filter is a spatial-domain depth-selective filter, with an effect similar to planar focus. Use the UpsampRate parameter for linear refocus super-resolution.}
+{The shift sum filter is a spatial-domain depth-selective filter, with an effect similar to planar focus. Use the UpsampRate parameter for linear refocus super-resolution. The shifted views are summed by default; max, min, median and standard deviation are also available, the latter low where the views agree. Use \SymbolText{Mask} with a weight channel to leave out unreliable samples.}
 
 %------------------------------------------------------------
 \EndFunctionHeading

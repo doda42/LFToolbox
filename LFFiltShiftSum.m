@@ -25,21 +25,24 @@
 %     [optional] FiltOptions : struct controlling filter operation
 %                 Precision : 'single' or 'double', default 'single'
 %                  Aspect4D : aspect ratio of the light field, default [1 1 1 1]
-%                 Normalize : default true; when enabled the output is normalized so that darkening near image edges is
-%                             removed
+%                 Normalize : default true for 'Sum'; when enabled the output is divided by the summed weight,
+%                             so that darkening near image edges is removed. It applies only to 'Sum', 'Max' and
+%                             'Min'; for 'Median' and 'StdDev' it is ignored with a warning, use Mask to leave out
+%                             low-weight samples instead
 %             FlattenMethod : 'Sum', 'Max', 'Min', 'Median' or 'StdDev', default 'Sum'; when the shifted light field
 %                             slices are combined, they are by default added together, but median, max and min can also
 %                             yield useful results. 'StdDev' gives the standard deviation across the slices, low where
 %                             the slices agree, i.e. at the depth selected by Slope. Normalize defaults to true only for
-%                             'Sum'.
+%                             'Sum'. 'Median' and 'StdDev' ignore samples that are NaN, e.g. those removed by Mask.
 %              InterpMethod : default 'linear'; this is passed on to griddedInterpolant to determine how shifted light field slices
 %                             are found; others are 'nearest', 'cubic'; see griddedInterpolant for others
 %              ExtrapMethod : defualt 'nearest'; extrapolation method used by griddedInterpolant; 'none' is also useful, see griddedInterpolant
 %                 MinWeight : during normalization, pixels for which the output value is not well defined (i.e. for
 %                             which the filtered weight is very low) get set to 0. MinWeight sets the threshold at which
 %                             this occurs, default is 10 * the numerical precision of the output, as returned by eps
-%                      Mask : ignore samples with weights below MaskThresh; default false
-%                MaskThresh : if Mask is true, samples with weights below this value are ignored
+%                      Mask : ignore samples with weights below MaskThresh, by setting them to NaN; default
+%                             false. Requires a weight channel
+%                MaskThresh : if Mask is true, samples with weights below this value are ignored; default 0.5
 %                UpsampRate : linear refocus super-resolution. Each slice is upscaled by this factor before
 %                             the flattening step. Default 1, i.e. no upsampling; values of 2 or 3 yield good resuls.
 %
@@ -56,13 +59,16 @@
 % LFFiltShiftSum
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% 2026 Donald G. Dansereau: Normalize is ignored, with a warning, for 'Median' and 'StdDev', which
+% previously divided every colour channel by the last colour channel
 
 function [ImgOut, FiltOptions, LF] = LFFiltShiftSum( LF, Slope, FiltOptions )
 
 FiltOptions = LFDefaultField('FiltOptions', 'Precision', 'single'); 
 FiltOptions = LFDefaultField('FiltOptions', 'MinWeight', 10*eps(FiltOptions.Precision));  
 FiltOptions = LFDefaultField('FiltOptions', 'Aspect4D', 1); 
-FiltOptions = LFDefaultField('FiltOptions', 'FlattenMethod', 'sum'); % 'Sum', 'Max', 'Median'
+FiltOptions = LFDefaultField('FiltOptions', 'FlattenMethod', 'sum'); % 'Sum', 'Max', 'Min', 'Median', 'StdDev'
 FiltOptions = LFDefaultField('FiltOptions', 'InterpMethod', 'linear'); 
 FiltOptions = LFDefaultField('FiltOptions', 'ExtrapMethod', 'nearest');
 FiltOptions = LFDefaultField('FiltOptions', 'MaskThresh', 0.5); 
@@ -76,6 +82,14 @@ switch( lower(FiltOptions.FlattenMethod) )
 		DefaultNormalize = false;
 end
 FiltOptions = LFDefaultField('FiltOptions', 'Normalize', DefaultNormalize);
+% Dividing by the weight is meaningful only for methods that combine weights like the colour
+% channels; a median or standard deviation leaves out unwanted samples via Mask instead
+if( FiltOptions.Normalize && any(strcmpi(FiltOptions.FlattenMethod, {'median','stddev'})) )
+	warning('LFToolbox:FiltShiftSumNormalize', ...
+		'Normalize does not apply to FlattenMethod ''%s'' and is ignored; use Mask to leave out low-weight samples', ...
+		FiltOptions.FlattenMethod);
+	FiltOptions.Normalize = false;
+end
 
 %---
 if( length(FiltOptions.Aspect4D) == 1 )
