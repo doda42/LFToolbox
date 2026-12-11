@@ -53,6 +53,9 @@ Results{end+1} = LFTestRecord( 'FiltShiftSum_Median', @() ShiftSum( LF, Slope1, 
 Results{end+1} = LFTestRecord( 'FiltShiftSum_Superres', @() ShiftSum( LF, Slope2, struct('UpsampRate', 3, 'InterpMethod', 'cubic') ) );
 LFW = cat( 5, LF, ones( size(LF,1), size(LF,2), size(LF,3), size(LF,4), 'like', LF ) );  % masking needs a weight channel
 Results{end+1} = LFTestRecord( 'FiltShiftSum_Mask', @() ShiftSum( LFW, Slope1, struct('Mask', true) ) );
+Results{end+1} = LFTestRecord( 'FiltShiftSum_MedianMask', @() ShiftSum( LFW, Slope1, struct('FlattenMethod', 'median', 'Mask', true) ) );
+% Normalize does not apply to median; v0.6 ignores it with a warning, earlier versions divided by the blue channel
+Results{end+1} = LFTestRecord( 'FiltShiftSum_MedianNormalize', @() ShiftSum( LFW, Slope1, struct('FlattenMethod', 'median', 'Normalize', true) ) );
 
 %---Contrast and colour---
 Results{end+1} = LFTestRecord( 'HistEqualize', @() HistEq( LF ) );
