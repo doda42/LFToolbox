@@ -110,37 +110,31 @@ The most recent release and development versions are here: \url{https://github.c
 The complementary LiFF light field feature toolbox is here: \url{http://dgd.vision/Tools/LiFF}.
 
 %-----------------------------
-\vspace{1em}\noindent\textbf{\large{What's New  / Development Plan}}\vspace{0.5em}
+\vspace{1em}\noindent\textbf{\large{What's New}}\vspace{0.5em}
 
-For a complete list, see CHANGELOG.txt. v0.6 highlights: todo
+For a complete list, see CHANGELOG.txt. v0.6 highlights:
 \begin{itemize}[leftmargin=2.8em,itemsep=0em,rightmargin=0.5cm]
-\item Linear refocus super-resolution using \CiteFunc{LFFiltShiftSum}, see \CiteFunc{LFDemoRefocusSuperres}
-\item New display functions \CiteFunc{LFDispLawnmower}, \CiteFunc{LFDispTiles}, \CiteFunc{LFDispTilesSubfigs}, \CiteFunc{LFDispProj}, \CiteFunc{LFDispProjSubfigs}
-\item \CiteFunc{LFReadESLF}, \CiteFunc{LFWriteESLF}
-\item Improved decode performance and speed
-\item Improved calibration accuracy
-\item LFDisp* functions are better behaved, now display in the active figure window
+\item Calibration with a choice of camera models: \SymbolText{ThinLens}, the new default, suits a wider range of cameras including the Lytro Illum; \SymbolText{PupilCentric}, from [3], models the main lens pupils and 4D distortion; \SymbolText{HDirect} is the v0.5 model. See Sect.~\ref{sect_CameraModels}
+\item Calibrations can be checked against independently measured target poses, see \CiteFunc{LFUtilEvalCalPoses} and Sect.~\ref{sect_EvalPoses}
+\item Decoding: optional weighted demosaicing and interpolation, better colour and exposure handling, recovery of saturated highlights, hot pixel correction, and barycentric and interpolation-free resampling, see Sect.~\ref{sect_DecodeOptions}
+\item Decoded light fields can be saved as compact 8-bit ESLF files, and processing can write to a separate output folder, leaving inputs untouched
+\item New demos \CiteFunc{LFDemoQuickTour}, \CiteFunc{LFDemoDepth} and \CiteFunc{LFDemoParallelViews}; new functions \CiteFunc{LFFiltOverlapAdd}, \CiteFunc{LFWriteGifAnim}, \CiteFunc{LFWriteAnimFrames}, \CiteFunc{LFMapRectifiedToMeasured}, \CiteFunc{LFBuild2DLPF} and \CiteFunc{LFBuild4DLPF}
 \end{itemize}
-
-
-Future plans include more significant changes to lenslet-based decode and calibration, and support for a broader range of cameras.
 
 %-----------------------------
 \vspace{1em}\noindent\textbf{\large{Compatibility}}\vspace{0.5em}
 
-\textbf{Reverse-compatibility}: Changes to interfaces have been minimised, \CiteFunc{LFDispVidCirc} is the main exception, with a new parameter structure.
+\textbf{Reverse-compatibility}: Code and calibrations written for v0.5 keep working. Options that have moved or been renamed are accepted with a warning, and v0.5 calibrations are converted when they are loaded. Decoded colours match v0.5 by default. See Appendix~\ref{sect_Upgrading} for details.
 
-Previously generated calibration files should be re-generated, and to benefit from performance improvements to decoding, white images should be re-generated.  See Appendix~\ref{sect_Upgrading} for details.
-
-\textbf{Matlab}: LFToolbox 0.5 was written in MATLAB 2020a, but should be compatible with earlier versions.
+\textbf{Matlab}: LFToolbox v0.6 was tested in MATLAB R2025b. Calibration uses the Optimization Toolbox, and checkerboard detection the Computer Vision Toolbox.
 
 \textbf{File Formats}: The toolbox can load gantry / array-style folders of images, ESLF files, and raw lenslet-based images.
 
-\textbf{Plenoptic 1.0} cameras are supported through decoding, calibration, and rectification of imagery. Functions are most easily applied to Lytro imagery. The toolbox can also be applied to other lenslet-based Plenoptic 1.0 cameras, but this is not yet well documented. Calibration of Lytro Illum cameras is experimental.
+\textbf{Plenoptic 1.0} cameras are supported through decoding, calibration, and rectification of imagery. Functions are most easily applied to Lytro imagery, including the F01 and the Illum. The toolbox can also be applied to other lenslet-based Plenoptic 1.0 cameras, but this is not yet well documented.
 
 \textbf{Plenoptic 2.0} cameras are not well supported. Use with some cameras is possible but not well documented. Multi-focal lenslet-based cameras are not well supported.
 
-\textbf{Lytro Software}: The toolbox is compatible with files generated using Lytro Desktop 4 and 3.
+\textbf{Lytro Software}: The toolbox is compatible with files generated using Lytro Desktop 4 and 3, and will load ESLF files generated using the Lytro Power Tools.
 
 %-----------------------------
 \vspace{1em}\noindent\textbf{\large{Contributing / Feedback}}\vspace{0.5em}
@@ -152,12 +146,17 @@ Suggestions, bug reports, code improvements and new functionality are welcome --
 
 Parts of the code were taken with permission from the Camera Calibration Toolbox for Matlab by Jean-Yves Bouguet, with contributions from Pietro Perona and others; and from the JSONlab Toolbox by Qianqian Fang and others. LFFigure was originally by Daniel Eaton. The LFP reader is based in part on Nirav Patel and Doug Kelley's LFP readers. Thanks to Michael Tao for help and samples for decoding Illum imagery.
 
+The pupil-centric camera model, 4D distortion model and pose evaluation in v0.6 are by Doug Palmer [3]. The v0.6 decoding improvements are by Mikael Le Pendu.
+
+Parts of v0.6 were developed with the help of Claude, an AI coding assistant from Anthropic: the regression test suite, decode and colour fixes, the merge and cleanup of the pupil-centric calibration code, and the calibration pose evaluation. Each change was reviewed by the maintainer before release.
+
 %-----------------------------
 \vspace{1em}\noindent\textbf{\large{Citing}}\vspace{0.5em}
 
-The appropriate citations for decoding, calibration and rectification and the volumetric focus (hyperfan) filter are (see the README file for bibtex): \vspace{0.5em} \\ 
+The appropriate citations for decoding, calibration and rectification, the volumetric focus (hyperfan) filter, and the pupil-centric camera model are (see the README file for bibtex): \vspace{0.5em} \\ 
 \footnotesize [1] \small{D.\ G.\ Dansereau, O.\ Pizarro, and S.\ B.\ Williams, ``Decoding, calibration and rectification for lenselet-based plenoptic cameras,'' in Computer Vision and Pattern Recognition (CVPR), IEEE Conference on. IEEE, Jun 2013.} \vspace{0.5em} \\ 
-\footnotesize [2] \small{D.\ G.\ Dansereau, O.\ Pizarro, and S.\ B.\ Williams, ``Linear Volumetric Focus for Light Field Cameras,'' in ACM Transactions on Graphics (TOG), vol. 34, no. 2, 2015.}
+\footnotesize [2] \small{D.\ G.\ Dansereau, O.\ Pizarro, and S.\ B.\ Williams, ``Linear Volumetric Focus for Light Field Cameras,'' in ACM Transactions on Graphics (TOG), vol. 34, no. 2, 2015.} \vspace{0.5em} \\
+\footnotesize [3] \small{D.\ Palmer, D.\ Griffiths, and D.\ G.\ Dansereau, ``Principals and Pupils of Lenslet-Based Light Field Camera Calibration,'' IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), vol. 48, no. 8, pp. 9844--9858, 2026, \url{https://doi.org/10.1109/TPAMI.2026.3683350}.}
 
 \newpage
 \tableofcontents
@@ -178,16 +177,16 @@ com/doda42/LFToolbox}
 \end{enumerate}
 Options 2 and 3 have the advantage that you may work with the most recent release (the master branch), or a development branch with experimental functionality. 
 
-Unzip or clone the files into an appropriate location with a meaningful top-level folder name, e.g. \SymbolText{LFToolbox0.5}. Run the convenience function \CiteFunc{LFMatlabPathSetup} to set up the Matlab path.  This must be run every time Matlab starts, so consider adding a line to \SymbolText{startup.m}, e.g.
+Unzip or clone the files into an appropriate location with a meaningful top-level folder name, e.g. \SymbolText{LFToolbox0.6}. Run the convenience function \CiteFunc{LFMatlabPathSetup} to set up the Matlab path.  This must be run every time Matlab starts, so consider adding a line to \SymbolText{startup.m}, e.g.
 \begin{Verbatim}
-run('~/MyMatlabCode/LFToolbox0.5/LFMatlabPathSetup.m')
+run('~/MyMatlabCode/LFToolbox0.6/LFMatlabPathSetup.m')
 \end{Verbatim}
 Be sure to remove any similar calls for previous toolbox versions. To check your installation:
 
 \begin{itemize}[leftmargin=2.8em,itemsep=0em,rightmargin=0.5cm]
 \item Run \SymbolText{LFToolboxVersion} to check the toolbox version
 \item Type \SymbolText{which LFToolboxVersion} to confirm the path to the toolbox folder
-\item Type \SymbolText{help <toolbox folder name>}, e.g. \SymbolText{help LFToolbox0.5} to display a list of toolbox functions
+\item Type \SymbolText{help <toolbox folder name>}, e.g. \SymbolText{help LFToolbox0.6} to display a list of toolbox functions
 \end{itemize} 
 
 \subsection{Downloading Samples}
@@ -195,6 +194,7 @@ Be sure to remove any similar calls for previous toolbox versions. To check your
 \begin{itemize}[leftmargin=2.2em,itemsep=0em,rightmargin=0.5cm]
 \item LFToolbox v0.5 Sample Pack, including example ESLF and Lytro F01 and Illum images: \url{http://www-personal.acfr.usyd.edu.au/donald/LFToolbox0.5_Samples.zip}
 \item Small Sample Calibration: \url{http://www-personal.acfr.usyd.edu.au/ddan1654/PlenCalSmallExample.zip}
+\item Pupil-centric calibration dataset of [3], five Lytro F01 and Illum calibration sets with robot arm poses: \url{https://doi.org/10.5281/zenodo.24965324}
 \item Gantry-style and large collections of ESLF files at Stanford: \url{http://lightfields.stanford.edu}
 \end{itemize}
 
@@ -282,6 +282,8 @@ The toolbox uses the following terminology:
 \end{enumerate}
 See Sect.~\ref{sect_DecodingInDetail} and [1] for further details.
 
+The steps below are collected in \CiteFunc{LFDemoQuickTour}, which processes the white images and the sample calibration, decodes, colour corrects and rectifies the samples, and displays one of them. Run it from the top level of the samples folder, or follow the steps one at a time.
+
 \subsubsection{Decoding the Samples}
 \begin{enumerate}[leftmargin=1.5em,rightmargin=0.5cm]
 
@@ -315,7 +317,7 @@ Images   Cameras   README
 	\label{fig_WhiteImage}
 \end{figure}
 
-\item \textbf{Run \CiteFunc{LFUtilProcessWhiteImages}} to build a white image database. This searches the \SymbolText{Cameras} folder for white (flat-field) images, generating a lenslet grid model for each -- the grid models are saved as \SymbolText{*.grid.json}. The database of white images is saved as \SymbolText{Cameras/WhiteFileDatabase.mat}, and is used in selecting the appropriate white image for decoding each light field. 
+\item \textbf{Run \CiteFunc{LFUtilProcessWhiteImages}} to build a white image database. This searches the \SymbolText{Cameras} folder for white (flat-field) images, generating a lenslet grid model for each -- the grid models are saved as \SymbolText{*.grid.json}. The database of white images is saved as \SymbolText{Cameras/WhiteImageDatabase.json}, and is used in selecting the appropriate white image for decoding each light field. 
 
 Samples ship with precomputed \SymbolText{.grid.json} files. These files may be removed in order to force their re-generation.  When doing so, for each lenslet grid model a set of figures similar to Fig.~\ref{fig_WhiteImage} will be presented for visual confirmation that the grid model is a good fit. Each figure shows a small subset of the whole frame to allow close inspection of the lenslets. Five such images are shown, one for each image corner and one for the central portion of the image. Each red dot should appear near the center of a lenslet, as depicted in Fig.~\ref{fig_WhiteImage}.
 
@@ -354,7 +356,9 @@ The \SymbolText{DecodeOptions} argument requests the optional task colour correc
 
 Colour correction applies the information found in the light field metadata, including basic RGB colour and Gamma correction. The script keeps track of which operations have been applied to each light field, and so it will not repeat the decoding process, but will instead load each already-decoded light field, operate on it, and \emph{overwrite} it with the colour-corrected light field. Similarly, subsequent requests will not repeat the already-completed colour correction operation.
 
-Decoding and colour-correction can be performed in one step by including the \SymbolText{ColourCorrect} task in the first call to \CiteFunc{LFUtilDecodeLytroFolder}.
+Decoding and colour-correction can be performed in one step by including the \SymbolText{ColourCorrect} task in the first call to \CiteFunc{LFUtilDecodeLytroFolder}. Several tasks can be requested together as a cell array, e.g.\ \SymbolText{\{'ColourCorrect', 'Rectify'\}}.
+
+By default colours and exposure match those of v0.5. Decode options described in Sect.~\ref{sect_DecodeOptions} give more accurate colours, particularly for the Illum.
 
 You may wish to apply histogram stretching using \CiteFunc{LFHistEqualize}. Illum imagery is not gamma-corrected.  Example colour-corrected output is shown in the bottom row of Fig.~\ref{fig_ExampleDecodeAndColourCorrectOutput}, and in Fig.~\ref{fig_ExampleIllumOutput}.
 \end{enumerate}
@@ -363,7 +367,7 @@ You may wish to apply histogram stretching using \CiteFunc{LFHistEqualize}. Illu
 
 Still operating from the top level of the samples folder:
 \begin{enumerate}[leftmargin=1.5em,rightmargin=0.5cm]
-\item \textbf{Run \CiteFunc{LFUtilProcessCalibrations}} to locate and catalogue camera calibrations. The result is stored in \SymbolText{Cameras/CalibrationDatabase.mat}.
+\item \textbf{Run \CiteFunc{LFUtilProcessCalibrations}} to locate and catalogue camera calibrations. The result is stored in \SymbolText{Cameras/CalibrationDatabase.json}.
 \item \textbf{Run \CiteFunc{LFUtilDecodeLytroFolder}} to rectify a specific light field:
 \begin{Verbatim}
 DecodeOptions.OptionalTasks = 'Rectify';
@@ -379,7 +383,7 @@ LFUtilDecodeLytroFolder( ...
 	\label{fig_RectificationDetail}
 \end{figure}
 
-The \SymbolText{CalibrationDatabase} file allows selection of the calibration appropriate for each light field. Only one calibration is provided in the Sample Pack, and it is appropriate only for the F01 samples 2 and 5. 
+The \SymbolText{CalibrationDatabase} file allows selection of the calibration appropriate for each light field. Only one calibration is provided in the Sample Pack, of the F01 camera, and it is the best match for F01 samples 2 and 5. It was made with toolbox v0.5, and is converted to the v0.6 format when it is loaded, with a warning. Light fields from cameras with no calibration in the database, such as the Illum samples, are skipped with a warning. 
 
 As in the colour-correction example, we pass an \SymbolText{OptionalTasks} argument, this time requesting rectification. The rectified light field \emph{overwrites} the decoded light field file, and the decoding script will not repeat already-completed rectifications. The result of rectifying Sample 2 is shown in Fig.~\ref{fig_RectificationDetail}.
 
@@ -393,7 +397,17 @@ cd <top level path of your light field images>
 DecodeOptions.WhiteImageDatabasePath = '<path to your cameras folder>';
 LFUtilDecodeLytroFolder('.',[],DecodeOptions);
 \end{Verbatim}
-Note that you must still run \CiteFunc{LFUtilProcessWhiteImages} at the top level of your cameras folder. Use \SymbolText{RectOptions.CalibrationDatabaseFname} to specify the path to calibration files.
+Note that you must still run \CiteFunc{LFUtilProcessWhiteImages} at the top level of your cameras folder. The calibration database is looked for in the same place by default; use \SymbolText{RectOptions.CalibrationDatabasePath} to specify another location.
+
+To leave input folders untouched, most utilities accept \SymbolText{FileOptions.OutputPath}, which mirrors the input folder structure at a new location and saves results there, e.g.
+\begin{Verbatim}
+LFUtilProcessWhiteImages('Cameras', struct('OutputPath', 'Processed/Cameras'));
+DecodeOptions.WhiteImageDatabasePath = 'Processed/Cameras';
+LFUtilDecodeLytroFolder('Images', struct('OutputPath', 'Decoded'), DecodeOptions);
+\end{Verbatim}
+The same option is accepted by \CiteFunc{LFUtilProcessCalibrations}; \CiteFunc{LFUtilCalLensletCam} takes \SymbolText{FileOptions.WorkingPath}.
+
+Decoded light fields are saved as 16-bit \SymbolText{.mat} files by default. \SymbolText{FileOptions.OutputPrecision = 'uint8'} halves their size, and \SymbolText{FileOptions.OutputFormat = 'eslf.png'} or \SymbolText{'eslf.jpg'} saves ESLF images instead, see Sect.~\ref{sect_ESLFTour}. \CiteFunc{LFUtilCalLensletCam} reads \SymbolText{.mat} and \SymbolText{.eslf.png} files; these must include the weight channel, which is saved by default.
 
 %----------------------------]-
 \subsection{Displaying Light Fields}
@@ -500,6 +514,12 @@ this is best viewed with a non-square aspect ratio by resizing the window. The c
 \begin{Verbatim}
 LFDispProj( LF, 2,4, 'max' )
 \end{Verbatim}
+
+\item \textbf{Run \CiteFunc{LFWriteGifAnim}} to save an animated GIF that moves the viewpoint around a circle, similar to \CiteFunc{LFDispVidCirc}:
+\begin{Verbatim}
+LFWriteGifAnim( LF, 'Lorikeet.gif' )
+\end{Verbatim}
+Optional arguments set the radius of the path as a percentage of the aperture, the number of frames, the delay between frames, and a resize ratio. \CiteFunc{LFWriteAnimFrames} follows the same path but writes each frame to a numbered image file, for assembling a video with other tools.
 
 \end{enumerate}
 
@@ -664,6 +684,32 @@ From the figure, we clearly see a dramatic improvement in the visual appearance 
 
 For a demonstration of linear refocus super-resolution, see \CiteFunc{LFDemoRefocusSuperres}.
 
+\subsubsection{Filtering by 4D Convolution}
+\label{sect_OverlapAddTour}
+
+\CiteFunc{LFFiltOverlapAdd} convolves a light field with an arbitrary 4D kernel, working in the frequency domain and breaking the light field into blocks in $u,v$, so that large light fields and kernels can be filtered within limited memory. The kernel is indexed like the light field. The weight channel is filtered alongside the colour channels and used to normalise the result, so that samples near the edges of the aperture and of lenslets are not darkened:
+\begin{Verbatim}
+load('Images/F01/IMG_0002__Decoded.mat','LF');
+h = ones(3,3,5,5) / (3*3*5*5);       % 4D box filter
+LFFilt = LFFiltOverlapAdd( LF, h );
+LFDisp( LFFilt )
+\end{Verbatim}
+By default the result is the linear convolution, the light field being treated as zero outside its edges. Set \SymbolText{FiltOptions.CircularST} to treat $s,t$ as wrapping around instead.
+
+%-----------------------------
+\subsection{Estimating Depth}
+\label{sect_DepthTour}
+%-----------------------------
+
+\CiteFunc{LFDemoDepth} estimates depth from the gradients of a light field, following the method of [4]. A point in the scene traces a line through the light field, and the slope of that line, the shift in pixels from one view to the next, is its \emph{disparity}. The demo estimates disparity at each sample from the ratio of gradients along $s,t$ and $u,v$, discarding samples with too little texture to give an estimate.
+
+Disparity needs no calibration, and without one it is the best available: it changes monotonically with depth, but how it maps to metres depends on the camera and its zoom and focus. If the light field was rectified using a calibration, its rectified intrinsic matrix relates disparity directly to depth, and the demo shows both.
+
+Run the demo from the top level of the samples folder after rectifying the samples as in Sect.~\ref{sect_DecodingLytro}, or after running \CiteFunc{LFDemoQuickTour}. By default it uses the rectified F01 sample \SymbolText{IMG\_0005}, showing disparity and depth. Edit \SymbolText{InputFname} at the top of the demo to use one of the Illum samples, for which the sample pack has no calibration, and it shows disparity only.
+
+\vspace{0.5em}
+\footnotesize [4] \small{D.\ G.\ Dansereau and L.\ T.\ Bruton, ``Gradient-based depth estimation from 4D light fields,'' in Intl.\ Symposium on Circuits and Systems (ISCAS), IEEE, 2004.}\normalsize
+
 \begin{figure}[tbh]
 	\centering
 	\includegraphics[width=1\textwidth]{Figs/RefocusSuperRes}
@@ -727,19 +773,19 @@ LFUtilCalLensletCam( ...
     'Cameras/A000424242/PlenCalSmallExample', CalOptions);
 \end{Verbatim}
 
-These options tell the calibration function that the checkerboard spacing is $35.1 \times 35.0$ mm, and that there are $8 \times 6$ corners.  Note that edge corners are not included in this count, so a standard $8 \times 8$ square chess board yields $7 \times 7$ corners. These values are available in the README file that came with the calibration sample.  Calibration automatically proceeds through corner identification, parameter initialization, parameter optimization without lens distortion, then with lens distortion, and a final stage of parameter refinement.  These are described in more detail in Sect.~\ref{sect_Calibration}.
+These options tell the calibration function that the checkerboard spacing is $35.1 \times 35.0$ mm, and that there are $8 \times 6$ corners.  Note that edge corners are not included in this count, so a standard $8 \times 8$ square chess board yields $7 \times 7$ corners. These values are available in the README file that came with the calibration sample.  Calibration uses the \SymbolText{ThinLens} camera model by default, and automatically proceeds through corner identification, parameter initialization, parameter optimization without lens distortion, then with lens distortion.  These steps, and the choice of camera model, are described in more detail in Sect.~\ref{sect_Calibration}.
 
 \begin{figure}[tbh]
 	\centering
 	\includegraphics[width=0.48\textwidth]{Figs/SampleCalibrationPoseEstimates_InitOnly}
 	\includegraphics[width=0.48\textwidth]{Figs/SampleCalibrationPoseEstimates}
-	\caption{The estimated camera pose display; Left: After parameter initialization, and Right: After completion of a calibration; Gray: initial estimate, Green: optimized without distortion, Blue: optimized with distortion, and Red: after refinement.}
+	\caption{The estimated camera pose display; Left: After parameter initialization, and Right: After completion of a calibration; Gray: initial estimate, coloured: after optimization. These figures are from an earlier toolbox version, which drew each optimization pass in a different colour.}
 	\label{fig_SampleCalibrationPoseEstimates}
 \end{figure}
 
-During the parameter initialization step, a pose estimate display is drawn resembling that shown in  Fig.~\ref{fig_SampleCalibrationPoseEstimates}. This display is updated throughout the remaining stages, reflecting the refinement of the pose and camera model estimates.  Reprojection errors are also shown in the text output.  Typical final root mean squared error (RMSE) values for the small calibration example are in the vicinity of 0.2~mm. 
+During the parameter initialization step, a pose estimate display is drawn resembling that shown in  Fig.~\ref{fig_SampleCalibrationPoseEstimates}. This display is updated throughout the remaining stages, reflecting the refinement of the pose and camera model estimates.  Reprojection errors are also shown in the text output.  Typical final root mean squared error (RMSE) values for the small calibration example are in the vicinity of 0.4~mm. 
 
-The ultimate product of the calibration process is the calibration information file, \SymbolText{CalInfo.json}, which contains pose, intrinsic and distortion parameters, as well as the lenslet grid model used to decode the checkerboard light fields.
+The ultimate product of the calibration process is the calibration information file, \SymbolText{CalInfo.json}, which contains the camera model with its intrinsic and distortion parameters, the estimated poses, the calibration options including the camera model chosen, and the lenslet grid model used to decode the checkerboard light fields.
 
 \end{enumerate}
 
@@ -809,7 +855,7 @@ To rectify your own images, you will need to calibrate your camera.  Follow the 
 
 \subsection{Calibrating the Illum}
 
-Calibration for the Lytro Illum remains experimental, and the toolbox can struggle for certain focal lengths.  Samples near the edges of lenslets are especially challenging, and short focal lengths (with the camera zoomed out) are also more challenging. To make things easier for calibration, try calibrating with the lens zoomed in somewhat, and increasing \SymbolText{CalOptions.LensletBorderSize} to 2 or 3 pixels. Future toolbox versions will address this shortcoming.
+The Illum is more challenging to calibrate than the F01, especially at short focal lengths. The camera models behave differently on it, see Sect.~\ref{sect_CameraModels}: in [3], v0.5's \SymbolText{HDirect} model fit the Illum's images closely but at 10~mm focal length gave target poses wrong by 130~mm on average; the \SymbolText{ThinLens} model did well except at 80~mm, where it failed; and the \SymbolText{PupilCentric} model gave consistent pose accuracy at all four focal lengths tested. Samples near the edges of lenslets are also challenging, and increasing \SymbolText{CalOptions.LensletBorderSize} to 2 pixels can help.
 
 
 %-----------------------------
@@ -832,11 +878,11 @@ The following sections describe this workflow in more detail, and assumes that y
 %-----------------------------
 \subsection{Analyzing White Images}
 \label{sect_AnalyzingWhiteImages}
-Each white image needs to be analyzed once in order to match a grid model to the lenslet locations. The utility \CiteFunc{LFUtilProcessWhiteImages} builds a grid model for each white image in your white image folder. If you wish to store your white images in a structure other than the default, change the \SymbolText{WhiteImageDatabasePath} variable in \CiteFunc{LFUtilProcessWhiteImages} to point to your white images folder, or use the function argument \SymbolText{FileOptions.WhiteImageDatabasePath}.
+Each white image needs to be analyzed once in order to match a grid model to the lenslet locations. The utility \CiteFunc{LFUtilProcessWhiteImages} builds a grid model for each white image in your white image folder. If you wish to store your white images in a structure other than the default, pass the path to your white images folder as the first argument to \CiteFunc{LFUtilProcessWhiteImages}, and use \SymbolText{FileOptions.OutputPath} to save the results elsewhere.
 
 In the F01 camera, the white images come in two exposure levels. Only the brighter of the two is used by this toolbox. The set of white images also generally includes some very dark images. These are not ignored by the toolbox.
 
-As \CiteFunc{LFUtilProcessWhiteImages} steps through the white images, it saves the grid models as \SymbolText{.grid.json} files in the white images folder. It simultaneously builds a database keeping track of the serial number, zoom and focus settings associated with each white image. It saves this as \SymbolText{WhiteFileDatabase.mat}.  This is utilized by the function \SupFunction{LFSelectFromDatabase} to select the white image appropriate for decoding a given light field picture.
+As \CiteFunc{LFUtilProcessWhiteImages} steps through the white images, it saves the grid models as \SymbolText{.grid.json} files in the white images folder. It simultaneously builds a database keeping track of the serial number, zoom and focus settings associated with each white image. It saves this as \SymbolText{WhiteImageDatabase.json}.  This is utilized by the function \SupFunction{LFSelectFromDatabase} to select the white image appropriate for decoding a given light field picture.
 
 %-----------------------------
 \subsection{Decoding a Lenslet Image}
@@ -847,7 +893,33 @@ The decode procedure is demonstrated in \CiteFunc{LFLytroDecodeImage}. This scri
 
 \SupFunction{LFDecodeLensletImageDirect} proceeds as described in [1] to decode the light field. This involves demosaicing, devignetting, transforming and slicing the input lenslet image to yield a 4D structure. More sophisticated approaches exist which combine steps into joint solutions, and they generally yield superior results, particularly near the edges of lenslets. The approach taken here was chosen for its simplicity and flexibility.
 
-Some of the specifics of the decode process can be controlled, see the help text for the above functions.
+Some of the specifics of the decode process can be controlled, see the help text for the above functions and the following section.
+
+%-----------------------------
+\subsection{Decode Options}
+\label{sect_DecodeOptions}
+
+v0.6 adds options to \SymbolText{DecodeOptions} that improve the quality of decoded light fields, contributed by Mikael Le Pendu. All are off by default, so decoding matches v0.5 unless they are requested. They are passed to \CiteFunc{LFUtilDecodeLytroFolder} or \CiteFunc{LFLytroDecodeImage}, e.g.
+\begin{Verbatim}
+DecodeOptions.ColourCompatibility = false;
+DecodeOptions.WeightedDemosaic = true;
+DecodeOptions.WeightedInterp = true;
+DecodeOptions.OptionalTasks = 'ColourCorrect';
+LFUtilDecodeLytroFolder( 'Images', [], DecodeOptions );
+\end{Verbatim}
+\begin{itemize}
+\item \SymbolText{WeightedDemosaic}, \SymbolText{WeightedInterp}: demosaicing and interpolation guided by the white image, reducing ghosting in the outer views of the light field.
+\item \SymbolText{ColourCompatibility}: true by default, keeping the colours and exposure of v0.4 and v0.5. Set it to false to normalise the white image's colour and exposure, \SymbolText{NormaliseWIColours} and \SymbolText{NormaliseWIExposure}, which stops devignetting from interfering with white balance and exposure, and to use the Illum's colour metadata correctly. This gives more accurate colours, particularly for the Illum.
+\item \SymbolText{EarlyWhiteBalance}: white balance the raw lenslet image before demosaicing, reducing some colour artefacts.
+\item \SymbolText{CorrectSaturated}, \SymbolText{ClipMode}: recover saturated highlights so that they appear white after white balance, and choose how highlights are clipped: \SymbolText{'hard'}, \SymbolText{'soft'}, or \SymbolText{'none'}.
+\item \SymbolText{HotPixelCorrect}: correct hot pixels, using the list of hot pixels that Lytro cameras store alongside their white images.
+\item \SymbolText{ResampMethod}: \SymbolText{'fast'} by default; \SymbolText{'barycentric'} follows Cho et al.\ [5] and gives a light field larger by a factor of $3\sqrt{3}/2$; \SymbolText{'none'} follows Le Pendu and Smolic [6], leaving the samples where they fell, with many incomplete views and a weight map per colour channel.
+\end{itemize}
+See the help for \CiteFunc{LFUtilDecodeLytroFolder} for the full list.
+
+\vspace{0.5em}
+\footnotesize [5] \small{D.\ Cho, M.\ Lee, S.\ Kim, and Y.-W.\ Tai, ``Modeling the calibration pipeline of the Lytro camera for high quality light-field image reconstruction,'' in Intl.\ Conference on Computer Vision (ICCV), IEEE, 2013.}\\
+\footnotesize [6] \small{M.\ Le Pendu and A.\ Smolic, ``High resolution light field recovery with Fourier disparity layer completion, demosaicing, and super-resolution,'' in Intl.\ Conference on Computational Photography (ICCP), IEEE, 2020.}\normalsize
 
 %-----------------------------
 \subsection{Structure of the Decoded Light Field}
@@ -880,61 +952,136 @@ To work with a light field without the weight channel -- for example to visualiz
 %-----------------------------
 \CiteFunc{LFUtilCalLensletCam} progresses through the following calibration stages:
 
-\textbf{Checkerboard corner} identification.  Corner finding is the most time-consuming step, especially for dense checkerboards.  First the zoom and focus settings of all the input images are compared, and a warning message is displayed if any of them differ.  Next corners are automatically located in 2D slices of the checkerboard light fields.  Output resembling that shown on the right in Fig.~\ref{fig_CheckerboardAndCorners} allows visual confirmation that the extracted corners are sensible. It is normal that not all sub-images will have all corners successfully identified, due to vignetting and bleedthrough between lenslet images.  Checkerboard corners for each image are stored in \SymbolText{*\_CheckerCorners.mat} files alongside each input file.
+\textbf{Checkerboard corner} identification.  Corner finding is the most time-consuming step, especially for dense checkerboards.  First the zoom and focus settings of all the input images are compared, and a warning message is displayed if any of them differ.  Next corners are automatically located in 2D slices of the checkerboard light fields.  Output resembling that shown on the right in Fig.~\ref{fig_CheckerboardAndCorners} allows visual confirmation that the extracted corners are sensible. It is normal that not all sub-images will have all corners successfully identified, due to vignetting and bleedthrough between lenslet images; only complete checkerboards are kept.  Corners for each image are stored in \SymbolText{*\_\_Feat.mat} files alongside each input file, and set \SymbolText{CalOptions.ForceRedoFeatFinding} to find them again.
 
-\textbf{Initialization} of pose and intrinsic parameters. This begins by summarizing the checkerboard corner information into a single file at the top level of the calibration, \SymbolText{Cameras/A000424242/PlenCalSmallExample/CheckerboardCorners.mat}. Initial pose and intrinsic estimates are then computed and stored at the same level, in the calibration info file \SymbolText{CalInfo.json}.
+\textbf{Initialization} of pose and intrinsic parameters. This begins by summarizing the corner information into a single file at the top level of the calibration, \SymbolText{AllFeats.mat}. Initial pose and intrinsic estimates are then computed by the camera model's initialization function and stored at the same level, in the calibration info file \SymbolText{CalInfo.json}. Set \SymbolText{CalOptions.ForceRedoInit} to redo this step.
 
-\textbf{Optimization without distortion}.  Intrinsics and poses are optimized, and the results are saved to \SymbolText{CalInfo.json}.  The pose estimate display is updated with the new pose estimates. The text display shows the progress of the optimization, including the RMSE before and after each stage of the optimization.  Each optimization stage also shows a Matlab-generated optimization display, showing first-order optimality -- see Matlab's documentation for more on this.
+\textbf{Optimization}.  Intrinsics, distortion and poses are optimized over one or more passes, set by \SymbolText{CalOptions.NumIterations}, and the results are saved to \SymbolText{CalInfo.json}.  The default number of passes is set by the camera model: two for \SymbolText{ThinLens}, first without and then with lens distortion; three for \SymbolText{HDirect}, as in v0.5, adding a final refinement; and one for \SymbolText{PupilCentric}, which fits the intrinsics and distortion together. The pose estimate display is updated with the new pose estimates. The text display shows the progress of the optimization, including the RMSE before and after each pass.  Each pass also shows a Matlab-generated optimization display, showing first-order optimality -- see Matlab's documentation for more on this.
 
-\textbf{Optimization with distortion}. This completes the camera model by including lens distortion.  Again the pose estimate display and text output are updated.
- 
-\textbf{Refinement}.  This simply repeats optimization with distortion to further refine the camera model and pose estimates.
+%---------------
+\subsection{Camera Models}
+\label{sect_CameraModels}
+
+v0.6 separates the calibration procedure from the camera model it fits. A camera model is a set of functions that initialize its parameters, map light field samples to rays and back, and choose the default rectified camera. \CiteFunc{LFSetupCalModel} selects a camera model and a lens distortion model and adds their functions to \SymbolText{CalOptions}:
+\begin{Verbatim}
+CalOptions.ExpectedCheckerSize = [8,6];
+CalOptions.ExpectedCheckerSpacing_m = 1e-3*[35.1, 35.0];
+CalOptions = LFSetupCalModel( 'HDirect', '2DWithBias', CalOptions );
+LFUtilCalLensletCam( 'Cameras/A000424242/PlenCalSmallExample', CalOptions );
+\end{Verbatim}
+If \CiteFunc{LFUtilCalLensletCam} is called without a model set up, it uses \SymbolText{ThinLens} with \SymbolText{2DWithBias} distortion. The models chosen are saved in \SymbolText{CalInfo.json}, so rectification applies the right model without further options.
+
+The camera models are:
+\begin{itemize}
+\item \textbf{HDirect}: the model of [1] and of toolbox v0.5, which estimates the entries of the $5 \times 5$ intrinsic matrix $\mat{H}$ directly. It is flexible, and typically fits the calibration images closely, but its parameters are not tied to the camera's physical layout, and on some cameras, notably the Illum at short focal lengths, a close fit comes with poorly estimated poses.
+\item \textbf{ThinLens}: builds $\mat{H}$ from physical parameters -- the sensor pixel pitch, the lenslet pitch, the separation of sensor and lenslet array, and a thin main lens with its focal length and distance from the lenslet array -- initialized from the camera's metadata. Having fewer, physically meaningful parameters makes it better constrained than \SymbolText{HDirect}. This is the default.
+\item \textbf{PupilCentric}: the model of [3], which additionally models the main lens's exit and entrance pupils. It needs white images processed and light fields decoded for this model, as described in Sect.~\ref{sect_PupilCentricCal}, and is normally used with one of the 4D distortion models.
+\end{itemize}
+
+The distortion models are:
+\begin{itemize}
+\item \textbf{2DWithBias}: radial distortion in ray direction with three coefficients, about a centre that is also estimated, as in v0.5; see Sect.~\ref{sect_CalibrationResults}.
+\item \textbf{2DNoBias}: as above, with the centre fixed on the optical axis.
+\item \textbf{2DRadCen}, \textbf{2DRadTanCen}, \textbf{4DComplex}: the 4D distortion models of [3], which depend on ray position as well as direction. \SymbolText{2DRadCen} has radial distortion about a fitted centre, \SymbolText{2DRadTanCen} adds tangential distortion, and \SymbolText{4DComplex} adds field curvature, astigmatism, coma and spherical aberration. These are written for the \SymbolText{PupilCentric} model.
+\end{itemize}
+
+Which model is best depends on the camera and the use. On the five F01 and Illum calibration sets of [3], \SymbolText{HDirect} gave the lowest reprojection error on every set, but when the estimated poses were compared against a robot arm, a \SymbolText{PupilCentric} model was the most accurate on four of the five sets and the most consistent overall. \SymbolText{ThinLens} was more accurate than \SymbolText{HDirect} on three sets, the F01 among them, but failed on the Illum at 80~mm focal length. Reprojection error alone is not a reliable guide to which model is right; Sect.~\ref{sect_EvalPoses} describes a more telling test.
+
+New camera models can be added without modifying the toolbox: write the model's functions, following those in \SymbolText{SupportFunctions/CameraCal/Models}, and set the corresponding \SymbolText{CalOptions.Fn\_*} fields in place of calling \CiteFunc{LFSetupCalModel}.
+
+%---------------
+\subsection{Pupil-Centric Calibration}
+\label{sect_PupilCentricCal}
+
+The \SymbolText{PupilCentric} model locates each lenslet image by projecting through the main lens's exit pupil, so the white images and light fields must be processed for it, using a different lenslet grid model and decoder. The full pipeline is:
+\begin{Verbatim}
+% white images: projective grid model with an exit pupil estimate
+GridModelOptions.Fn_GridFitter = 'LFBuildProjLensletGridModel';
+GridModelOptions.Fn_GridBuilder = 'LFBuildProjHexGrid';
+GridModelOptions.XPmethod = 'singleGradient';
+LFUtilProcessWhiteImages( 'Cameras', struct('OutputPath', 'CamerasPC'), ...
+    GridModelOptions );
+
+% decode the checkerboard images with the matching decoder
+DecodeOptions.WhiteImageDatabasePath = 'CamerasPC';
+DecodeOptions.Fn_Decode = 'LFDecodeLensletImageProj';
+LFUtilDecodeLytroFolder( 'CalImages', struct('OutputPath', 'CalDecodedPC'), ...
+    DecodeOptions );
+
+% calibrate
+CalOptions.ExpectedCheckerSize = [8,6];
+CalOptions.ExpectedCheckerSpacing_m = 1e-3*[35.1, 35.0];
+CalOptions.LensletBorderSize = 2;
+CalOptions = LFSetupCalModel( 'PupilCentric', '4DComplex', CalOptions );
+LFUtilCalLensletCam( 'CalDecodedPC', CalOptions );
+\end{Verbatim}
+Writing the processed white images to their own folder keeps them apart from those used by the standard decode. \SymbolText{XPmethod} selects how the exit pupil is estimated from the white image: \SymbolText{'singleGradient'} fits one exit pupil distance, \SymbolText{'dualGradient'} fits horizontal and vertical distances separately, and \SymbolText{'metadata'} takes it from the camera's metadata.
+
+Light fields to be rectified with a pupil-centric calibration must be decoded the same way, passing the same \SymbolText{DecodeOptions} along with the \SymbolText{Rectify} task to \CiteFunc{LFUtilDecodeLytroFolder}.
+
+The calibration sets used in [3], five sets from Lytro F01 and Illum cameras with the robot arm pose for every image, are available at \url{https://doi.org/10.5281/zenodo.24965324}.
 
 %---------------
 \subsection{Calibration Results}
+\label{sect_CalibrationResults}
 
-The calibration results are stored in the calibration information file, \SymbolText{CalInfo.json}. The calibrated estimates are described in detail in [1], and include:
+The calibration results are stored in the calibration information file, \SymbolText{CalInfo.json}. The calibrated estimates are described in detail in [1] and [3], and include:
 
 \begin{itemize}
 
-\item \textbf{Lenslet grid model}: describes the rotation, spacing and offset of the lenslet images on the sensor.
+\item \textbf{Camera model}, \SymbolText{CameraModel}: the model's parameters, which for \SymbolText{ThinLens} and \SymbolText{PupilCentric} include the physical parameters \SymbolText{PhysicalParams}. Every model also yields a $5 \times 5$ intrinsic matrix \SymbolText{EstCamIntrinsicsH}, $\mat{H}$, relating a pixel index $\vect{n} = \trans{[i,j,k,l,1]}$ to a ray before distortion, $\vect{\phi} = \trans{[s,t,u,v,1]}$, following $\vect{\phi} = \mat{H} \vect{n}$. As described in Sect.~\ref{sect_Conventions}, the intrinsic model follows a relative two-plane parameterization with plane separation $D=1 \const{m}$.
 
-\item \textbf{Plenoptic intrinsic model}: a $5 \times 5$ matrix $\mat{H}$ relating a pixel index $\vect{n} = \trans{[i,j,k,l,1]}$ to an undistorted ray $\vect{\phi}\super{u} = \trans{[s,t,u,v,1]}$, following $\vect{\phi}\super{u} = \mat{H} \vect{n}$. As described in Sect.~\ref{sect_Conventions}, the intrinsic model follows a relative two-plane parameterization with plane separation $D=1 \const{m}$.
-
-\item \textbf{Distortion parameters}: describe radial distortion in ray \emph{direction}, employing the small angle assumption such that $\vect{\theta} = [\theta_1, \theta_2] \approx [dx/dz, dy/dz]$ for each ray. The five distortion parameters are $\vect{b} = [b_s,b_t]$ and $\vect{k} = [k_{1..3}]$, where $\vect{b}$ captures decentering and $\vect{k}$ are radial distortion coefficients.  The complete distortion vector is in the order $\vect{d} = [\vect{b}, \vect{k}]$. If $\vect{\theta}^u$ and $\vect{\theta}^d$ are the undistorted and distorted 2D ray directions, respectively, then\\ 
+\item \textbf{Distortion parameters}, \SymbolText{CameraModel.Distortion}: for the 2D models these describe radial distortion in ray \emph{direction}, employing the small angle assumption such that $\vect{\theta} = [\theta_1, \theta_2] \approx [dx/dz, dy/dz]$ for each ray. The five distortion parameters are $\vect{k} = [k_{1..3}]$, radial distortion coefficients, and $\vect{b} = [b_s,b_t]$, the centre of distortion, stored in the order $\vect{d} = [\vect{k}, \vect{b}]$. The \SymbolText{2DNoBias} model fixes $\vect{b} = 0$. If $\vect{\theta}$ is the direction of the ray given by $\mat{H}$, the corrected direction $\vect{\theta}'$ is\\
 $
-\vect{\theta}^d =
-(1 + k_1 r^2 + k_2 r^4 + \cdots)
+\vect{\theta}' =
+(1 + k_1 r^2 + k_2 r^4 + k_3 r^6)
 \begin{pmatrix}
-\vect{\theta}^u
+\vect{\theta}
 -
 \vect{b}
 \end{pmatrix}
 +
 \vect{b},
 \quad
-r = \sqrt{\theta_s^2 + \theta_t^2}.
+r = \| \vect{\theta} - \vect{b} \|.
 $
 
-Toolbox v0.4 and earlier incorrectly employed as the third polynomial term $k_3 r^8$. As of v0.5 this has been corrected to $k_3 r^6$.
+The 4D models store up to 20 parameters, laid out as described in \SymbolText{D4D\_DistortRay}.
+
+\item \textbf{Poses}, \SymbolText{EstCamPosesV}: the estimated pose of the checkerboard in each image, as a translation and a rotation vector.
+
+\item \textbf{Reprojection error}, \SymbolText{ReprojectionError}: the RMSE between the checkerboard corners and the rays observing them, in metres.
+
+\item \textbf{Lenslet grid model}, in \SymbolText{LFMetadata}: describes the rotation, spacing and offset of the lenslet images on the sensor, as used to decode the checkerboard images.
+
 \end{itemize}
 
 Because the lenslet grid model forms part of the calibration, it is crucial that light fields to which a calibration is applied be decoded with the same grid parameters used during the calibration process. The software performs a rudimentary check and raises a warning if the lenslet grid model used to rectify a light field differs significantly from that used to decode it.
 
+%---------------
+\subsection{Evaluating Calibrations}
+\label{sect_EvalPoses}
+
+Reprojection error shows how well a camera model fits its own calibration images, but says little about whether the model is right: a model with more freedom can fit better and still be wrong. Comparing the checkerboard poses estimated during calibration against an independent measurement is a more telling test.
+
+\CiteFunc{LFUtilEvalCalPoses} does this for calibration images taken with the checkerboard held by a robot arm in front of a fixed camera, as in the dataset of [3]. It reads the calibration, the arm pose for each image from \SymbolText{CalPoses.json}, and optionally a hand-measured checkerboard mounting from \SymbolText{TargetMounting.json}, used only as a check on the fitted one. It then fits the two unknown transforms, from camera to robot base and from end effector to checkerboard, and reports the translation and rotation error for each image, both with all images in the fit and leaving each image out in turn. The leave-one-out errors are the fairer measure. For example, after calibrating the F01 set of the dataset:
+\begin{Verbatim}
+PoseErr = LFUtilEvalCalPoses( 'Images/F01-6.5mm' );
+\end{Verbatim}
+Results are saved alongside the calibration as \SymbolText{PoseEval.json}. The fitting is done by \CiteFunc{LFCalEvalPoses}, which can be called directly with poses from other sources.
 
 \subsection{Rectification Results}
 
 Finding the ray to which a light field sample corresponds in an \emph{unrectified} light field is relatively complex, requiring application of both the intrinsic matrix and distortion model.  Once a light field is rectified, however, the \emph{rectified} light field's intrinsic matrix directly relates samples to rays, as in $\vect{\phi} = \mat{H} \vect{n}$.  The rectified intrinsic matrix is saved in each rectified light field as \SymbolText{RectOptions.RectCameraModel.EstCamIntrinsicsH}.
 
-As a simple example, for the small calibration example dataset,
+As a simple example, for a rectified F01 light field,
 \begin{Verbatim}
 n = [1,1,1,1,1]';
 p = RectOptions.RectCameraModel.EstCamIntrinsicsH * n;
 \end{Verbatim}
+gives the ray observed by the first sample of the corner view, at the edge of both the aperture and the field of view. Similarly, $n = [5,5,190.5,190.5,1]'$ yields a ray close to $p = \trans{[0,0,0,0,1]}$, because this $n$ corresponds to the center of the sampled light field (recall the light field size is about $9 \times 9 \times 380 \times 380$), and so corresponds to the central ray. Depth can be found from disparity using the same matrix, as demonstrated in \CiteFunc{LFDemoDepth}.
 
-Results in the ray $p = \trans{[0.0015,0.0015, -0.34,-0.34, 1]}$. Similarly,\\ $n = [5,5,190.5,190.5,1]'$ yields the ray $p = \trans{[0,0,0,0,1]}$, because this $n$ corresponds to the center of the sampled light field (recall the light field size is $9 \times 9 \times 380 \times 380$), and so corresponds to the central ray.
-
-To go the other way, from a sample of the rectified light field to where it was measured in the unrectified light field, use \SymbolText{LFMapRectifiedToMeasured}. This applies the calibrated camera model including distortion, as rectification does, and is useful for example to find which lenslets and pixels a rectified view draws on:
+To go the other way, from a sample of the rectified light field to where it was measured in the unrectified light field, use \CiteFunc{LFMapRectifiedToMeasured}. This applies the calibrated camera model including distortion, as rectification does, and is useful for example to find which lenslets and pixels a rectified view draws on:
 \begin{Verbatim}
 CalInfo = LFFindCalInfo( LFMetadata, RectOptions );
 m = LFMapRectifiedToMeasured( n, CalInfo, RectOptions );
@@ -943,7 +1090,7 @@ m = LFMapRectifiedToMeasured( n, CalInfo, RectOptions );
 
 \subsection{Controlling Rectification}
 
-Rectification accepts as an optional parameter the desired intrinsics of the rectified light field -- i.e.\ you can specify the value you want in \SymbolText{RectOptions.RectCameraModel.EstCamIntrinsicsH}.  By default the calibrated intrinsic matrix takes on a conservative value yielding square pixels in $s,t$ and in $u,v$.  You may wish to change this if, for example, non-square pixels are desired.
+Rectification accepts as an optional parameter the desired intrinsics of the rectified light field -- i.e.\ you can specify the value you want in\\ \SymbolText{RectOptions.RectCameraModel.EstCamIntrinsicsH}.  By default the calibrated intrinsic matrix takes on a conservative value yielding square pixels in $s,t$ and in $u,v$.  You may wish to change this if, for example, non-square pixels are desired.
 
 \CiteFunc{LFCalDispRectIntrinsics} is a helper function for building this matrix. The recommended usage pattern is to load a light field, call \CiteFunc{LFCalDispRectIntrinsics} once to set up the default intrinsic matrix, manipulate the matrix, then visualize the manipulated sampling pattern prior to employing it in one or more rectification calls.  Assuming \SymbolText{IMG\_001} has been decoded but not rectified, a typical process might look like this:
 \begin{Verbatim}
@@ -968,7 +1115,11 @@ Finally, the appropriate call to \CiteFunc{LFUtilDecodeLytroFolder} will rectify
 DecodeOptions.OptionalTasks = 'Rectify';
 LFUtilDecodeLytroFolder([], [], DecodeOptions, RectOptions);
 \end{Verbatim}
-Note that the same matrix can be applied to any light field, but that the resulting sampling pattern will differ for different cameras and focus / zoom settings.  Fig.~\ref{fig_AdjustRectIntrinsicResults} shows the result of applying the example rectifications from Fig.~\ref{fig_AdjustRectIntrinsic} -- note that more of the recorded imagery is visible in the second image, but its non-square pixels must be accounted for in subsequent processing steps.
+Note that the same matrix can be applied to any light field, but that the resulting sampling pattern will differ for different cameras and focus / zoom settings.
+
+By default the rectified views of the light field point in slightly different directions, as the views of a lenslet-based camera do. Many light field algorithms assume instead an array of parallel cameras. \CiteFunc{LFDemoParallelViews} shows how to adjust the rectified intrinsic matrix to give parallel views, and how to go further to a diagonal intrinsic matrix, by moving the reference planes.
+
+Rectification undoes lens distortion by inverting the distortion model iteratively. \SymbolText{RectOptions.NInverse\_Distortion\_Iters} sets the number of iterations, 3 by default; v0.5 used 2.  Fig.~\ref{fig_AdjustRectIntrinsicResults} shows the result of applying the example rectifications from Fig.~\ref{fig_AdjustRectIntrinsic} -- note that more of the recorded imagery is visible in the second image, but its non-square pixels must be accounted for in subsequent processing steps.
 
 \begin{figure}[tbhp]
 	\centering
@@ -1069,27 +1220,37 @@ Thumbnails are built into some LFP files.  The function \CiteFunc{LFUtilExtractL
 
 %-----------------------------
 \newpage
-\section{Upgrading from 0.4}
+\section{Upgrading from 0.5}
 \label{sect_Upgrading}
 
-There have been minor performance improvements to how white images are analyzed to build grid files, and to how calibration distortion parameters get applied.
+Code, white images and calibrations from v0.5 keep working in v0.6. The main changes to be aware of are below.
 
-For those not using calibration or rectification, no action is required. Re-doing white image analysis will result in a small improvement in decoded light field quality.
+\subsection{Databases}
+White image and calibration databases are now saved as \SymbolText{WhiteImageDatabase.json} and \SymbolText{CalibrationDatabase.json}, in place of v0.5's \SymbolText{.mat} files. Re-run \CiteFunc{LFUtilProcessWhiteImages} and \CiteFunc{LFUtilProcessCalibrations} once to build them. Existing \SymbolText{.grid.json} grid models are reused, so this is quick.
 
-Users employing calibration / rectification should not use previously generated calibration files with the new toolbox, and should reprocess their calibrations.
+\subsection{Calibrations}
+v0.5 calibrations are converted when they are loaded: a v0.5 calibration is the \SymbolText{HDirect} camera model with \SymbolText{2DWithBias} distortion, and is used as such, with a warning. Rectifying with a converted calibration gives the same result as v0.5 if \SymbolText{RectOptions.NInverse\_Distortion\_Iters} is set to 2, v0.5's value; v0.6 uses 3 by default, which inverts the distortion slightly more accurately.
 
-\subsection{Reprocessing White Images}
-\CiteFunc{LFUtilProcessWhiteImages} fits a grid to each of the white images in the \SymbolText{Cameras} folder. To force it to redo this process, pass in a \SymbolText{FileOptions} parameter with the \SymbolText{ForceRedo} field set to true. Alternatively, delete all the \SymbolText{.grid.mat} files and the \SymbolText{WhiteImageDatabase.mat} file in the Cameras folder, then run white image analysis.
+To recalibrate with v0.6, for example to use the \SymbolText{ThinLens} model, run \CiteFunc{LFUtilCalLensletCam} on the decoded checkerboard images as before. v0.6 finds checkerboard corners again rather than reusing v0.5's \SymbolText{*\_\_CheckerCorners.mat} files, and those files, along with \SymbolText{CheckerboardCorners.mat}, may be removed. To keep the v0.5 camera model, call \SymbolText{CalOptions = LFSetupCalModel('HDirect', '2DWithBias', CalOptions)} first.
 
-After new grid models are generated, every future image decode will benefit from the improved grid fit.
+\subsection{Options}
+Options that have been renamed or moved are accepted with a warning, with the identifier \SymbolText{LFToolbox:MovedOption}:
+\begin{itemize}
+\item \SymbolText{RectOptions.RectCamIntrinsicsH} is now\\ \SymbolText{RectOptions.RectCameraModel.EstCamIntrinsicsH}.
+\item \SymbolText{RectOptions.CalibrationDatabaseFname} including a folder is split into a folder, \SymbolText{CalibrationDatabasePath}, and a file name, \SymbolText{CalibrationDatabaseFname}.
+\item \SymbolText{CalOptions.ForceRedoCornerFinding} is now \SymbolText{CalOptions.ForceRedoFeatFinding}.
+\item \SymbolText{CalOptions.MinSubimageWeight} is now in the range 0--1; v0.5 values above 1 are divided by $2^{16}$.
+\item \SymbolText{CalOptions.SaveResult}, \SymbolText{CheckerCornersFnamePattern} and \SymbolText{CheckerInfoFname} are no longer used, and are ignored with a warning.
+\item \CiteFunc{LFCalDispEstPoses} takes a \SymbolText{FileOptions} struct; a path is still accepted.
+\end{itemize}
 
-\subsection{Reprocessing Calibrations}
-It is not recommended to rectify files using calibrations built using earlier toolbox versions, as interpretation of distortion parameters has changed.
+\SymbolText{LFDefaultIntrinsics} has been removed: the default rectified camera now depends on the camera model, and is built by rectification itself, or by \CiteFunc{LFCalDispRectIntrinsics} for adjustment.
 
-First, reprocess white images as above, and re-decode calibration files, to benefit from the improved grid fit. Then, remove \SymbolText{CalibrationDatabase.mat}, and either use function parameters to force the calibration to redo previously complete steps, or delete generated files and re-run calibration. The relevant parameters to \CiteFunc{LFUtilCalLensletCam} are \SymbolText{CalOptions.ForceRedoCornerFinding} and \SymbolText{CalOptions.ForceRedoInit}. Or, if removing files, the relevant files to remove are \SymbolText{CheckerboardCorners.mat},\\ \SymbolText{CalInfo.json}, and \SymbolText{*\_\_CheckerCorners.mat}.
+\subsection{Decoded Colours}
+Decoded light fields match v0.5's colours and exposure by default. To use v0.6's improved colour handling set \SymbolText{DecodeOptions.ColourCompatibility = false}, see Sect.~\ref{sect_DecodeOptions}.
 
-Once complete, run \CiteFunc{LFUtilProcessCalibrations}.
-
+\subsection{Upgrading from 0.4}
+Users upgrading from v0.4 should re-process their white images, re-decode their light fields, and re-run their calibrations: v0.5 improved the grid fit used in decoding, and corrected the interpretation of distortion parameters. Pass \SymbolText{FileOptions.ForceRedo = true} to \CiteFunc{LFUtilProcessWhiteImages} to re-fit existing grid models.
 
 %-----------------------------
 \newpage
@@ -1115,42 +1276,51 @@ Demonstrates \CiteFunc{LFLytroDecodeImage}, \CiteFunc{LFColourCorrect}, \CiteFun
 Decoding relies on a white image database having been constructed by \CiteFunc{LFUtilProcessWhiteImages}, and rectification similarly relies on a calibration database having been created by \CiteFunc{LFUtilProcessCalibrations}.}
 
 \NewFunctionEntry{LFUtilProcessWhiteImages}{}
-{Processes a folder populated with white images, generating a grid model (\SymbolText{.grid.json}) for each, and a white image database (\SymbolText{WhiteFileDatabase.mat}) used to select the white image appropriate to a light field. Dark images are detected and skipped.}
+{Processes a folder populated with white images, generating a grid model (\SymbolText{.grid.json}) for each, and a white image database (\SymbolText{WhiteImageDatabase.json}) used to select the white image appropriate to a light field. Dark images are detected and skipped.}
 
 %------------------------------------------------------------
 \EndFunctionHeading
-\NewFunctionHeading{Filtering}
+\NewFunctionHeading{Building Filters}
 %------------------------------------------------------------
+\NewFunctionEntry{LFBuild2DLPF}{\NewTag}
+{Construct a 2D lowpass filter in the frequency domain, optionally anisotropic. Apply this filter with \CiteFunc{LFFilt2DFFT}.}
+
+\NewFunctionEntry{LFBuild4DLPF}{\NewTag}
+{Construct a 4D lowpass filter in the frequency domain, optionally anisotropic. Apply this filter with \CiteFunc{LFFilt4DFFT}.}
+
 \NewFunctionEntry{LFBuild2DFreqFan}{}
 {Construct a 2D fan filter in the frequency domain.  Apply this filter with \CiteFunc{LFFilt2DFFT}.}
+
 \NewFunctionEntry{LFBuild2DFreqLine}{}
 {Construct a 2D line filter in the frequency domain.  The cascade of two line filters, applied in s,u and in t,v, is identical to a 4D planar filter, e.g.\ that constructed by \CiteFunc{LFBuild4DFreqPlane}.   Apply this filter with \CiteFunc{LFFilt2DFFT}.}
+
 \NewFunctionEntry{LFBuild4DFreqDualFan}{}
 {Construct a 4D dual-fan filter in the frequency domain.    Apply this filter with \CiteFunc{LFFilt4DFFT}.}
+
 \NewFunctionEntry{LFBuild4DFreqHypercone}{}
 {Construct a 4D hypercone filter in the frequency domain.   Apply this filter with \CiteFunc{LFFilt4DFFT}.}
+
 \NewFunctionEntry{LFBuild4DFreqHyperfan}{}
 {Construct a 4D hyperfan filter in the frequency domain. This is useful for selecting objects over a range of depths from a lightfield, i.e.\ volumetric focus.  Apply this filter with \CiteFunc{LFFilt4DFFT}.}
+
 \NewFunctionEntry{LFBuild4DFreqPlane}{}
 {Construct a 4D plane filter in the frequency domain.  This is useful for selecting objects at a single depth from a lightfield, and is similar in effect to refocus using, for example, the shift sum filter \CiteFunc{LFFiltShiftSum}.  Apply this filter with \CiteFunc{LFFilt4DFFT}.}
 
-\NewFunctionEntry{LFDemoBasicFiltLytroF01}{}
-{Demonstrates some of the basic filters on Lytro F01-captured imagery.}
-\NewFunctionEntry{LFDemoBasicFiltIllum}{}
-{Demonstrates some of the basic filters on Lytro Illum-captured imagery.}
-\NewFunctionEntry{LFDemoBasicFiltGantry}{}
-{Demonstrates some of the basic filters on Stanford light field archive light fields.}
-\NewFunctionEntry{LFDemoRefocusSuperres}{\NewTag}
-{Demonstrates linear refocus-based super-resolution, see Sect.~\ref{sect_SuperResTour}.}
-
-
+%------------------------------------------------------------
+\EndFunctionHeading
+\NewFunctionHeading{Applying Filters}
+%------------------------------------------------------------
 \NewFunctionEntry{LFFilt2DFFT}{}
 {Applies a 2D frequency-domain filter to a 4D light field using the FFT.}
+
 \NewFunctionEntry{LFFilt4DFFT}{}
 {Applies a 4D frequency-domain filter using the FFT.}
-\NewFunctionEntry{LFFiltShiftSum}{}
-{The shift sum filter is a spatial-domain depth-selective filter, with an effect similar to planar focus. \NewText: Use the UpsampRate parameter for linear refocus super-resolution.}
 
+\NewFunctionEntry{LFFiltOverlapAdd}{\NewTag}
+{Filters a light field by 4D convolution with an arbitrary kernel, using overlap-add in the frequency domain to handle large light fields and kernels, see Sect.~\ref{sect_OverlapAddTour}.}
+
+\NewFunctionEntry{LFFiltShiftSum}{}
+{The shift sum filter is a spatial-domain depth-selective filter, with an effect similar to planar focus. Use the UpsampRate parameter for linear refocus super-resolution.}
 
 %------------------------------------------------------------
 \EndFunctionHeading
@@ -1170,22 +1340,22 @@ Decoding relies on a white image database having been constructed by \CiteFunc{L
 \NewFunctionEntry{LFDisp}{}
 {Convenience function to display a static, 2D slice of a light field.  The centermost image is taken in $s$ and $t$.  Also works with 3D arrays of images and 2D images. Can be nested as demonstrated in Sect.~\ref{sect_DisplayingTour}.}
 
-\NewFunctionEntry{LFDispLawnmower}{\NewTag}
+\NewFunctionEntry{LFDispLawnmower}{}
 {Similar to \CiteFunc{LFDispVidCirc}, but visits every light field view in sequence following horizontal and vertical lawnmower patterns.}
 
 \NewFunctionEntry{LFDispMousePan}{}
 {Interactively display 2D slices of the light field with a parallax effect. Click and drag in the image to change the point of view. An optional parameter controls the display size. Note that darkening at the edges of lenslet-based light fields mean that the effect is best near the center of the spatial range.}
 
-\NewFunctionEntry{LFDispProj}{\NewTag}
+\NewFunctionEntry{LFDispProj}{}
 {Displays the light field by projecting it onto a plane.}
 
-\NewFunctionEntry{LFDispProjSubfigs}{\NewTag}
+\NewFunctionEntry{LFDispProjSubfigs}{}
 {Uses \CiteFunc{LFDispProj} to display six different projections of the light field.}
 
-\NewFunctionEntry{LFDispTiles}{\NewTag}
+\NewFunctionEntry{LFDispTiles}{}
 {Displays the light field as a 2D tiling of 2D images.}
 
-\NewFunctionEntry{LFDispTilesSubfigs}{\NewTag}
+\NewFunctionEntry{LFDispTilesSubfigs}{}
 {Uses \CiteFunc{LFDispTiles} to display six different tilings of the light field.}
 
 \NewFunctionEntry{LFDispVidCirc}{}
@@ -1201,20 +1371,36 @@ Decoding relies on a white image database having been constructed by \CiteFunc{L
 \NewFunctionEntry{LFCalDispEstPoses}{}
 {Visualize camera pose estimates. Called by \CiteFunc{LFUtilCalLensletCam}.}
 
+\NewFunctionEntry{LFCalEvalPoses}{\NewTag}
+{Evaluates calibration-estimated checkerboard poses against robot arm poses, see \CiteFunc{LFUtilEvalCalPoses}. In \SymbolText{SupportFunctions/CameraCal}.}
+
+\NewFunctionEntry{LFSetupCalModel}{\NewTag}
+{Selects the camera model and distortion model for a calibration, see Sect.~\ref{sect_CameraModels}.}
+
+\NewFunctionEntry{LFUtilCalLensletCam}{}
+{Runs through all the steps of a lenslet-based camera calibration, with the camera model chosen by \CiteFunc{LFSetupCalModel}.}
+
+\NewFunctionEntry{LFUtilEvalCalPoses}{\NewTag}
+{Evaluates a calibration by comparing its estimated checkerboard poses against robot arm poses, see Sect.~\ref{sect_EvalPoses}.}
+
+\NewFunctionEntry{LFUtilProcessCalibrations}{}
+{Builds a database of calibrations to allow selection of the appropriate calibration for a given light field.}
+
+%------------------------------------------------------------
+\EndFunctionHeading
+\NewFunctionHeading{Rectification}
+%------------------------------------------------------------
 \NewFunctionEntry{LFCalDispRectIntrinsics}{}
 {Helper for setting up and visualizing intrinsics requested in rectification, see also \CiteFunc{LFRecenterIntrinsics}.}
 
 \NewFunctionEntry{LFCalRectifyLF}{}
 {Applies a calibration to rectify a light field. The desired intrinsic matrix can be provided, or computed automatically from the calibrated intrinsics. Demonstrated by \CiteFunc{LFUtilDecodeLytroFolder}.}
 
+\NewFunctionEntry{LFMapRectifiedToMeasured}{\NewTag}
+{Maps sample indices in a rectified light field to where they were measured in the unrectified light field, applying the calibrated camera model.}
+
 \NewFunctionEntry{LFRecenterIntrinsics}{}
 {Recenters a light field intrinsic matrix, useful for modifying intrinsics requested in \CiteFunc{LFCalRectifyLF}, see \CiteFunc{LFCalDispRectIntrinsics}.}
-
-\NewFunctionEntry{LFUtilCalLensletCam}{}
-{Runs through all the steps of a lenslet-based camera calibration.}
-
-\NewFunctionEntry{LFUtilProcessCalibrations}{}
-{Builds a database of calibrations to allow selection of the appropriate calibration for a given light field.}
 
 %------------------------------------------------------------
 \EndFunctionHeading
@@ -1224,7 +1410,7 @@ Decoding relies on a white image database having been constructed by \CiteFunc{L
 \NewFunctionEntry{LFFindFilesRecursive}{}
 {Recursively searches a folder for files matching one or more patterns.  Refer to this to understand the path parameters to \CiteFunc{LFUtilDecodeLytroFolder}, \CiteFunc{LFUtilExtractLFPThumbs} and  \CiteFunc{LFUtilUnpackLytroArchive}.}
 
-\NewFunctionEntry{LFReadESLF}{\NewTag}
+\NewFunctionEntry{LFReadESLF}{}
 {Reads ESLF light field images, as generated by the Lytro Power Tools.}
 
 \NewFunctionEntry{LFReadGantryArray}{}
@@ -1239,17 +1425,48 @@ Decoding relies on a white image database having been constructed by \CiteFunc{L
 \NewFunctionEntry{LFReadRaw}{}
 {Reads 10, 12 and 16-bit \SymbolText{raw} image files.}
 
-\NewFunctionEntry{LFWriteESLF}{\NewTag}
+\NewFunctionEntry{LFWriteAnimFrames}{\NewTag}
+{Writes image frames following a circular path through the light field's views, for making videos.}
+
+\NewFunctionEntry{LFWriteESLF}{}
 {Writes ESLF light field images.}
+
+\NewFunctionEntry{LFWriteGifAnim}{\NewTag}
+{Writes an animated GIF following a circular path through the light field's views.}
 
 \NewFunctionEntry{LFWriteMetadata}{}
 {Writes \SymbolText{json} files.}
 
 %------------------------------------------------------------
 \EndFunctionHeading
+\NewFunctionHeading{Demos}
+%------------------------------------------------------------
+\NewFunctionEntry{LFDemoQuickTour}{\NewTag}
+{Processes the sample pack's white images and calibration, decodes, colour corrects and rectifies the samples, and displays one, see Sect.~\ref{sect_DecodingLytro}.}
+
+\NewFunctionEntry{LFDemoDepth}{\NewTag}
+{Estimates disparity from light field gradients, and depth for rectified light fields, see Sect.~\ref{sect_DepthTour}.}
+
+\NewFunctionEntry{LFDemoParallelViews}{\NewTag}
+{Adjusts rectification to give a virtual array of parallel cameras.}
+
+\NewFunctionEntry{LFDemoBasicFiltLytroF01}{}
+{Demonstrates some of the basic filters on Lytro F01-captured imagery.}
+
+\NewFunctionEntry{LFDemoBasicFiltIllum}{}
+{Demonstrates some of the basic filters on Lytro Illum-captured imagery.}
+
+\NewFunctionEntry{LFDemoBasicFiltGantry}{}
+{Demonstrates some of the basic filters on Stanford light field archive light fields.}
+
+\NewFunctionEntry{LFDemoRefocusSuperres}{}
+{Demonstrates linear refocus-based super-resolution, see Sect.~\ref{sect_SuperResTour}.}
+
+%------------------------------------------------------------
+\EndFunctionHeading
 \NewFunctionHeading{Utility / Convenience}
 %------------------------------------------------------------
-\NewFunctionEntry{LFConvertToInt}{\NewTag}
+\NewFunctionEntry{LFConvertToInt}{}
 {Converts to \SymbolText{uint8} or \SymbolText{uint16}, with automatic scaling.}
 
 \NewFunctionEntry{LFConvertToFloat}{}

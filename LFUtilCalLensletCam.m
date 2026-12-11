@@ -23,12 +23,12 @@
 % 0-based as described in the paper.
 %
 % The calibration produced by this process is saved in a JSON file, by default named 'CalInfo.json',
-% in the top-level folder of the calibration images. The calibration includes a 5x5 homogeneous
-% intrinsic matrix EstCamIntrinsicsH, a 5-element vector EstCamDistortionV describing its distortion
-% parameters, and the lenslet grid model formed from the white image used to decode the
-% checkerboard images. Taken together, these relate light field indices [i,j,k,l] to spatial rays
-% [s,t,u,v], and can be utilized to rectify light fields, as demonstrated in LFUtilDecodeLytroFolder
-% / LFCalRectifyLF.
+% in the top-level folder of the calibration images. The calibration includes the camera model,
+% CameraModel, with its 5x5 homogeneous intrinsic matrix EstCamIntrinsicsH and distortion
+% parameters Distortion; the options naming the camera and distortion models, see LFSetupCalModel;
+% and the lenslet grid model formed from the white image used to decode the checkerboard images.
+% Taken together, these relate light field indices [i,j,k,l] to spatial rays [s,t,u,v], and can be
+% utilized to rectify light fields, as demonstrated in LFUtilDecodeLytroFolder / LFCalRectifyLF.
 %
 % The input light fields are ideally of a small checkerboard (order mm per square), taken at close
 % range, and over a diverse set of poses to maximize the quality of the calibration. The
@@ -93,7 +93,8 @@
 %   documentation for a more complete example.
 %
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
-% See also:  LFCalFindCheckerCorners, LFCalInit, LFCalRefine, LFUtilDecodeLytroFolder, LFSelectFromDatabase
+% See also:  LFSetupCalModel, LFCalFind2DFeats, LFCalRefine, LFUtilEvalCalPoses, LFUtilDecodeLytroFolder,
+% LFUtilProcessCalibrations
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 %

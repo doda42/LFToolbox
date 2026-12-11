@@ -58,8 +58,14 @@
 %                                     images include are very dark and not useful for grid modelling
 %
 %     GridModelOptions : struct controlling grid construction by LFBuildLensletGridModel
-%                   .Fn_GridFitter  : todo[doc]
-%                   .Fn_GridBuilder : todo[doc]
+%                   .Fn_GridFitter  : function fitting a grid model to a white image, default
+%                                     'LFBuildLensletGridModel'; 'LFBuildProjLensletGridModel' for
+%                                     the PupilCentric camera model, see LFSetupCalModel
+%                   .Fn_GridBuilder : function building the lenslet centres from the grid model,
+%                                     default 'LFBuildHexGrid'; 'LFBuildProjHexGrid' with
+%                                     LFBuildProjLensletGridModel
+%                         .XPmethod : with LFBuildProjLensletGridModel, how the exit pupil is
+%                                     found, see LFFindExitPupil
 %             .FilterDiskRadiusMult : Filter disk radius for prefiltering white image for locating
 %                                     lenslets; expressed relative to lenslet spacing; e.g. a
 %                                     value of 1/3 means a disk filte with a radius of 1/3 the

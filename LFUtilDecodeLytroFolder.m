@@ -120,8 +120,12 @@
 %                                     CorrectSaturated is true, and 'hard' otherwise. ClipMode='none' prevents clipping
 %                                     of highlights. To retain values above the saturation level in the output integer
 %                                     format, the light field data is divided by its maximum value before conversion
-%                                     to integers, and the maximum value is saved in metadata as MaxLum. todo[doc]: 
-%                                     describe soft
+%                                     to integers, and the maximum value is saved in metadata as MaxLum. 'soft'
+%                                     rolls values off smoothly towards 1 rather than cutting them off; see
+%                                     SoftClipSharpness in LFDecodeLensletImageDirect
+%                        .Fn_Decode : Decoding function, default 'LFDecodeLensletImageDirect'; use
+%                                     'LFDecodeLensletImageProj' for the PupilCentric camera model, see
+%                                     LFSetupCalModel and LFToolbox.pdf
 %                  .HotPixelCorrect : Performs hot pixel correction using a list of hot pixels detected on the sensor,
 %                                     default false. Hot pixel files are found in the same folder as Lytro white images.
 % 

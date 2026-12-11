@@ -1,4 +1,50 @@
-% todo[doc]
+% LFSetupCalModel - choose the camera model and distortion model for a calibration
+%
+% Usage:
+%     CalOptions = LFSetupCalModel( [CameraModel], [DistortionModel], [CalOptions] )
+%
+% Sets the CalOptions.Fn_* fields naming the functions of the chosen models, for use by
+% LFUtilCalLensletCam. The models are saved with the calibration, so rectification uses them
+% without further options. If LFUtilCalLensletCam is called without a model set up, it uses
+% ThinLens with 2DWithBias distortion.
+%
+% Inputs -- all are optional:
+%
+%     CameraModel : default 'HDirect'
+%           'HDirect'      : the 5x5 intrinsic matrix estimated directly, as in toolbox v0.5
+%           'ThinLens'     : intrinsics built from physical parameters with a thin main lens
+%           'PupilCentric' : models the main lens pupils, from Palmer, Griffiths, Dansereau,
+%                            "Principals and Pupils of Lenslet-Based Light Field Camera
+%                            Calibration", TPAMI 2026; needs white images processed with
+%                            LFBuildProjLensletGridModel and light fields decoded with
+%                            LFDecodeLensletImageProj, see LFToolbox.pdf
+%
+%     DistortionModel : default '2DWithBias'
+%           '2DWithBias'  : radial distortion in ray direction, 3 coefficients and a fitted centre
+%           '2DNoBias'    : as above, centred on the optical axis
+%           '2DRadCen', '2DRadTanCen', '4DComplex' : 4D distortion models for PupilCentric; radial
+%                           with centre, adding tangential, and adding field curvature,
+%                           astigmatism, coma and spherical aberration
+%
+%     CalOptions : options to add the model functions to
+%
+% Outputs:
+%
+%     CalOptions : with the Fn_* fields and DistortionModel set; NumIterations is set to the
+%                  model's default if not already given: 2 for ThinLens, 3 for HDirect, 1 for
+%                  PupilCentric
+%
+% Example:
+%
+%     CalOptions = LFSetupCalModel( 'HDirect', '2DWithBias', CalOptions );
+%     LFUtilCalLensletCam( 'Cameras/A000424242/PlenCalSmallExample', CalOptions );
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFUtilCalLensletCam, LFCalRefine
+
+% Copyright (c) 2013-2020 Donald G. Dansereau
+% 2026: PupilCentric camera model and 4D distortion models, Doug Palmer; header
+
 % todo : turn this into a per-model function, e.g. TL_SetupCal, HD_SetupCal, etc for extensibility
 
 function CalOptions = LFSetupCalModel( CameraModel, DistortionModel, CalOptions )

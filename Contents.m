@@ -37,6 +37,8 @@
 % 
 % Calibration and Rectification
 %   LFUtilCalLensletCam       - calibrate a lenslet-based light field camera
+%   LFSetupCalModel           - choose the camera model and distortion model for a calibration
+%   LFUtilEvalCalPoses        - evaluate a calibration's estimated target poses against robot arm poses
 %   LFUtilProcessCalibrations - process a folder/tree of camera calibrations
 %   LFCalRectifyLF            - rectify a light field using a calibrated camera model, called as part of LFUtilDecodeLytroFolder
 %   LFCalDispRectIntrinsics   - Visualize sampling pattern resulting from a prescribed intrinsic matrix

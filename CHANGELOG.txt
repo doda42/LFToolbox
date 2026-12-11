@@ -7,15 +7,25 @@ Please refer to README.md and LFToolbox.pdf for installation instructions and fu
 Contributions from Doug Palmer, Mikael Le Pendu, Pierre David  todo[doc] list all, contributors.txt?
 Developed in part with Claude, an AI coding assistant from Anthropic (regression tests, decode and colour fixes, pupil-centric code merge and cleanup, pose evaluation); changes reviewed by the maintainer.
 
-Reverse compatibility:
-- Extensive changes to calibration functions and file formats as required by change to modular approach, previous calibrations should be re-run including white image and calibration processing, see LFDemoCalibration
-- CalOptions.MinSubimageWeight is now a float in range 0-1, default behaviour is unchanged, if specifying your own value it must be scaled down by 2^16 compared with previous toolbox versions.
-- LFCalDispEstPoses minor argument change to accept FileOptions struct
-- LFUtilDecodeLytroFolder RectOptions.CalibrationDatabaseFname is now split into CalibrationDatabaseFname and CalibrationDatabasePath; default behaviour remains unchanged.
+Reverse compatibility, see LFToolbox.pdf "Upgrading from 0.5":
+- White image and calibration databases are now .json files; re-run LFUtilProcessWhiteImages and LFUtilProcessCalibrations once, existing grid models are reused
+- v0.5 calibrations are converted on loading to the HDirect camera model with 2DWithBias distortion, with a warning; rectification matches v0.5 with RectOptions.NInverse_Distortion_Iters = 2, the default is now 3
+- Calibration finds checkerboard corners again rather than reusing v0.5's corner files
+- Options that moved are accepted with a warning (identifier LFToolbox:MovedOption): RectOptions.RectCamIntrinsicsH is now RectOptions.RectCameraModel.EstCamIntrinsicsH; RectOptions.CalibrationDatabaseFname including a folder is split into CalibrationDatabasePath and CalibrationDatabaseFname; CalOptions.ForceRedoCornerFinding is now ForceRedoFeatFinding; CalOptions.MinSubimageWeight is now in the range 0-1, v0.5 values above 1 are scaled down by 2^16; CalOptions.SaveResult, CheckerCornersFnamePattern and CheckerInfoFname are ignored
+- LFCalDispEstPoses accepts a FileOptions struct; a path is still accepted
+- LFDefaultIntrinsics removed: the default rectified camera depends on the camera model, see LFCalDispRectIntrinsics
+- Decoded colours match v0.5 by default (DecodeOptions.ColourCompatibility)
+- A camera with no white image or calibration in the database is skipped with a warning, as in v0.5
 
 New features:
-- Calibration: added support for "ThinLens" camera model suitable to a wider range of cameras including the Illum
-- Calibration: modular approach allows integration of new camera models without modifying the toolbox
+- Calibration: added support for "ThinLens" camera model suitable to a wider range of cameras including the Illum; now the default
+- Calibration: "PupilCentric" camera model and 4D distortion models from Palmer, Griffiths, Dansereau, "Principals and Pupils of Lenslet-Based Light Field Camera Calibration", TPAMI 2026; projective lenslet grid model and decoder for it
+- Calibration: LFSetupCalModel chooses the camera and distortion models; modular approach allows integration of new camera models without modifying the toolbox
+- LFUtilEvalCalPoses, LFCalEvalPoses: evaluate calibrated target poses against robot arm poses
+- LFMapRectifiedToMeasured is public: maps rectified sample indices to measured ones, for any camera model
+- LFFiltOverlapAdd: 4D convolution by overlap-add in the frequency domain
+- LFWriteGifAnim, LFWriteAnimFrames: write animations following a circular path through the views
+- New demos: LFDemoQuickTour, LFDemoDepth (disparity, and depth for rectified light fields), LFDemoParallelViews (rectification to parallel virtual cameras)
 - CalOptions.LFFnamePattern now accepts a cell array, and the default changed to look for .mat and .eslf.png files. Input files must include a weight channel.
 - LFReadESLF now loads accompanying .json metatadata files, adjusts default LensletSize_pix with the metadata, and returns the metadata as an output argument.
 - New decode output options OutputPrecision, OutputFormat, ImwriteOptions, and SaveWeight; saving decoded LFs to 8-bit eslf.png files reduces file size significantly
