@@ -143,8 +143,8 @@
 %
 %     Run from the top level of the 'Samples' folder will decode all the light fields in all the
 %     sub-folders, with default settings as set up in the opening section of the code. The
-%     calibration database created by LFUtilProcessWhiteImages is expected to be in
-%     'Cameras/CaliCalibrationDatabase.json' by default.
+%     calibration database created by LFUtilProcessCalibrations is expected to be in
+%     'Cameras/CalibrationDatabase.json' by default.
 %
 %   LFUtilDecodeLytroFolder('Images', [], struct('OptionalTasks', 'ColourCorrect'))
 %

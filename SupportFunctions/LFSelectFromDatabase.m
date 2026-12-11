@@ -15,11 +15,14 @@
 %
 % The output SelectedCamInfo includes all fields in the database's CamInfo struct, including the
 % filename of the selected calibration or white image. This facilitates decoding / rectification.
+% If the database has no entry for the camera's serial number, a message is printed and
+% SelectedCamInfo is empty, and the callers skip the light field with a warning.
 % 
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
 % See also: LFUtilProcessWhiteImages, LFUtilProcessCalibrations, LFUtilDecodeLytroFolder, LFLytroDecodeImage
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+% 2026: empty output with a message for an unknown serial, so folder decodes skip that camera
 
 function SelectedCamInfo = LFSelectFromDatabase( DesiredCamInfo, DatabaseFname )
 
@@ -28,7 +31,11 @@ CamInfo = LFStruct2Var( LFReadMetadata(DatabaseFname), 'CamInfo' );
 
 %---Find the closest to the desired settings, prioritizing serial, then zoom, then focus---
 ValidSerial = find( ismember({CamInfo.CamSerial}, {DesiredCamInfo.CamSerial}) );
-assert( ~isempty( ValidSerial ), 'No entry for camera serial %s in %s\n', DesiredCamInfo.CamSerial, DatabaseFname );
+if( isempty( ValidSerial ) )
+    fprintf('No entry for camera serial %s in %s\n', DesiredCamInfo.CamSerial, DatabaseFname );
+    SelectedCamInfo = [];
+    return;
+end
 
 % Discard non-matching serials
 CamInfo = CamInfo(ValidSerial);

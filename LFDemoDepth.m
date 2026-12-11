@@ -4,20 +4,23 @@
 %     LFDemoDepth
 %
 % Estimates the disparity of each sample, the shift in pixels between adjacent views, from the
-% light field's gradients, following [1]. If the light field was rectified using a calibration, the
-% disparity is also converted to metric depth using the rectified intrinsics.
+% light field's gradients, following [1]. Disparity needs no calibration, and without one it is the
+% best available: it varies monotonically with depth, but how it maps to metres depends on the
+% camera. If the light field was rectified using a calibration, the disparity is also converted to
+% metric depth using the rectified intrinsics.
 %
-% Run from the top level of the LFToolbox v0.5 sample pack after decoding the sample images with
-% LFUtilDecodeLytroFolder. Set InputFname below to choose the light field; Images/Illum/Jacaranda
-% and Images/F01/IMG_0005 work well. Thresholds are set by camera model in the settings below.
-% Depth is shown only for light fields decoded with DecodeOptions.OptionalTasks = 'Rectify', which
-% requires a calibration of the camera, see LFUtilCalLensletCam.
+% Run from the top level of the LFToolbox v0.5 sample pack after LFDemoQuickTour, which decodes and
+% rectifies the sample images. The default input, Images/F01/IMG_0005, is rectified using the
+% sample pack's calibration, so both disparity and depth are shown. The Illum images have no
+% calibration in the sample pack; set InputFname to Images/Illum/Jacaranda__Decoded.mat to see
+% disparity alone. Thresholds are set by camera model in the settings below. To calibrate your own
+% camera see LFUtilCalLensletCam.
 %
 % [1] D. G. Dansereau and L. T. Bruton, "Gradient-based depth estimation from 4D light fields," in
 % Intl. Symposium on Circuits and Systems (ISCAS), IEEE, 2004.
 %
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
-% See also: LFUtilDecodeLytroFolder, LFCalRectifyLF, LFFiltShiftSum
+% See also: LFDemoQuickTour, LFUtilDecodeLytroFolder, LFCalRectifyLF, LFFiltShiftSum
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 % 2026: one demo in place of LFXSimpleDepthDemo, A and B; depth from the relative two-plane
@@ -26,7 +29,8 @@
 clearvars
 
 %---Settings---
-InputFname = fullfile('Images','Illum','Jacaranda__Decoded.mat');
+InputFname = fullfile('Images','F01','IMG_0005__Decoded.mat');
+% InputFname = fullfile('Images','Illum','Jacaranda__Decoded.mat');  % not calibrated: disparity only
 
 load( InputFname, 'LF', 'LFMetadata', 'RectOptions' );
 
@@ -63,9 +67,10 @@ DispU = -Ls ./ (eps + Lu);
 DispV = -Lt ./ (eps + Lv);
 Disparity = (MagU.*DispU + MagV.*DispV) ./ TotMag;
 
-% remove estimates where the gradient is weak, and clamp the rest
+% clamp, then remove estimates where the gradient is weak; in this order because min and max
+% ignore NaN
+Disparity = max( -MaxAbsDisparity, min( MaxAbsDisparity, Disparity ) );
 Disparity( TotMag < MinGradient ) = NaN;
-Disparity = max( -MaxAbsDisparity, min( MaxAbsDisparity, Disparity ) );  % NaN stays NaN
 
 subplot(222);
 LFDisp( Disparity );
@@ -75,7 +80,8 @@ title('Disparity [pixels / view]');
 
 %---Depth, if the light field is rectified---
 if( ~isfield( RectOptions, 'RectCameraModel' ) )
-    fprintf('Light field is not rectified: showing disparity only. See LFCalRectifyLF for depth.\n');
+    fprintf(['Light field is not rectified, so disparity is the best estimate available. Depth in\n', ...
+        'metres needs a calibration, see LFUtilCalLensletCam and LFCalRectifyLF.\n']);
     return;
 end
 
