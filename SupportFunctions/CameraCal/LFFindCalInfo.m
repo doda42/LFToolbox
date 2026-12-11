@@ -6,6 +6,9 @@
 % 
 % This uses a calibration info database to locate a calibration appropriate to a given camera under a given set of zoom
 % and focus settings. It is called during rectification.
+%
+% Calibrations made with toolbox v0.5 are converted on loading, with a warning, ID
+% LFToolbox:MovedOption: they are HDirect camera models with 2D distortion, and rectify as in v0.5.
 % 
 % Inputs:
 % 
@@ -24,6 +27,7 @@
 % See also: LFUtilProcessCalibrations, LFSelectFromDatabase
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
+% 2026: v0.5 calibrations converted on loading
 
 function [CalInfo, RectOptions] = LFFindCalInfo( LFMetadata, RectOptions )
 
@@ -49,6 +53,7 @@ assert( exist(PathToCalFile, 'file')~=0, ...
 
 fprintf('Loading %s\n', RectOptions.CalInfoFname);
 CalInfo = LFReadMetadata( PathToCalFile );
+CalInfo = V05CalInfo( CalInfo );
 
 %---Check that the decode options and calibration info are a good match---
 fprintf('\nCalibration / LF Picture (ideally these match exactly):\n');
@@ -64,3 +69,18 @@ if( CalInfo.CamInfo.ZoomStep ~= LFMetadata.devices.lens.zoomStep || ...
     warning('Zoom / focus mismatch -- for significant deviations rectification may be invalid.');
 end
 
+%---------------------------------------------------------------------------------------------------
+% Calibrations from toolbox v0.5 hold an HDirect model with 2D distortion (radial k1-k3, then the
+% centre b1,b2) in older fields; the v0.6 HDirect / 2DWithBias model computes the same mapping
+function CalInfo = V05CalInfo( CalInfo )
+if( isfield( CalInfo, 'CameraModel' ) || ~isfield( CalInfo, 'EstCamIntrinsicsH' ) )
+    return;
+end
+warning( 'LFToolbox:MovedOption', ['Calibration made with toolbox v0.5: using it as an HDirect ', ...
+    'model with 2D distortion'] );
+CalInfo.CameraModel.EstCamIntrinsicsH = CalInfo.EstCamIntrinsicsH;
+CalInfo.CameraModel.Distortion = CalInfo.EstCamDistortionV(:)';
+CalInfo.CalOptions = LFSetupCalModel( 'HDirect', '2DWithBias', CalInfo.CalOptions );
+CalInfo.LFMetadata.LensletGridModel = CalInfo.LensletGridModel;
+CalInfo.LFMetadata.DecodeOptions = CalInfo.DecodeOptions;
+CalInfo = rmfield( CalInfo, {'EstCamIntrinsicsH', 'EstCamDistortionV'} );

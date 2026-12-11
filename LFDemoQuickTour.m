@@ -23,7 +23,7 @@ LFUtilProcessWhiteImages;
 % use the decoded white images to decode the lytro images
 LFUtilDecodeLytroFolder;
 
-% redo the image decode with colour correction
+% add colour correction: the decoded light fields are reused, only the new task is applied
 DecodeOptions.OptionalTasks = 'ColourCorrect';
 LFUtilDecodeLytroFolder([], [], DecodeOptions);
 
