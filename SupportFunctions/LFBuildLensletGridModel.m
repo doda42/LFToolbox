@@ -1,10 +1,14 @@
 % LFBuildLensletGridModel - builds a lenslet grid model from a white image, called by LFUtilProcessWhiteImages
 %
 % Usage:
-%     LensletGridModel = LFBuildLensletGridModel( WhiteImg, todo[doc], GridModelOptions, DebugDisplay )
+%     [LensletGridModel, GridCoords] = LFBuildLensletGridModel( WhiteImg, WhiteImgMetadata, GridModelOptions, DebugDisplay )
 %
 % Inputs: 
-%             WhiteImg : path of an image taken through a diffuser, or of an entirely white scene
+%             WhiteImg : white image, taken through a diffuser, or of an entirely white scene
+% 
+%     WhiteImgMetadata : the white image's metadata; not used, accepted for a common calling
+%                        convention with other grid fitters, see GridModelOptions.Fn_GridFitter in
+%                        LFUtilProcessWhiteImages
 % 
 %     GridModelOptions : struct controlling the model-bulding options
 %           .ApproxLensletSpacing : A rough initial estimate to initialize the lenslet spacing

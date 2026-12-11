@@ -1,6 +1,30 @@
-% todo[doc]
+% LFWeightedInterp - interpolate a lenslet image at given positions, guided by the white image
+%
+% Usage:
+%     val = LFWeightedInterp( A, W, ImCoords, Belong, Centers )
+%
+% Bilinear interpolation in which each of the four neighbouring pixels is also weighted by the
+% white image and by whether it lies under the same lenslet as the interpolated position. Used by
+% the decode when DecodeOptions.WeightedInterp is true. Positions outside the image give 0.
+%
+% Inputs:
+%
+%     A : lenslet image, M x N x NChans
+%     W : per-pixel weights derived from the white image, M x N
+%     ImCoords : K x 2 positions to interpolate, [row, column] in pixels
+%     Belong : M x N index of the lenslet each pixel belongs to, into the rows of Centers
+%     Centers : lenslet centres, one [x,y] row per lenslet, from LFMicrolensBelonging
+%
+% Outputs:
+%
+%     val : K x NChans interpolated values
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFMicrolensBelonging, LFWeightedDemosaic, LFDecodeLensletImageDirect, LFUtilDecodeLytroFolder
 
 % Copyright (c) 2020 Mikael Le Pendu
+%
+% 2026: help header
 
 function [ val ] = LFWeightedInterp(A, W, ImCoords, Belong, Centers)
 

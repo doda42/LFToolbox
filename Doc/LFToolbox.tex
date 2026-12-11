@@ -46,7 +46,7 @@ Light Field Toolbox for Matlab\\
 }
 
 
-\author{Copyright (c) 2013-2020 Donald G. Dansereau}
+\author{Copyright (c) 2013-2026 Donald G. Dansereau}
 \date{}
 \input{MathMacros} % for iso-standard math
 
@@ -779,11 +779,11 @@ These options tell the calibration function that the checkerboard spacing is $35
 	\centering
 	\includegraphics[width=0.48\textwidth]{Figs/SampleCalibrationPoseEstimates_InitOnly}
 	\includegraphics[width=0.48\textwidth]{Figs/SampleCalibrationPoseEstimates}
-	\caption{The estimated camera pose display; Left: After parameter initialization, and Right: After completion of a calibration; Gray: initial estimate, coloured: after optimization. These figures are from an earlier toolbox version, which drew each optimization pass in a different colour.}
+	\caption{The estimated camera pose display; Left: After parameter initialization, and Right: After completion of a calibration; Gray: initial estimate, green: after each optimization pass.}
 	\label{fig_SampleCalibrationPoseEstimates}
 \end{figure}
 
-During the parameter initialization step, a pose estimate display is drawn resembling that shown in  Fig.~\ref{fig_SampleCalibrationPoseEstimates}. This display is updated throughout the remaining stages, reflecting the refinement of the pose and camera model estimates.  Reprojection errors are also shown in the text output.  Typical final root mean squared error (RMSE) values for the small calibration example are in the vicinity of 0.4~mm. 
+During the parameter initialization step, a pose estimate display is drawn resembling that shown in  Fig.~\ref{fig_SampleCalibrationPoseEstimates}. This display is updated throughout the remaining stages, reflecting the refinement of the pose and camera model estimates.  Reprojection errors are also shown in the text output.  The final root mean squared (RMS) reprojection error for the small calibration example is about $1.7 \times 10^{-4}$. By default each error is the distance between a checkerboard corner and its ray divided by the corner's depth, so it has no units; multiplied by a distance, it gives the error at that distance, here about 0.17~mm at 1~m. See Sect.~\ref{sect_CalibrationResults}. 
 
 The ultimate product of the calibration process is the calibration information file, \SymbolText{CalInfo.json}, which contains the camera model with its intrinsic and distortion parameters, the estimated poses, the calibration options including the camera model chosen, and the lenslet grid model used to decode the checkerboard light fields.
 
@@ -822,7 +822,7 @@ As discussed earlier in this section, the \SymbolText{CalInfo.json} generated fr
 	\centering
 	\includegraphics[width=0.48\textwidth]{Figs/SampleCalibrationRectIn}
 	\includegraphics[width=0.48\textwidth]{Figs/SampleCalibrationRectOut}
-	\caption{A rectified checkerboard; Run Fig.~\ref{fig_RectificationDetail}. More complete datasets are explored in [1].}
+	\caption{Centre view of a checkerboard image from the small calibration example; Left: decoded, Right: rectified with the Sample Pack's calibration. See Fig.~\ref{fig_RectificationDetail} for more on rectification, and [1] and [3] for more complete datasets.}
 	\label{fig_CalibrationExampleRectification}
 \end{figure}
 
@@ -1064,7 +1064,7 @@ The 4D models store up to 20 parameters, laid out as described in \SymbolText{D4
 
 \item \textbf{Poses}, \SymbolText{EstCamPosesV}: the estimated pose of the checkerboard in each image, as a translation and a rotation vector.
 
-\item \textbf{Reprojection error}, \SymbolText{ReprojectionError}: the RMSE between the checkerboard corners and the rays observing them, in metres.
+\item \textbf{Reprojection error}, \SymbolText{ReprojectionError}: the RMS distance between the checkerboard corners and the rays observing them, each divided by the corner's depth. This is unitless, and equals the error in metres for a target 1~m away. v0.5 used the distance itself, in metres; set \SymbolText{CalOptions.Fn\_PerObsError = 'ObsError\_PtRay'} to get that measure.
 
 \item \textbf{Lenslet grid model}, in \SymbolText{LFMetadata}: describes the rotation, spacing and offset of the lenslet images on the sensor, as used to decode the checkerboard images.
 
@@ -1247,6 +1247,8 @@ White image and calibration databases are now saved as \SymbolText{WhiteImageDat
 v0.5 calibrations are converted when they are loaded: a v0.5 calibration is the \SymbolText{HDirect} camera model with \SymbolText{2DWithBias} distortion, and is used as such, with a warning. Rectifying with a converted calibration gives the same result as v0.5 if \SymbolText{RectOptions.NInverse\_Distortion\_Iters} is set to 2, v0.5's value; v0.6 uses 3 by default, which inverts the distortion slightly more accurately.
 
 To recalibrate with v0.6, for example to use the \SymbolText{ThinLens} model, run \CiteFunc{LFUtilCalLensletCam} on the decoded checkerboard images as before. v0.6 finds checkerboard corners again rather than reusing v0.5's \SymbolText{*\_\_CheckerCorners.mat} files, and those files, along with \SymbolText{CheckerboardCorners.mat}, may be removed. To keep the v0.5 camera model, call \SymbolText{CalOptions = LFSetupCalModel('HDirect', '2DWithBias', CalOptions)} first.
+
+Reprojection errors are not directly comparable with v0.5's: v0.6 divides each point-ray distance by the point's depth, see Sect.~\ref{sect_CalibrationResults}.
 
 \subsection{Options}
 Options that have been renamed or moved are accepted with a warning, with the identifier \SymbolText{LFToolbox:MovedOption}:

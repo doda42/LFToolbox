@@ -1,4 +1,3 @@
-% todo[doc]
 % LFCalDispRectIntrinsics - Visualize sampling pattern resulting from a prescribed intrinsic matrix
 %
 % Usage: 

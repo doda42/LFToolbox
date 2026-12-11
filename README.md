@@ -1,6 +1,6 @@
 # Light Field Toolbox for MATLAB
 
-Copyright (c) 2013-2020 Donald G. Dansereau
+Copyright (c) 2013-2026 Donald G. Dansereau
 
 This is a toolbox for working with light field imagery in MATLAB. Features include loading, visualizing, and filtering light fields, and decoding, calibration, and rectification of lenslet-based imagery.
 

@@ -1,8 +1,29 @@
-% todo[doc]
+% LFMicrolensBelonging - find the lenslet each pixel of a lenslet image belongs to
+%
+% Usage:
+%     [Belonging, Centers] = LFMicrolensBelonging( M, N, LensletGridModel )
+%
+% Assigns each pixel of an M x N lenslet image to the nearest lenslet centre of the hexagonal grid
+% described by LensletGridModel. Used by the decode when DecodeOptions.WeightedDemosaic or
+% .WeightedInterp is true.
+%
+% Inputs:
+%
+%     M, N : size of the lenslet image in pixels
+%     LensletGridModel : struct describing the lenslet grid, as built by LFBuildLensletGridModel
+%
+% Outputs:
+%
+%     Belonging : M x N index of each pixel's lenslet, into the rows of Centers
+%     Centers : lenslet centres, one [x,y] row per lenslet, in pixels
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFWeightedDemosaic, LFWeightedInterp, LFDecodeLensletImageDirect
 
 % Copyright (c) 2020 Mikael Le Pendu
 %
 % Quick changes to reduce memory utilisation, 2025, Donald Dansereau
+% 2026: help header
 % todo[refactor]: rewrite function with speed, memory efficiency in mind
 
 function [ Belonging, Centers ] = LFMicrolensBelonging(M,N, LensletGridModel)

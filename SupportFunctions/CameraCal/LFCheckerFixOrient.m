@@ -1,4 +1,31 @@
-% todo[doc]
+% LFCheckerFixOrient - put the corners of a square checkerboard in a consistent order
+%
+% Usage:
+%     CurChecker = LFCheckerFixOrient( CurChecker, CalOptions )
+%
+% Called by LFCalFind2DFeats. Corners from a square checkerboard can be returned by the detector
+% starting from any of its four corners. This function reorders them to start at the top left,
+% assuming the board is rotated by less than 45 degrees in the image. Rectangular patterns are
+% returned unchanged, as the detector's order is taken to be correct for them.
+%
+% Inputs:
+%
+%     CurChecker : 2 x N list of detected corner positions, N = prod(CalOptions.ExpectedCheckerSize)
+%
+%     CalOptions : struct of calibration options
+%         .ExpectedCheckerSize : number of corners in each direction
+%
+% Outputs:
+%
+%     CurChecker : the corners, reordered to start at the top left
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFCalFind2DFeats, LFUtilCalLensletCam
+
+% Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% 2026: help header
+
 function CurChecker = LFCheckerFixOrient( CurChecker, CalOptions )
 assert(size(CurChecker,1) == 2);
 

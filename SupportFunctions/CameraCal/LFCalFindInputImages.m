@@ -1,4 +1,38 @@
-% todo[doc]
+% LFCalFindInputImages - locate decoded light fields for calibration and check their camera settings
+%
+% Usage:
+%     [FileList, BasePath, BaseFnamePattern, CalOptions, CamInfo] = ...
+%         LFCalFindInputImages( InputPath, CalOptions )
+%
+% Called by LFCalFind2DFeats. Searches InputPath recursively for decoded light fields matching
+% CalOptions.LFFnamePattern, then reads each one's metadata and checks that serial number, zoom
+% step and focus step agree across the set. Files that differ from the most common settings are
+% listed with a warning; they are not removed.
+%
+% Inputs:
+%
+%     InputPath : folder containing the decoded checkerboard light fields
+%
+%     CalOptions : struct of calibration options, all fields are optional
+%         .LFFnamePattern : filename pattern or cell array of patterns, %s standing for the base
+%                           filename; default {'%s__Decoded.mat', '%s__Decoded.eslf.png'}
+%
+% Outputs:
+%
+%     FileList : light field filenames found, relative to BasePath
+%     BasePath : path the filenames are relative to
+%     BaseFnamePattern : regular expressions extracting the base filename, one per LFFnamePattern
+%     CalOptions : with defaults applied
+%     CamInfo : the most common settings across the files, with fields .CamSerial, .CamModel,
+%               .FocusStep and .ZoomStep
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFCalFind2DFeats, LFUtilCalLensletCam, LFFindFilesRecursive
+
+% Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% 2026: help header
+
 function [FileList, BasePath, BaseFnamePattern, CalOptions, CamInfo] = ...
 	LFCalFindInputImages( InputPath, CalOptions )
 

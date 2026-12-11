@@ -1,5 +1,5 @@
 Matlab Light Field Toolbox
-Copyright (c) 2013-2020 Donald G. Dansereau
+Copyright (c) 2013-2026 Donald G. Dansereau
 
 Please refer to README.md and LFToolbox.pdf for installation instructions and further information.
 
@@ -11,6 +11,7 @@ Reverse compatibility, see LFToolbox.pdf "Upgrading from 0.5":
 - White image and calibration databases are now .json files; re-run LFUtilProcessWhiteImages and LFUtilProcessCalibrations once, existing grid models are reused
 - v0.5 calibrations are converted on loading to the HDirect camera model with 2DWithBias distortion, with a warning; rectification matches v0.5 with RectOptions.NInverse_Distortion_Iters = 2, the default is now 3
 - Calibration finds checkerboard corners again rather than reusing v0.5's corner files
+- Calibration minimizes, and reports, each point-ray distance divided by the point's depth, which is unitless; v0.5 used the distance in metres, available with CalOptions.Fn_PerObsError = 'ObsError_PtRay'
 - Options that moved are accepted with a warning (identifier LFToolbox:MovedOption): RectOptions.RectCamIntrinsicsH is now RectOptions.RectCameraModel.EstCamIntrinsicsH; RectOptions.CalibrationDatabaseFname including a folder is split into CalibrationDatabasePath and CalibrationDatabaseFname; CalOptions.ForceRedoCornerFinding is now ForceRedoFeatFinding; CalOptions.MinSubimageWeight is now in the range 0-1, v0.5 values above 1 are scaled down by 2^16; CalOptions.SaveResult, CheckerCornersFnamePattern and CheckerInfoFname are ignored
 - LFCalDispEstPoses accepts a FileOptions struct; a path is still accepted
 - LFDefaultIntrinsics removed: the default rectified camera depends on the camera model, see LFCalDispRectIntrinsics

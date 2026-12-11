@@ -1,23 +1,34 @@
-% todo: doc
-% LFCalFindCheckerCorners - locates corners in checkerboard images, called by LFUtilCalLensletCam
+% LFCalFind2DFeats - locate checkerboard corners in decoded light fields, called by LFUtilCalLensletCam
 %
 % Usage:
-%     CalOptions = LFCalFindCheckerCorners( InputImagePath )
-%     CalOptions = LFCalFindCheckerCorners( InputImagePath, [CalOptions], [FileOptions] )
+%     CalOptions = LFCalFind2DFeats( InputImagePath )
+%     CalOptions = LFCalFind2DFeats( InputImagePath, [CalOptions], [FileOptions] )
 %
-% This function is called by LFUtilCalLensletCam to identify the corners in a set of checkerboard
-% images.
+% This function is called by LFUtilCalLensletCam to identify the checkerboard corners in every
+% subaperture image of a set of decoded checkerboard light fields. Only complete checkerboards with
+% the expected number of corners are kept, and subaperture images darker than MinSubimageWeight
+% are skipped. Corners of square checkerboards are put in a consistent order by
+% LFCheckerFixOrient.
 %
 % Inputs:
 %
 %     InputImagePath : Path to folder containing decoded checkerboard images.
 %
 %     [optional] CalOptions : struct controlling calibration parameters, all fields are optional
-%                   .FeatFnamePattern : Pattern for building output checkerboard corner files; %s is
-%                                       used as a placeholder for the base filename
-%                     .LFFnamePattern : Filename pattern for locating input light fields
-%             .ForceRedoFeatFinding : Forces the function to run, overwriting existing results
-%                        .ShowDisplay : Enables display, allowing visual verification of results
+%         .ExpectedCheckerSize : number of corners in each direction; edge corners are not
+%                                counted, so a standard 8x8-square chess board yields 7x7 corners
+%            .FeatFnamePattern : pattern for building output feature files; %s is used as a
+%                                placeholder for the base filename; default '%s__Feat.mat'
+%              .LFFnamePattern : filename pattern for locating input light fields, see
+%                                LFCalFindInputImages
+%           .MinSubimageWeight : subaperture images whose mean weight is below this fraction of
+%                                full scale are skipped; default 0.2
+%            .Fn_FeatureFinder : corner detector, default 'detectCheckerboardPoints'; another
+%                                function must take a grayscale image and return the corners
+%                                and the board size, as detectCheckerboardPoints does
+%        .ForceRedoFeatFinding : forces the function to run, overwriting existing results
+%                 .ShowDisplay : enables display, allowing visual verification of results;
+%                                default true
 %
 %    [optional] FileOptions : struct controlling file naming and saving
 %              .WorkingPath : By default files are saved alongside input files; specifying an output
@@ -28,15 +39,17 @@
 %
 %     CalOptions struct as applied, including any default values as set up by the function
 %
-%     Checker corner files are the key outputs of this function -- one file is generated fore each
-%     input file, containing the list of extracted checkerboard corners.
+%     Feature files are the key outputs of this function -- one file is generated for each input
+%     file, holding FeatObs, a T x S cell array of [i;j;k;l] corner observations, empty for
+%     subaperture images without a complete checkerboard.
 %
 % User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
-% See also:  LFUtilCalLensletCam, LFCalInit, LFCalRefine
+% See also:  LFUtilCalLensletCam, LFCalFindInputImages, LFCalCollectFeatures, LFCalRefine
 
 % Copyright (c) 2013-2020 Donald G. Dansereau
 %
-% 2026: complete checkerboards only, as in v0.5; boards with NaN (undetected) corners rejected
+% 2026: complete checkerboards only, as in v0.5; boards with NaN (undetected) corners rejected;
+% help header
 
 function CalOptions = LFCalFind2DFeats( InputImagePath, CalOptions, FileOptions )
 

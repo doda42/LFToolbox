@@ -1,4 +1,35 @@
-% todo[doc]
+% TL_PhysicalParamsToIntrins - build the ThinLens intrinsic matrix from physical camera parameters
+%
+% Usage:
+%     IntrinsicsH = TL_PhysicalParamsToIntrins( PhysicalParams )
+%
+% Chains sensor orientation, pixel-to-metre conversion, propagation from the microlens array to a
+% thin main lens, and refraction at that lens. The main lens principal axis defines the coordinate
+% system, so decentring terms are relative to it. Called by TL_OptParamsToModel.
+%
+% Inputs:
+%
+%     PhysicalParams : struct as set up by TL_CalInit, with fields
+%         .Fsx, .Fsy : pixels per metre on the sensor
+%         .Fux, .Fuy : lenslets per metre on the microlens array
+%         .csx, .csy, .cux, .cuy : centres in pixels and lenslets
+%         .du : microlens array to sensor distance
+%         .fMx, .fMy : main lens focal length
+%         .dM : main lens to microlens array distance
+%         .LFSize : light field size
+%         .ResampRate : resampling applied in the decode, DecodeOptions.OutputScale
+%
+% Outputs:
+%
+%     IntrinsicsH : 5 x 5 matrix mapping [i,j,k,l,1] samples to [s,t,u,v,1] rays
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: TL_OptParamsToModel, TL_CalInit, PC_PhysicalParamsToIntrins
+
+% Copyright (c) 2013-2020 Donald G. Dansereau
+%
+% 2026: help header
+
 function IntrinsicsH = TL_PhysicalParamsToIntrins( PhysicalParams )
 
 % PhysicalParams

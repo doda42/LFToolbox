@@ -27,8 +27,11 @@
 %                  Aspect4D : aspect ratio of the light field, default [1 1 1 1]
 %                 Normalize : default true; when enabled the output is normalized so that darkening near image edges is
 %                             removed
-%             FlattenMethod : 'Sum', 'Max', 'Min' or 'Median', default 'Sum'; when the shifted light field slices are combined,
-%                             they are by default added together, but median, max and min can also yield useful results.
+%             FlattenMethod : 'Sum', 'Max', 'Min', 'Median' or 'StdDev', default 'Sum'; when the shifted light field
+%                             slices are combined, they are by default added together, but median, max and min can also
+%                             yield useful results. 'StdDev' gives the standard deviation across the slices, low where
+%                             the slices agree, i.e. at the depth selected by Slope. Normalize defaults to true only for
+%                             'Sum'.
 %              InterpMethod : default 'linear'; this is passed on to griddedInterpolant to determine how shifted light field slices
 %                             are found; others are 'nearest', 'cubic'; see griddedInterpolant for others
 %              ExtrapMethod : defualt 'nearest'; extrapolation method used by griddedInterpolant; 'none' is also useful, see griddedInterpolant
@@ -173,7 +176,7 @@ switch( lower(FiltOptions.FlattenMethod) )
 		ImgOut = squeeze(median(t, 'omitnan'));
 	case 'stddev'
 		t = reshape(LF(:,:,:,:,1:NColChans), [prod(LFSize(1:2)), NewLFSize(3:4), NColChans]);
-		ImgOut = squeeze(std(t, 'omitnan')); %todo[doc]: document
+		ImgOut = squeeze(std(t, 'omitnan'));
 	otherwise
 		error('Unrecognized method');
 end

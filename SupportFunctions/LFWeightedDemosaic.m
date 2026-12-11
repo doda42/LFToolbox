@@ -1,8 +1,30 @@
-% todo[doc]
+% LFWeightedDemosaic - demosaic a raw lenslet image guided by the white image
+%
+% Usage:
+%     Raw = LFWeightedDemosaic( Raw1C, Weights, Belonging, DecodeOptions )
+%
+% Gradient-corrected bilinear demosaicing in which each neighbouring pixel is weighted by the white
+% image, and only pixels under the same lenslet contribute. Used by the decode when
+% DecodeOptions.WeightedDemosaic is true.
+%
+% Inputs:
+%
+%     Raw1C : raw single-channel lenslet image
+%     Weights : per-pixel weights derived from the white image, same size as Raw1C
+%     Belonging : per-pixel index of the lenslet each pixel belongs to, from LFMicrolensBelonging
+%     DecodeOptions : struct of decode options; uses .Precision and .DemosaicOrder ('bggr', 'rggb',
+%                     'gbrg' or 'grbg')
+%
+% Outputs:
+%
+%     Raw : demosaiced M x N x 3 lenslet image
+%
+% User guide: <a href="matlab:which LFToolbox.pdf; open('LFToolbox.pdf')">LFToolbox.pdf</a>
+% See also: LFMicrolensBelonging, LFWeightedInterp, LFDecodeLensletImageDirect, LFUtilDecodeLytroFolder
 
 % Copyright (c) 2020 Mikael Le Pendu
 %
-% 2026: process pixels in blocks to limit memory use; error on an unknown Bayer pattern
+% 2026: process pixels in blocks to limit memory use; error on an unknown Bayer pattern; help header
 
 function [ Raw ] = LFWeightedDemosaic( Raw1C, Weights, Belonging, DecodeOptions )
 %LFWEIGHTEDDEMOSAIC Perform a white lenslet image guided demosaicing on
