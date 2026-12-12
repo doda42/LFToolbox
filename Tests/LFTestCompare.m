@@ -183,6 +183,9 @@ function Diffs = DiffSummary( A, B, Path, Diffs )
 if( isfield( A, 'Hash' ) && isfield( B, 'Hash' ) && isequal( A.Hash, B.Hash ) && isequal( A.Size(:), B.Size(:) ) )
     return;
 end
+if( isequal( A, B ) ) % summaries without a hash, e.g. function handles, that match exactly
+    return;
+end
 if( ~strcmp( A.Class, B.Class ) )
     Diffs{end+1} = D( Path, sprintf( 'class %s -> %s', B.Class, A.Class ) );
     return;
